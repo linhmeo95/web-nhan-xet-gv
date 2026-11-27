@@ -7,9 +7,56 @@
   const BTV_PRESENCE_PREFIX = "btv_presence__";
   const BTV_HEARTBEAT_INTERVAL_MS = 15000;
   const BTV_ONLINE_TTL_MS = 45000;
-  const SUPABASE_URL = "https://altabwyuskgvxtcnzlbw.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_LxTa5ODn1kObt_BBAwvLxw_2E3OXZUd";
-  const SUPABASE_TABLE = "novastars_app_state";
+  const NEON_AUTH_URL = "https://ep-cold-sound-bimcjasi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth";
+  const NEON_DATA_API_URL = "https://ep-cold-sound-bimcjasi.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1";
+  const CLOUD_TABLE = "novastars_app_state";
+  let neonAnonToken = null;
+  let neonTokenExpMs = 0;
+  let neonTokenPromise = null;
+
+  async function getNeonBearerToken(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && neonAnonToken && now < (neonTokenExpMs - 60000)) {
+      return neonAnonToken;
+    }
+    if (neonTokenPromise && !forceRefresh) return neonTokenPromise;
+    neonTokenPromise = (async () => {
+      try {
+        const res = await fetch(`${NEON_AUTH_URL}/token/anonymous`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.token) {
+          neonAnonToken = data.token;
+          neonTokenExpMs = data.expires_at ? (Number(data.expires_at) * 1000) : (Date.now() + 14 * 60 * 1000);
+          return neonAnonToken;
+        }
+      } catch (e) {}
+      return null;
+    })();
+    try {
+      return await neonTokenPromise;
+    } finally {
+      neonTokenPromise = null;
+    }
+  }
+
+  async function neonFetch(pathAndQuery, options = {}, retryOn401 = true) {
+    const tok = await getNeonBearerToken(false);
+    if (!tok) return null;
+    const headers = Object.assign({}, options.headers || {}, {
+      "Authorization": `Bearer ${tok}`
+    });
+    const res = await fetch(`${NEON_DATA_API_URL}/${pathAndQuery}`, Object.assign({}, options, { headers }));
+    if (res.status === 401 && retryOn401) {
+      const freshTok = await getNeonBearerToken(true);
+      if (!freshTok) return res;
+      const retryHeaders = Object.assign({}, options.headers || {}, {
+        "Authorization": `Bearer ${freshTok}`
+      });
+      return fetch(`${NEON_DATA_API_URL}/${pathAndQuery}`, Object.assign({}, options, { headers: retryHeaders }));
+    }
+    return res;
+  }
 
   const CRITERIA_META = [
     {
@@ -398,14 +445,10 @@
 
   async function fetchCloudDb(forceRender = false) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,payload,updated_at`, {
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        },
+      const res = await neonFetch(`${CLOUD_TABLE}?select=id,payload,updated_at`, {
         cache: "no-store"
       });
-      if (!res.ok) return false;
+      if (!res || !res.ok) return false;
       const rows = await res.json();
       if (!Array.isArray(rows) || rows.length === 0) return false;
 
@@ -544,17 +587,15 @@
 
   async function saveRowsToSupabase(rowsToUpsert) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+      const res = await neonFetch(`${CLOUD_TABLE}?on_conflict=id`, {
         method: "POST",
         headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
           "Content-Type": "application/json",
           "Prefer": "resolution=merge-duplicates,return=minimal"
         },
         body: JSON.stringify(rowsToUpsert)
       });
-      return res.ok;
+      return Boolean(res && res.ok);
     } catch (e) {
       return false;
     }
@@ -562,12 +603,8 @@
 
   async function deleteSupabaseRowPrefix(prefix) {
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=like.${encodeURIComponent(prefix)}*`, {
-        method: "DELETE",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        }
+      await neonFetch(`${CLOUD_TABLE}?id=like.${encodeURIComponent(prefix)}*`, {
+        method: "DELETE"
       });
     } catch (e) {}
   }
@@ -2400,18 +2437,26 @@
       }
     }];
 
-    try {
-      fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+    const fireHeartbeat = (tok) => {
+      if (!tok) return;
+      fetch(`${NEON_DATA_API_URL}/${CLOUD_TABLE}?on_conflict=id`, {
         method: "POST",
         headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Authorization": `Bearer ${tok}`,
           "Content-Type": "application/json",
           "Prefer": "resolution=merge-duplicates,return=minimal"
         },
         body: JSON.stringify(rowPayload),
         keepalive: Boolean(useKeepalive)
       }).catch(() => {});
+    };
+
+    try {
+      if (neonAnonToken && Date.now() < (neonTokenExpMs - 15000)) {
+        fireHeartbeat(neonAnonToken);
+      } else {
+        getNeonBearerToken(false).then(fireHeartbeat).catch(() => {});
+      }
     } catch (e) {}
   }
 

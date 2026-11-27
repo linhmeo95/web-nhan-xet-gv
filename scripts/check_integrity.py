@@ -151,28 +151,38 @@ def check_app_js(app_js_path, errors):
     print("    - Client safeguards verified (PIN validation, atomic merge logic present).")
 
 def check_cloud_supabase(errors):
-    print("[*] Checking Cloud Supabase table 'novastars_app_state'...")
+    print("[*] Checking Cloud Neon table 'novastars_app_state'...")
     import urllib.request
     import ssl
     
-    SUPABASE_URL = "https://altabwyuskgvxtcnzlbw.supabase.co"
-    SUPABASE_KEY = "sb_publishable_LxTa5ODn1kObt_BBAwvLxw_2E3OXZUd"
-    SUPABASE_TABLE = "novastars_app_state"
+    NEON_AUTH_URL = "https://ep-cold-sound-bimcjasi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth"
+    NEON_DATA_API_URL = "https://ep-cold-sound-bimcjasi.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1"
+    CLOUD_TABLE = "novastars_app_state"
     
     ctx = ssl._create_unverified_context()
     
     try:
-        url = f"{SUPABASE_URL}/rest/v1/{SUPABASE_TABLE}?id=eq.config"
+        tok_req = urllib.request.Request(
+            f"{NEON_AUTH_URL}/token/anonymous",
+            headers={"Origin": "https://linhmeo95.github.io"}
+        )
+        with urllib.request.urlopen(tok_req, context=ctx, timeout=10) as tok_resp:
+            tok_data = json.loads(tok_resp.read().decode("utf-8"))
+        token = tok_data.get("token")
+        if not token:
+            errors.append("[Cloud Neon] Failed to acquire anonymous bearer token.")
+            return
+
+        url = f"{NEON_DATA_API_URL}/{CLOUD_TABLE}?id=eq.config"
         req = urllib.request.Request(url, headers={
-            "apikey": SUPABASE_KEY,
-            "Authorization": f"Bearer {SUPABASE_KEY}",
+            "Authorization": f"Bearer {token}",
             "Content-Type": "application/json"
         })
-        with urllib.request.urlopen(req, context=ctx, timeout=8) as resp:
+        with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         
         if not data or len(data) == 0:
-            errors.append("[Cloud Supabase] 'config' row not found in novastars_app_state!")
+            errors.append("[Cloud Neon] 'config' row not found in novastars_app_state!")
             return
             
         config_payload = data[0].get("payload", {})
@@ -182,25 +192,25 @@ def check_cloud_supabase(errors):
         t_map = {t["id"]: t for t in teachers}
         for canon_id, canon in CANONICAL_TEACHERS.items():
             if canon_id not in t_map:
-                errors.append(f"[Cloud Supabase] Missing teacher '{canon_id}' ({canon['name']}) in cloud config")
+                errors.append(f"[Cloud Neon] Missing teacher '{canon_id}' ({canon['name']}) in cloud config")
             elif str(t_map[canon_id].get("pin")).strip() != str(canon["pin"]).strip():
                 errors.append(
-                    f"[Cloud Supabase] Teacher '{canon['name']}' PIN mismatch in cloud! Expected {canon['pin']}, found {t_map[canon_id].get('pin')}"
+                    f"[Cloud Neon] Teacher '{canon['name']}' PIN mismatch in cloud! Expected {canon['pin']}, found {t_map[canon_id].get('pin')}"
                 )
         
         l_map = {l.get("code"): l for l in lessons}
         for canon_code, canon in CANONICAL_LESSONS.items():
             if canon_code not in l_map:
-                errors.append(f"[Cloud Supabase] Missing lesson '{canon_code}' ({canon['title']}) in cloud config")
+                errors.append(f"[Cloud Neon] Missing lesson '{canon_code}' ({canon['title']}) in cloud config")
             elif "totalSlides" in canon and l_map[canon_code].get("totalSlides") != canon["totalSlides"]:
                 errors.append(
-                    f"[Cloud Supabase] Lesson '{canon_code}' totalSlides mismatch in cloud: expected {canon['totalSlides']}, found {l_map[canon_code].get('totalSlides')}"
+                    f"[Cloud Neon] Lesson '{canon_code}' totalSlides mismatch in cloud: expected {canon['totalSlides']}, found {l_map[canon_code].get('totalSlides')}"
                 )
                 
-        print(f"    - Cloud config verified: {len(teachers)} teachers and {len(lessons)} lessons in Supabase.")
+        print(f"    - Cloud config verified: {len(teachers)} teachers and {len(lessons)} lessons in Neon.")
         
     except Exception as e:
-        errors.append(f"[Cloud Supabase] Network check failed: {e}")
+        errors.append(f"[Cloud Neon] Network check failed: {e}")
 
 def main():
     parser = argparse.ArgumentParser(description="Check integrity of NovaStars Review Web App")
