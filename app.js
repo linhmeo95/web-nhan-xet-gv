@@ -3475,7 +3475,6 @@
           <div class="btv-compare-head">
             <div class="btv-compare-title-wrap">
               <h3 class="btv-compare-title">${escapeHtml(tr.title || `${fromColLabel} → ${toColLabel}`)}</h3>
-              ${tr.scaleSummary ? `<span class="btv-compare-scale">${escapeHtml(tr.scaleSummary)}</span>` : ""}
             </div>
             <div class="btv-compare-stats">
               <span class="compare-stat-chip done">Đã sửa: ${doneItems.length}</span>
@@ -3496,7 +3495,6 @@
           </div>
           <div class="btv-compare-note-bar">
             <span>Đây là bảng so sánh do AI làm để BTV đối chiếu nhanh giữa các phiên bản. Thông tin trong bảng này không phải ý kiến chuyên môn từ GV.</span>
-            <span>${escapeHtml(compData.grade || "")} · Bài ${escapeHtml(cleanCode)}</span>
           </div>
         </div>
       `;
@@ -3612,10 +3610,8 @@
 
       timelineBar.innerHTML = `
         <div class="btv-period-timeline-left">
-          <span class="btv-period-label">Lịch sử nhận xét Bài ${escapeHtml(activeGroup.cleanCode)}:</span>
           <div class="btv-period-pills" role="tablist" aria-label="Các lần nhận xét và so sánh phiên bản của bài này">${pillsHtml}${comparePillHtml}</div>
         </div>
-        <span class="btv-period-hint">Chọn mốc nhận xét hoặc xem Checklist so sánh các phiên bản</span>
       `;
 
       timelineBar.querySelectorAll("[data-btv-sheet-idx]").forEach(btn => {

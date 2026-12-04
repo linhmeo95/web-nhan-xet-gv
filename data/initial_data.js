@@ -4866,7 +4866,6 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Tháng 11/2026",
           "toVersionLabel": "04/12/2026",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "Đã sửa: 5 nhóm điểm · Chưa sửa: 5 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -4933,7 +4932,6 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Tháng 11/2026",
           "toVersionLabel": "04/12/2026",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 4 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -4990,7 +4988,6 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Tháng 11/2026",
           "toVersionLabel": "04/12/2026",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 4 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -5047,7 +5044,6 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Tháng 11/2026",
           "toVersionLabel": "04/12/2026",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 3 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -5099,7 +5095,6 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Tháng 11/2026",
           "toVersionLabel": "04/12/2026",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 3 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
