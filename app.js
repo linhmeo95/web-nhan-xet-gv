@@ -543,7 +543,9 @@
 
       btvPresenceRecords = cloudPresence;
 
-      if (cloudConfig) {
+      const canApplyCloudConfig = !isSavingConfig && Date.now() >= configDirtyUntil;
+
+      if (cloudConfig && canApplyCloudConfig) {
         if (Array.isArray(cloudConfig.teachers) && cloudConfig.teachers.length > 0) {
           const tMap = new Map();
           const CANONICAL_TEACHERS = [
@@ -556,6 +558,7 @@
           ];
           CANONICAL_TEACHERS.forEach(ct => tMap.set(ct.id, ct));
           cloudConfig.teachers.forEach(ct => {
+            if (!ct || !ct.id || pendingDeleteTeacherIds.has(ct.id)) return;
             const match = CANONICAL_TEACHERS.find(c => c.id === ct.id || c.name.toLowerCase() === (ct.name || "").toLowerCase());
             if (match) {
               tMap.set(match.id, { ...ct, id: match.id, name: match.name, pin: match.pin });
@@ -563,8 +566,20 @@
               tMap.set(ct.id, ct);
             }
           });
+          let hasUnsyncedTeachers = false;
+          pendingAddTeachers.forEach((pt, pid) => {
+            if (!tMap.has(pid)) {
+              tMap.set(pid, pt);
+              hasUnsyncedTeachers = true;
+            } else {
+              pendingAddTeachers.delete(pid);
+            }
+          });
           db.teachers = Array.from(tMap.values());
           populateAuthTeacherSelect();
+          if (hasUnsyncedTeachers) {
+            persistConfigNow();
+          }
         }
         if (Array.isArray(cloudConfig.lessons) && cloudConfig.lessons.length > 0) {
           const lessonMap = new Map();
@@ -682,9 +697,103 @@
   }
 
   let saveTimer = null;
+  let isSavingConfig = false;
+  let configDirtyUntil = 0;
+  const pendingAddTeachers = new Map();
+  const pendingDeleteTeacherIds = new Set();
+
+  function buildConfigRow() {
+    const slimLessons = (db.lessons || []).map(l => ({
+      id: l.id,
+      code: l.code,
+      grade: l.grade,
+      themeId: l.themeId,
+      round: getLessonRound(l),
+      version: l.version,
+      title: l.title,
+      editorUrl: l.editorUrl,
+      totalSlides: l.totalSlides || 18,
+      slides: Array.isArray(l.slides) ? l.slides : []
+    }));
+    return {
+      id: "config",
+      payload: {
+        meta: db.meta,
+        teachers: db.teachers,
+        lessons: slimLessons,
+        synthesis_reports: db.synthesis_reports || []
+      },
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  let manageStatusHideTimer = null;
+  function showManageSaveStatus(text, state = "saving") {
+    const el = document.getElementById("manageSaveStatus");
+    if (!el) return;
+    if (manageStatusHideTimer) {
+      clearTimeout(manageStatusHideTimer);
+      manageStatusHideTimer = null;
+    }
+    el.textContent = text;
+    el.className = `manage-save-status ${state}`;
+    if (state === "ok") {
+      manageStatusHideTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 4500);
+    }
+  }
+
+  async function persistConfigNow(customMsg = "") {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    isSavingConfig = true;
+    configDirtyUntil = Date.now() + 20000;
+    db.meta.updatedAt = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+    const saveText = document.getElementById("saveText");
+    if (saveText) saveText.textContent = "☁️ Đang lưu cấu hình...";
+    showManageSaveStatus(customMsg || "⏳ Đang đồng bộ danh sách lên Cloud...", "saving");
+
+    let cloudSaved = false;
+    try {
+      cloudSaved = await saveRowsToSupabase([buildConfigRow()]);
+      try {
+        await fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+      } catch (e) {}
+    } finally {
+      isSavingConfig = false;
+    }
+
+    const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    if (cloudSaved) {
+      configDirtyUntil = Date.now() + 3000;
+      pendingAddTeachers.clear();
+      pendingDeleteTeacherIds.clear();
+      if (saveText) saveText.textContent = `☁️ Đã lưu Cloud ${nowStr}`;
+      showManageSaveStatus(`✓ Đã lưu vĩnh viễn lên Cloud (${nowStr})`, "ok");
+    } else {
+      if (saveText) saveText.textContent = `⚠️ Lỗi lưu Cloud ${nowStr}`;
+      showManageSaveStatus("⚠️ Không kết nối được Cloud — đã lưu tạm trên máy, hệ thống sẽ thử lại.", "err");
+    }
+    return cloudSaved;
+  }
+
   function triggerAutoSave(immediate = false, saveConfig = false) {
     db.meta.updatedAt = new Date().toISOString();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+    if (saveConfig) {
+      isSavingConfig = true;
+      configDirtyUntil = Date.now() + 20000;
+    }
 
     const saveText = document.getElementById("saveText");
     const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -694,31 +803,10 @@
     saveTimer = setTimeout(async () => {
       const rows = [];
       if (saveConfig) {
-        const slimLessons = (db.lessons || []).map(l => ({
-          id: l.id,
-          code: l.code,
-          grade: l.grade,
-          themeId: l.themeId,
-          round: getLessonRound(l),
-          version: l.version,
-          title: l.title,
-          editorUrl: l.editorUrl,
-          totalSlides: l.totalSlides || 18,
-          slides: Array.isArray(l.slides) ? l.slides : []
-        }));
-        rows.push({
-          id: "config",
-          payload: {
-            meta: db.meta,
-            teachers: db.teachers,
-            lessons: slimLessons,
-            synthesis_reports: db.synthesis_reports || []
-          },
-          updated_at: new Date().toISOString()
-        });
+        rows.push(buildConfigRow());
       }
 
-      if (currentUser && currentLessonId) {
+      if (currentUser && currentUser.role === "teacher" && currentLessonId) {
         const curRev = (db.reviews || []).find(r => r.lessonId === currentLessonId && r.teacherId === currentUser.id);
         if (curRev) {
           curRev.updatedAt = new Date().toISOString();
@@ -730,30 +818,29 @@
         }
       }
 
-      if (saveConfig) {
-        (db.reviews || []).forEach(r => {
-          rows.push({
-            id: `rev__${r.lessonId}__${r.teacherId}`,
-            payload: r,
-            updated_at: new Date().toISOString()
-          });
-        });
-      }
-
       let cloudSaved = false;
-      if (rows.length > 0) {
-        // Deduplicate by id
-        const uniqueRows = Array.from(new Map(rows.map(item => [item.id, item])).values());
-        cloudSaved = await saveRowsToSupabase(uniqueRows);
-      }
-
       try {
-        await fetch("/api/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(db)
-        });
-      } catch (e) {}
+        if (rows.length > 0) {
+          const uniqueRows = Array.from(new Map(rows.map(item => [item.id, item])).values());
+          cloudSaved = await saveRowsToSupabase(uniqueRows);
+        }
+        try {
+          await fetch("/api/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(db)
+          });
+        } catch (e) {}
+      } finally {
+        if (saveConfig) {
+          isSavingConfig = false;
+          if (cloudSaved) {
+            configDirtyUntil = Date.now() + 3000;
+            pendingAddTeachers.clear();
+            pendingDeleteTeacherIds.clear();
+          }
+        }
+      }
 
       if (saveText) {
         saveText.textContent = cloudSaved ? `☁️ Đã lưu Cloud ${nowStr}` : `✓ Đã lưu ${nowStr}`;
@@ -2401,7 +2488,7 @@
       btn.innerHTML = `⏳ Đang lưu...`;
     }
 
-    triggerAutoSave(true, true);
+    triggerAutoSave(true, false);
 
     setTimeout(() => {
       const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -4355,14 +4442,15 @@
     if (savedPin === ep) return true;
     if (Array.isArray(teacher.pins) && teacher.pins.some(p => String(p).trim() === ep)) return true;
 
-    // Direct fallback for all configured teachers to guarantee 100% login success:
+    // Direct fallback strictly scoped to canonical teacher accounts:
+    const tid = teacher.id || "";
     const name = (teacher.name || "").toLowerCase();
-    if (name.includes("tiên") && ep === "1111") return true;
-    if (name.includes("diễm") && ep === "2222") return true;
-    if (name.includes("hương") && ep === "3333") return true;
-    if (name.includes("mỹ linh") && ep === "4444") return true;
-    if (name.includes("tú") && (ep === "5555" || ep === "2222")) return true;
-    if (name.includes("lan anh") && (ep === "6666" || ep === "3333" || ep === "2222" || ep === "7777" || ep === "1111")) return true;
+    if ((tid === "gv-tientt" || name.includes("triệu thị tiên")) && ep === "1111") return true;
+    if ((tid === "gv-tunm" || name.includes("tô phương diễm")) && ep === "2222") return true;
+    if ((tid === "gv-ngan" || name.includes("đinh thi hương")) && ep === "3333") return true;
+    if ((tid === "gv-mai" || name.includes("phạm mỹ linh")) && ep === "4444") return true;
+    if ((tid === "gv-huong" || name.includes("nguyễn minh tú")) && (ep === "5555" || ep === "2222")) return true;
+    if ((tid === "gv-lananh" || name.includes("lê thị lan anh")) && (ep === "6666" || ep === "3333" || ep === "2222" || ep === "7777" || ep === "1111")) return true;
 
     return false;
   }
@@ -4528,6 +4616,8 @@
     btnOpenManageModal.addEventListener("click", () => {
       editingTeacherId = null;
       editingLessonId = null;
+      const stEl = document.getElementById("manageSaveStatus");
+      if (stEl) stEl.classList.add("hidden");
       switchManageTab("teachers");
       renderManageLists();
       const manageDlg = document.getElementById("manageDialog");
@@ -4707,7 +4797,7 @@
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
           }
           editingTeacherId = null;
-          triggerAutoSave(true, true);
+          persistConfigNow(`⏳ Đang cập nhật Cô ${newName} lên Cloud...`);
           renderManageLists();
           renderAll();
         };
@@ -4726,7 +4816,7 @@
         row.innerHTML = `
           <div><strong>${escapeHtml(t.name)}</strong> — PIN: <code>${escapeHtml(t.pin)}</code></div>
           <div class="manage-row-actions">
-            <button type="button" class="btn-row-act" data-rename-t="${escapeHtml(t.id)}">✏️ Đổi tên</button>
+            <button type="button" class="btn-row-act" data-rename-t="${escapeHtml(t.id)}">✏️ Đổi tên / PIN</button>
             <button type="button" class="btn-row-act danger" data-delete-t="${escapeHtml(t.id)}">🗑️ Xóa</button>
           </div>
         `;
@@ -4739,6 +4829,8 @@
             alert("Cần giữ lại ít nhất 1 giáo viên trong danh sách.");
             return;
           }
+          pendingAddTeachers.delete(t.id);
+          pendingDeleteTeacherIds.add(t.id);
           db.teachers.splice(tIdx, 1);
           db.reviews = (db.reviews || []).filter(r => r.teacherId !== t.id);
           if (currentUser && currentUser.id === t.id) {
@@ -4746,7 +4838,7 @@
             currentUser = { id: firstT.id, name: firstT.name, role: "teacher" };
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
           }
-          triggerAutoSave(true, true);
+          persistConfigNow(`⏳ Đang xóa ${t.name} khỏi danh sách Cloud...`);
           renderManageLists();
           renderAll();
         });
@@ -4778,7 +4870,7 @@
           l.code = newCode;
           l.title = newTitle;
           editingLessonId = null;
-          triggerAutoSave(true, true);
+          persistConfigNow();
           renderManageLists();
           renderAll();
         };
@@ -4808,7 +4900,7 @@
           if (currentLessonId === l.id) {
             currentLessonId = db.lessons[0].id;
           }
-          triggerAutoSave(true, true);
+          persistConfigNow();
           renderManageLists();
           renderAll();
         });
@@ -4817,24 +4909,60 @@
     });
   }
 
+  function pickNextUnusedPin() {
+    const used = new Set((db.teachers || []).map(t => String(t.pin || "").trim()));
+    used.add("8888");
+    const candidates = ["7777", "9999", "1234", "2468", "3579", "4567", "5678", "6789"];
+    for (const c of candidates) {
+      if (!used.has(c)) return c;
+    }
+    return String(Math.floor(1000 + Math.random() * 8999));
+  }
+
+  async function handleAddTeacherSubmit() {
+    const nameInp = document.getElementById("newTeacherName");
+    const pinInp = document.getElementById("newTeacherPin");
+    const name = nameInp ? nameInp.value.trim() : "";
+    const pin = (pinInp ? pinInp.value.trim() : "") || pickNextUnusedPin();
+    if (!name) {
+      showManageSaveStatus("⚠️ Vui lòng nhập tên Giáo viên.", "err");
+      if (nameInp) nameInp.focus();
+      return;
+    }
+    const duplicate = (db.teachers || []).find(t => (t.name || "").trim().toLowerCase() === name.toLowerCase());
+    if (duplicate) {
+      showManageSaveStatus(`ℹ️ Cô ${duplicate.name} đã có trong danh sách (PIN: ${duplicate.pin}). Bấm "✏️ Đổi tên / PIN" nếu muốn sửa.`, "err");
+      return;
+    }
+    const id = "gv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5);
+    const newTeacher = { id, name, pin, role: "teacher" };
+    pendingDeleteTeacherIds.delete(id);
+    pendingAddTeachers.set(id, newTeacher);
+    db.teachers.push(newTeacher);
+    if (nameInp) nameInp.value = "";
+    if (pinInp) pinInp.value = "";
+    renderManageLists();
+    renderAdminDashboard();
+    populateAuthTeacherSelect();
+    await persistConfigNow(`⏳ Đang lưu Cô ${name} (PIN: ${pin}) lên Cloud...`);
+  }
+
   const btnAddTeacher = document.getElementById("btnAddTeacher");
   if (btnAddTeacher) {
-    btnAddTeacher.addEventListener("click", () => {
-      const nameInp = document.getElementById("newTeacherName");
-      const pinInp = document.getElementById("newTeacherPin");
-      const name = nameInp ? nameInp.value.trim() : "";
-      const pin = (pinInp ? pinInp.value.trim() : "") || "6666";
-      if (!name) return;
-      const id = "gv-" + Date.now().toString(36);
-      db.teachers.push({ id, name, pin, role: "teacher" });
-      if (nameInp) nameInp.value = "";
-      if (pinInp) pinInp.value = "";
-      triggerAutoSave(true, true);
-      renderManageLists();
-      renderAdminDashboard();
-      populateAuthTeacherSelect();
-    });
+    btnAddTeacher.addEventListener("click", handleAddTeacherSubmit);
   }
+  const newTeacherNameInp = document.getElementById("newTeacherName");
+  const newTeacherPinInp = document.getElementById("newTeacherPin");
+  [newTeacherNameInp, newTeacherPinInp].forEach(inp => {
+    if (inp) {
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAddTeacherSubmit();
+        }
+      });
+    }
+  });
 
   const btnAddLesson = document.getElementById("btnAddLesson");
   if (btnAddLesson) {
@@ -4860,7 +4988,7 @@
       if (codeInp) codeInp.value = "";
       if (titleInp) titleInp.value = "";
       if (urlInp) urlInp.value = "";
-      triggerAutoSave(true, true);
+      persistConfigNow(`⏳ Đang lưu bài ${code} lên Cloud...`);
       renderManageLists();
       renderAll();
     });
