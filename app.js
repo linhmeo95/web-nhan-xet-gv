@@ -3588,6 +3588,12 @@
     const activeGroup = lessonGroups.find(g => g.sheets.some(item => item.idx === activeBtvSheetIdx)) || lessonGroups[0];
     const currentPeriodLabel = extractSheetPeriodLabel(currentSheet);
 
+    const btnDl = document.getElementById("btnBtvDownloadExcel");
+    if (btnDl) {
+      btnDl.textContent = `Tải file Excel (${currentPeriodLabel})`;
+      btnDl.title = `Tải file Excel (.xlsx) gồm 5 sheet của cả 5 bài — Đợt ${currentPeriodLabel} (kèm ảnh dẫn chứng)`;
+    }
+
     const mainTitleEl = document.getElementById("btvLessonMainTitle");
     const subTitleEl = document.getElementById("btvLessonSubtitle");
     if (btvSubTabMode === "compare" && activeGroup) {
@@ -7178,15 +7184,270 @@
     });
   }
 
+  async function buildBtvWorkbookBuffer(targetPeriodLabel) {
+    const ExcelLib = window.ExcelJS;
+    if (!ExcelLib || !ExcelLib.Workbook) {
+      throw new Error("ExcelJS chưa sẵn sàng");
+    }
+
+    const allReports = db.synthesis_reports || [];
+    const matchingSheets = allReports
+      .filter(s => extractSheetPeriodLabel(s) === targetPeriodLabel)
+      .sort((a, b) => extractOrderKey(a) - extractOrderKey(b));
+    const sheetsToExport = matchingSheets.length > 0
+      ? matchingSheets
+      : [allReports[activeBtvSheetIdx] || allReports[0]].filter(Boolean);
+
+    const readImageMeta = (bytes, ext) => {
+      try {
+        if (ext === "png" && bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50) {
+          const w = (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
+          const h = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
+          if (w > 0 && h > 0) return { width: w, height: h };
+        }
+        if (ext === "jpeg" && bytes.length > 4 && bytes[0] === 0xFF && bytes[1] === 0xD8) {
+          let i = 2;
+          while (i + 9 < bytes.length) {
+            if (bytes[i] !== 0xFF) { i++; continue; }
+            const marker = bytes[i + 1];
+            const segLen = (bytes[i + 2] << 8) | bytes[i + 3];
+            if ((marker >= 0xC0 && marker <= 0xC3) && i + 8 < bytes.length) {
+              const h = (bytes[i + 5] << 8) | bytes[i + 6];
+              const w = (bytes[i + 7] << 8) | bytes[i + 8];
+              if (w > 0 && h > 0) return { width: w, height: h };
+              break;
+            }
+            if (segLen < 2) break;
+            i += 2 + segLen;
+          }
+        }
+      } catch (e) {}
+      return { width: 1280, height: 720 };
+    };
+
+    const loadImageAsset = async (rawImg) => {
+      const v = String(rawImg || "").trim();
+      if (!v) return null;
+      const src = /^(data:|https?:|\/|data\/)/i.test(v) ? v : `data/slide_imgs/${v}`;
+      try {
+        let bytes;
+        let ext = "png";
+        if (src.startsWith("data:")) {
+          const commaIdx = src.indexOf(",");
+          if (commaIdx < 0) return null;
+          const header = src.slice(0, commaIdx).toLowerCase();
+          ext = (header.includes("jpeg") || header.includes("jpg")) ? "jpeg" : "png";
+          const bin = atob(src.slice(commaIdx + 1));
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else {
+          const resp = await fetch(src, { cache: "no-store" });
+          if (!resp.ok) return null;
+          const ab = await resp.arrayBuffer();
+          bytes = new Uint8Array(ab);
+          if (/\.jpe?g(?:$|\?)/i.test(src) || (bytes[0] === 0xFF && bytes[1] === 0xD8)) {
+            ext = "jpeg";
+          }
+        }
+        if (!bytes || bytes.length === 0) return null;
+        const dims = readImageMeta(bytes, ext);
+        return { buffer: bytes, extension: ext, dims };
+      } catch (e) {
+        return null;
+      }
+    };
+
+    const critStyles = {
+      "1": { bg: "FFDCFCE7", fg: "FF065F46" },
+      "2": { bg: "FFFEF3C7", fg: "FF92400E" },
+      "3": { bg: "FFDBEAFE", fg: "FF1E40AF" },
+      "4": { bg: "FFFFE4E6", fg: "FF9F1239" }
+    };
+
+    const thinBorder = {
+      top: { style: "thin", color: { argb: "FFCBD5E1" } },
+      left: { style: "thin", color: { argb: "FFCBD5E1" } },
+      bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+      right: { style: "thin", color: { argb: "FFCBD5E1" } }
+    };
+
+    const wb = new ExcelLib.Workbook();
+    wb.creator = "NovaStars Education";
+    wb.created = new Date();
+
+    const usedTabNames = new Set();
+    for (let sIdx = 0; sIdx < sheetsToExport.length; sIdx++) {
+      const sheet = sheetsToExport[sIdx];
+      const cleanCode = cleanDisplayLessonCode(sheet.lessonCode || sheet.lesson_code || "");
+      let tabName = (cleanCode ? `Bài ${cleanCode}` : (sheet.sheet_name || `Bài ${sIdx + 1}`))
+        .replace(/[\\/?*\[\]:]/g, "-")
+        .slice(0, 31);
+      while (usedTabNames.has(tabName)) {
+        tabName = `${tabName.slice(0, 27)}_${sIdx + 1}`;
+      }
+      usedTabNames.add(tabName);
+
+      const ws = wb.addWorksheet(tabName);
+      ws.columns = [
+        { key: "stt", width: 8 },
+        { key: "tieu_chi", width: 26 },
+        { key: "nhan_xet", width: 58 },
+        { key: "dan_chung", width: 34 },
+        { key: "anh", width: 38 }
+      ];
+
+      // Row 1: Title
+      const r1 = ws.addRow([sheet.title || tabName]);
+      ws.mergeCells("A1:E1");
+      r1.height = 30;
+      r1.getCell(1).font = { name: "Arial", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
+      r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
+      r1.getCell(1).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+
+      // Row 2: Subtitle
+      const r2 = ws.addRow([sheet.subtitle || `Đợt ${targetPeriodLabel}`]);
+      ws.mergeCells("A2:E2");
+      r2.height = 22;
+      r2.getCell(1).font = { name: "Arial", size: 10, color: { argb: "FF475569" } };
+      r2.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
+      r2.getCell(1).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+
+      // Row 3: Spacer
+      const r3 = ws.addRow([]);
+      r3.height = 8;
+
+      // Row 4: Table Headers
+      const r4 = ws.addRow(["STT", "Tiêu chí đánh giá", "Nội dung nhận xét", "Dẫn chứng slide", "Ảnh slide dẫn chứng"]);
+      r4.height = 28;
+      for (let c = 1; c <= 5; c++) {
+        const cell = r4.getCell(c);
+        cell.font = { name: "Arial", size: 11, bold: true, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+        cell.alignment = { vertical: "middle", horizontal: c === 1 || c === 5 ? "center" : "left", wrapText: true };
+        cell.border = thinBorder;
+      }
+
+      const rowsList = Array.isArray(sheet.rows) ? sheet.rows : [];
+      for (const row of rowsList) {
+        const rawItems = (Array.isArray(row.items) && row.items.length > 0) ? row.items : null;
+        const filteredItems = rawItems
+          ? rawItems.filter(it => String((it && it.nhan_xet) || "").trim().length > 0 || String((it && it.img) || "").trim().length > 0)
+          : (String(row.nhan_xet || "").trim().length > 0 || String(row.img || "").trim().length > 0
+              ? [{ nhan_xet: row.nhan_xet || "", dan_chung: row.dan_chung || "", img: row.img || "", caption: "" }]
+              : []);
+        if (filteredItems.length === 0) continue;
+
+        const st = critStyles[String(row.stt)] || { bg: "FFF8FAFC", fg: "FF0F172A" };
+        const startRowNum = ws.rowCount + 1;
+
+        for (let i = 0; i < filteredItems.length; i++) {
+          const item = filteredItems[i];
+          const nxText = String(item.nhan_xet || "").trim();
+          const dcText = String(item.dan_chung || "").trim() || "—";
+          const capText = String(item.caption || "").trim();
+          const imgAsset = await loadImageAsset(item.img);
+
+          const excelRow = ws.addRow([
+            i === 0 ? String(row.stt || "") : "",
+            i === 0 ? String(row.tieu_chi || "") : "",
+            nxText,
+            dcText,
+            imgAsset ? (capText ? `${capText}` : "") : (capText || "—")
+          ]);
+          const rowNum = excelRow.number;
+
+          for (let c = 1; c <= 5; c++) {
+            const cell = excelRow.getCell(c);
+            cell.border = thinBorder;
+            if (c <= 2) {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: st.bg } };
+              cell.font = { name: "Arial", size: 11, bold: true, color: { argb: st.fg } };
+              cell.alignment = { vertical: "middle", horizontal: c === 1 ? "center" : "left", wrapText: true };
+            } else {
+              cell.font = { name: "Arial", size: 10.5, color: { argb: "FF1E293B" } };
+              cell.alignment = {
+                vertical: imgAsset && c === 5 ? "bottom" : "top",
+                horizontal: c === 5 ? "center" : "left",
+                wrapText: true
+              };
+            }
+          }
+
+          // Dynamic row height based on wrapped lines & embedded image aspect ratio
+          const estLines = Math.max(
+            nxText.split("\n").reduce((acc, ln) => acc + Math.max(1, Math.ceil(ln.length / 50)), 0),
+            dcText.split("\n").reduce((acc, ln) => acc + Math.max(1, Math.ceil(ln.length / 28)), 0)
+          );
+          let imgHeightPt = 0;
+          if (imgAsset) {
+            const targetW = 240;
+            const targetH = Math.min(180, Math.max(95, Math.round(targetW * (imgAsset.dims.height / Math.max(1, imgAsset.dims.width)))));
+            imgHeightPt = Math.round(targetH * 0.75) + (capText ? 22 : 12);
+            const imgId = wb.addImage({
+              buffer: imgAsset.buffer,
+              extension: imgAsset.extension
+            });
+            ws.addImage(imgId, {
+              tl: { col: 4.1, row: rowNum - 1 + 0.08 },
+              ext: { width: targetW, height: targetH },
+              editAs: "oneCell"
+            });
+          }
+          excelRow.height = Math.max(36, estLines * 16 + 14, imgHeightPt);
+        }
+
+        const endRowNum = ws.rowCount;
+        if (endRowNum > startRowNum) {
+          ws.mergeCells(startRowNum, 1, endRowNum, 1);
+          ws.mergeCells(startRowNum, 2, endRowNum, 2);
+        }
+      }
+    }
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const safeSlug = String(targetPeriodLabel || "04_12_2026")
+      .replace(/Tháng\s*/i, "Thang_")
+      .replace(/[^\p{L}\p{N}]+/gu, "_")
+      .replace(/^_+|_+$/g, "");
+    return {
+      buffer,
+      filename: `TONG_HOP_NHAN_XET_BTV_5_BAI_${safeSlug}.xlsx`,
+      sheetCount: sheetsToExport.length
+    };
+  }
+
   const btnBtvDownloadExcel = document.getElementById("btnBtvDownloadExcel");
   if (btnBtvDownloadExcel) {
-    btnBtvDownloadExcel.addEventListener("click", () => {
-      if (currentUser && currentUser.role === "btv") {
-        const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx];
+    btnBtvDownloadExcel.addEventListener("click", async () => {
+      const origLabel = btnBtvDownloadExcel.textContent;
+      btnBtvDownloadExcel.disabled = true;
+      btnBtvDownloadExcel.textContent = "Đang xuất file Excel...";
+      try {
+        const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx] || (db.synthesis_reports || [])[0];
+        const targetPeriod = curSheet ? extractSheetPeriodLabel(curSheet) : "04/12/2026";
         const code = curSheet ? cleanDisplayLessonCode(curSheet.lessonCode || curSheet.lesson_code || "") : "";
-        const dlName = btnBtvDownloadExcel.getAttribute("download") || "TONG_HOP_NHAN_XET.xlsx";
-        updateCurrentBtvSession({ downloadFile: dlName });
-        logUserActivity("btv_download_excel", "Tải file Excel báo cáo BTV", dlName, code, { keepalive: true });
+        const { buffer, filename } = await buildBtvWorkbookBuffer(targetPeriod);
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        if (currentUser && currentUser.role === "btv") {
+          updateCurrentBtvSession({ downloadFile: filename });
+          logUserActivity("btv_download_excel", "Tải file Excel báo cáo BTV", `${filename} (${targetPeriod})`, code, { keepalive: true });
+        }
+      } catch (err) {
+        alert("Không thể xuất file Excel lúc này. Vui lòng tải lại trang và thử lại.");
+      } finally {
+        btnBtvDownloadExcel.disabled = false;
+        btnBtvDownloadExcel.textContent = origLabel;
       }
     });
   }
