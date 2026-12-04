@@ -299,6 +299,9 @@
                       <button type="button" class="btn-comp-view" id="btnCompViewBySlide" data-comp-mode="slide" title="Gom nhóm tất cả ý kiến của các giáo viên theo từng số Slide">
                         📌 Gom theo Slide
                       </button>
+                      <button type="button" class="btn-comp-view" id="btnCompViewCompare" data-comp-mode="compare" title="Xem bảng Checklist so sánh giữa các phiên bản của bài đang chọn">
+                        🔄 So sánh phiên bản
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -400,7 +403,7 @@
           <!-- EXCEL SPREADSHEET TABLE -->
           <div class="btv-excel-card">
             <div class="btv-period-timeline-bar" id="btvPeriodTimelineBar"></div>
-            <div class="table-responsive">
+            <div class="table-responsive" id="btvExcelTableWrap">
               <table class="btv-excel-table" id="btvExcelTable">
                 <thead>
                   <tr>
@@ -416,6 +419,7 @@
                 </tbody>
               </table>
             </div>
+            <div class="btv-compare-view hidden" id="btvVersionCompareView"></div>
           </div>
         </div>
       </section>
@@ -703,7 +707,7 @@
     </div>
   </dialog>
 
-  <script src="data/initial_data.js?v=46"></script>
-  <script src="app.js?v=46"></script>
+  <script src="data/initial_data.js?v=47"></script>
+  <script src="app.js?v=47"></script>
 </body>
 </html>

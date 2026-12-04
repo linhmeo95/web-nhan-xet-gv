@@ -5710,3 +5710,230 @@ dialog::backdrop {
   color: #64748B;
   white-space: nowrap;
 }
+
+/* COMPACT BTV SESSION TABLE & LOG TABLE (ADMIN TAB 6) */
+.btv-session-table,
+.act-compact-log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: #FFFFFF;
+}
+
+.btv-session-table th,
+.act-compact-log-table th {
+  text-align: left;
+  padding: 9px 11px;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 800;
+  border-bottom: 1.5px solid #E2E8F0;
+  white-space: nowrap;
+}
+
+.btv-session-table td,
+.act-compact-log-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #1E293B;
+  vertical-align: middle;
+}
+
+.btv-session-table tr:hover td,
+.act-compact-log-table tr:hover td {
+  background: #FFF9FB;
+}
+
+.act-duration-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.act-duration-pill.live {
+  background: #DCFCE7;
+  color: #065F46;
+}
+
+.act-behavior-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.act-behavior-badge.view-only {
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+}
+
+.act-behavior-badge.downloaded {
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #6EE7B7;
+}
+
+/* VERSION COMPARISON CHECKLIST TAB (BTV & ADMIN READ-ONLY) */
+.btv-compare-view {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.btv-compare-block {
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.btv-compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
+  border-bottom: 1.5px solid #E2E8F0;
+}
+
+.btv-compare-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btv-compare-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+}
+
+.btv-compare-scale {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3730A3;
+  background: #E0E7FF;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.btv-compare-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.compare-stat-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.compare-stat-chip.done {
+  background: #DCFCE7;
+  color: #065F46;
+}
+
+.compare-stat-chip.pending {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.compare-stat-chip.new_issue {
+  background: #FFE4E6;
+  color: #9F1239;
+}
+
+.btv-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.btv-compare-table th {
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  padding: 10px 13px;
+  border-bottom: 1.5px solid #E2E8F0;
+}
+
+.btv-compare-table td {
+  padding: 11px 13px;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: top;
+  line-height: 1.55;
+  color: #1E293B;
+}
+
+.btv-compare-table tr.compare-row-pending td {
+  background: #FFFDF5;
+}
+
+.btv-compare-table tr.compare-row-new_issue td {
+  background: #FFF9FA;
+}
+
+.compare-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.compare-status-badge.done {
+  background: #DCFCE7;
+  color: #065F46;
+  border: 1px solid #86EFAC;
+}
+
+.compare-status-badge.pending {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+}
+
+.compare-status-badge.new_issue {
+  background: #FFE4E6;
+  color: #9F1239;
+  border: 1px solid #FDA4AF;
+}
+
+.btv-compare-note-bar {
+  padding: 9px 16px;
+  background: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+  font-size: 11.5px;
+  color: #64748B;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
