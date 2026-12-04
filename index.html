@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
   <!-- AUTHENTICATION SCREEN (LOGIN PORTAL) -->
@@ -116,6 +116,10 @@
           <button type="button" class="btn-collapse-sidebar" id="btnCollapseSidebar" title="Thu gọn danh sách sang bên trái" aria-label="Thu gọn danh sách bài">
             ◀ Thu gọn
           </button>
+        </div>
+        <div class="round-switcher" id="sidebarRoundSwitcher" role="tablist" aria-label="Chọn phiên bản nhận xét">
+          <button type="button" class="round-pill active" data-round-btn="2" title="Xem và nhận xét bộ slide Phiên bản 2 mới nhất">✨ Phiên bản 2 (Mới)</button>
+          <button type="button" class="round-pill" data-round-btn="1" title="Xem lại các nhận xét đã gửi ở Phiên bản 1">📁 Phiên bản 1</button>
         </div>
         <div class="sidebar-search-wrap">
           <span class="search-icon" aria-hidden="true">🔍</span>
@@ -230,6 +234,16 @@
 
           <!-- RIGHT ADMIN MAIN WORKSPACE -->
           <div class="admin-main-area">
+            <div class="admin-round-bar">
+              <div class="admin-round-bar-label">
+                <span class="round-bar-title">🗂️ Đợt nhận xét đang xem:</span>
+                <span class="round-bar-hint">Chuyển đổi nhanh giữa bộ bài giảng Phiên bản 2 (mới) và lịch sử Phiên bản 1</span>
+              </div>
+              <div class="round-switcher admin" id="adminRoundSwitcher" role="tablist" aria-label="Chọn phiên bản dữ liệu Quản lý">
+                <button type="button" class="round-pill active" data-round-btn="2">✨ Phiên bản 2 (Mới)</button>
+                <button type="button" class="round-pill" data-round-btn="1">📁 Phiên bản 1</button>
+              </div>
+            </div>
             <!-- COMPACT 1-LINE KPI STRIP -->
             <div class="admin-kpi-strip" id="adminKpiBar"></div>
             <div class="hidden" id="adminBtvPresenceStrip"></div>
@@ -610,7 +624,7 @@
     </div>
   </dialog>
 
-  <script src="data/initial_data.js?v=37"></script>
-  <script src="app.js?v=38"></script>
+  <script src="data/initial_data.js?v=39"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>

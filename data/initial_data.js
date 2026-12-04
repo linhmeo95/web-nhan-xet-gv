@@ -115,7 +115,8 @@ window.INITIAL_APP_DATA = {
           "so": 25,
           "tieuDe": "Điều em ghi nhớ hôm nay"
         }
-      ]
+      ],
+      "round": 1
     },
     {
       "id": "ai-2-22-cl",
@@ -187,7 +188,8 @@ window.INITIAL_APP_DATA = {
           "so": 15,
           "tieuDe": "Điều em cần nhớ"
         }
-      ]
+      ],
+      "round": 1
     },
     {
       "id": "ai-3-28-cl",
@@ -291,7 +293,8 @@ window.INITIAL_APP_DATA = {
           "so": 23,
           "tieuDe": "Mang điều đã học vào cuộc sống"
         }
-      ]
+      ],
+      "round": 1
     },
     {
       "id": "ai-4-23-cl",
@@ -375,7 +378,8 @@ window.INITIAL_APP_DATA = {
           "so": 18,
           "tieuDe": "Từ việc cần giúp đến ý tưởng AI"
         }
-      ]
+      ],
+      "round": 1
     },
     {
       "id": "ai-5-24-cl",
@@ -449,6 +453,540 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 16,
+          "tieuDe": "Điều em cần nhớ"
+        }
+      ],
+      "round": 1
+    },
+    {
+      "id": "ai-1-02-cl-v2",
+      "code": "1.02.CL (v2)",
+      "grade": "Khối 1",
+      "themeId": "nova-academy",
+      "round": 2,
+      "version": 257,
+      "title": "Nụ cười của Robot do con người tạo ra",
+      "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-1-nu-cuoi-robot-minh-hoa-rev03",
+      "totalSlides": 33,
+      "slides": [
+        {
+          "so": 1,
+          "tieuDe": "Nụ cười của Robot do con người tạo ra"
+        },
+        {
+          "so": 2,
+          "tieuDe": "Slide mới mẫu MucTieu"
+        },
+        {
+          "so": 3,
+          "tieuDe": "Sẵn sàng quan sát"
+        },
+        {
+          "so": 4,
+          "tieuDe": "Hoạt động 1: Cười có phải là vui?"
+        },
+        {
+          "so": 5,
+          "tieuDe": "Hoạt động 1: Nghe câu chuyện"
+        },
+        {
+          "so": 6,
+          "tieuDe": "Robot có cảm thấy vui như Nam không?"
+        },
+        {
+          "so": 7,
+          "tieuDe": "Hoạt động 1: So sánh cảm giác vui"
+        },
+        {
+          "so": 8,
+          "tieuDe": "Hoạt động 1: Nghĩ rồi nói"
+        },
+        {
+          "so": 9,
+          "tieuDe": "Hoạt động 1: Nói rồi đổi lượt"
+        },
+        {
+          "so": 10,
+          "tieuDe": "Hoạt động 1: Cùng lắng nghe chia sẻ"
+        },
+        {
+          "so": 11,
+          "tieuDe": "Ô cửa bí mật"
+        },
+        {
+          "so": 12,
+          "tieuDe": "Hoạt động 1: Điều cần nhớ"
+        },
+        {
+          "so": 13,
+          "tieuDe": "Hoạt động 2: Ai quyết định nét mặt?"
+        },
+        {
+          "so": 14,
+          "tieuDe": "Hoạt động 2: Người chọn nét mặt"
+        },
+        {
+          "so": 15,
+          "tieuDe": "Hoạt động 2: A chọn"
+        },
+        {
+          "so": 16,
+          "tieuDe": "Hoạt động 2: B đặt"
+        },
+        {
+          "so": 17,
+          "tieuDe": "Hoạt động 2: Đổi vai"
+        },
+        {
+          "so": 18,
+          "tieuDe": "Hoạt động 2: Chia sẻ và kiểm tra"
+        },
+        {
+          "so": 19,
+          "tieuDe": "Hoạt động 2: Điều cần nhớ"
+        },
+        {
+          "so": 20,
+          "tieuDe": "Hoạt động 3: Em nối và giải thích"
+        },
+        {
+          "so": 21,
+          "tieuDe": "Hoạt động 3: Hai tình huống"
+        },
+        {
+          "so": 22,
+          "tieuDe": "Hoạt động 3: Nhận phiếu và giao việc"
+        },
+        {
+          "so": 23,
+          "tieuDe": "Hoạt động 3: Em tự nối"
+        },
+        {
+          "so": 24,
+          "tieuDe": "Hoạt động 3: Giữ phiếu của em"
+        },
+        {
+          "so": 25,
+          "tieuDe": "Hoạt động 3: Mỗi em nói hai ý"
+        },
+        {
+          "so": 26,
+          "tieuDe": "Hoạt động 3: Nói rồi đổi lượt"
+        },
+        {
+          "so": 27,
+          "tieuDe": "Hoạt động 3: Chia sẻ trước lớp"
+        },
+        {
+          "so": 28,
+          "tieuDe": "Ghép đúng – Giải thích hay"
+        },
+        {
+          "so": 29,
+          "tieuDe": "Ghép tranh đúng nhóm"
+        },
+        {
+          "so": 30,
+          "tieuDe": "Hoạt động 3: Sau đó mới sửa"
+        },
+        {
+          "so": 31,
+          "tieuDe": "Em tự đối chiếu mục tiêu"
+        },
+        {
+          "so": 32,
+          "tieuDe": "Hoàn thành và nộp phiếu"
+        },
+        {
+          "so": 33,
+          "tieuDe": "Điều em ghi nhớ hôm nay"
+        }
+      ]
+    },
+    {
+      "id": "ai-2-22-cl-v2",
+      "code": "2.22.CL (v2)",
+      "grade": "Khối 2",
+      "themeId": "nova-academy",
+      "round": 2,
+      "version": 145,
+      "title": "Vì sao máy chia nhóm bị nhầm?",
+      "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-2-22-cl",
+      "totalSlides": 16,
+      "slides": [
+        {
+          "so": 1,
+          "tieuDe": "Vì sao máy chia nhóm bị nhầm?"
+        },
+        {
+          "so": 2,
+          "tieuDe": "Slide mới mẫu TaiLieu"
+        },
+        {
+          "so": 3,
+          "tieuDe": "Em gọi tên vật nào?"
+        },
+        {
+          "so": 4,
+          "tieuDe": "Hoạt động 1: Kiểm tra máy chia nhóm"
+        },
+        {
+          "so": 5,
+          "tieuDe": "Em chọn ảnh nào?"
+        },
+        {
+          "so": 6,
+          "tieuDe": "Vật và nhãn có khớp không?"
+        },
+        {
+          "so": 7,
+          "tieuDe": "Hoạt động 2: Tìm chi tiết cần xem lại"
+        },
+        {
+          "so": 8,
+          "tieuDe": "Nói rồi đổi lượt"
+        },
+        {
+          "so": 9,
+          "tieuDe": "Đã đủ biết chắc vì sao máy sai chưa?"
+        },
+        {
+          "so": 10,
+          "tieuDe": "Hoạt động 3: Nêu điều em rút ra"
+        },
+        {
+          "so": 11,
+          "tieuDe": "Em nói bằng lời của mình"
+        },
+        {
+          "so": 12,
+          "tieuDe": "Hoạt động 4: Kiểm tra trường hợp mới"
+        },
+        {
+          "so": 13,
+          "tieuDe": "Tự làm trên phiếu"
+        },
+        {
+          "so": 14,
+          "tieuDe": "Chia sẻ với bạn"
+        },
+        {
+          "so": 15,
+          "tieuDe": "Đối chiếu và sửa"
+        },
+        {
+          "so": 16,
+          "tieuDe": "Điều em cần nhớ"
+        }
+      ]
+    },
+    {
+      "id": "ai-3-28-cl-v2",
+      "code": "3.28.CL (v2)",
+      "grade": "Khối 3",
+      "themeId": "nova-ailab",
+      "round": 2,
+      "version": 138,
+      "title": "Ảnh sai nhãn khiến máy dễ đoán nhầm",
+      "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-3-anh-sai-nhan",
+      "totalSlides": 23,
+      "slides": [
+        {
+          "so": 1,
+          "tieuDe": "Ảnh sai nhãn khiến máy dễ đoán nhầm"
+        },
+        {
+          "so": 2,
+          "tieuDe": "Sẵn sàng vào cửa hàng"
+        },
+        {
+          "so": 3,
+          "tieuDe": "Nếu ảnh mẫu sai nhãn, việc học và dự đoán của máy có thể bị ảnh hưởng thế nào?"
+        },
+        {
+          "so": 4,
+          "tieuDe": "Hoạt động 1: Xếp thẻ và nêu căn cứ"
+        },
+        {
+          "so": 5,
+          "tieuDe": "Em phát hiện điều gì?"
+        },
+        {
+          "so": 6,
+          "tieuDe": "Xếp thẻ và nêu căn cứ"
+        },
+        {
+          "so": 7,
+          "tieuDe": "Xếp thẻ theo ảnh và nhãn"
+        },
+        {
+          "so": 8,
+          "tieuDe": "Hoạt động 2: Giải thích hai vấn đề"
+        },
+        {
+          "so": 9,
+          "tieuDe": "Em quan sát và suy nghĩ"
+        },
+        {
+          "so": 10,
+          "tieuDe": "Góp ý lời giải thích"
+        },
+        {
+          "so": 11,
+          "tieuDe": "Dữ liệu có vấn đề ảnh hưởng thế nào?"
+        },
+        {
+          "so": 12,
+          "tieuDe": "Hoạt động 3: Rút yêu cầu cho bộ ảnh"
+        },
+        {
+          "so": 13,
+          "tieuDe": "Hai ảnh khác nhau giúp thêm điều gì?"
+        },
+        {
+          "so": 14,
+          "tieuDe": "Nhãn sai nằm ở đâu?"
+        },
+        {
+          "so": 15,
+          "tieuDe": "Em chốt bằng lời của mình"
+        },
+        {
+          "so": 16,
+          "tieuDe": "Hoạt động 4: Kiểm bộ ảnh thỏ–gấu"
+        },
+        {
+          "so": 17,
+          "tieuDe": "Em giúp cửa hàng chuẩn bị bộ ảnh mới"
+        },
+        {
+          "so": 18,
+          "tieuDe": "Góp ý cùng bạn"
+        },
+        {
+          "so": 19,
+          "tieuDe": "Đối chiếu và giải thích"
+        },
+        {
+          "so": 20,
+          "tieuDe": "Em xem lại và bổ sung"
+        },
+        {
+          "so": 21,
+          "tieuDe": "Hôm nay em làm được gì?"
+        },
+        {
+          "so": 22,
+          "tieuDe": "Kiểm cả ảnh và nhãn"
+        },
+        {
+          "so": 23,
+          "tieuDe": "Mang điều đã học vào cuộc sống"
+        }
+      ]
+    },
+    {
+      "id": "ai-4-23-cl-v2",
+      "code": "4.23.CL (v2)",
+      "grade": "Khối 4",
+      "themeId": "nova-ailab",
+      "round": 2,
+      "version": 168,
+      "title": "Ý tưởng chiếc máy thông minh giúp ích trường em",
+      "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-4-23-cl",
+      "totalSlides": 23,
+      "slides": [
+        {
+          "so": 1,
+          "tieuDe": "Ý tưởng chiếc máy thông minh giúp ích trường em"
+        },
+        {
+          "so": 2,
+          "tieuDe": "Ý tưởng chiếc máy thông minh giúp ích trường em (Bản sao)"
+        },
+        {
+          "so": 3,
+          "tieuDe": "Hoạt động 1: Tìm chỗ dễ nhầm"
+        },
+        {
+          "so": 4,
+          "tieuDe": "Thám tử ở điểm bỏ rác"
+        },
+        {
+          "so": 5,
+          "tieuDe": "Em đã tìm đúng chỗ cần giúp?"
+        },
+        {
+          "so": 6,
+          "tieuDe": "Hoạt động 3: Nói rõ máy giúp thế nào"
+        },
+        {
+          "so": 7,
+          "tieuDe": "Hai cách giúp bạn chọn thùng"
+        },
+        {
+          "so": 8,
+          "tieuDe": "Hai cách giúp bạn chọn thùng (Bản sao)"
+        },
+        {
+          "so": 9,
+          "tieuDe": "Kiểm bản phác của nhóm"
+        },
+        {
+          "so": 10,
+          "tieuDe": "Kiểm bản phác của nhóm (Bản sao)"
+        },
+        {
+          "so": 11,
+          "tieuDe": "Hoạt động 2: Phác hai cách giúp"
+        },
+        {
+          "so": 12,
+          "tieuDe": "Mở ô góp ý"
+        },
+        {
+          "so": 13,
+          "tieuDe": "Góp ý cho nhóm bên"
+        },
+        {
+          "so": 14,
+          "tieuDe": "Xếp ba bước giúp bạn"
+        },
+        {
+          "so": 15,
+          "tieuDe": "Che tên máy, đọc lại, sửa một ô"
+        },
+        {
+          "so": 16,
+          "tieuDe": "Hoạt động 4: Viết hai ý tưởng của em"
+        },
+        {
+          "so": 17,
+          "tieuDe": "Ghi vào phiếu cá nhân"
+        },
+        {
+          "so": 18,
+          "tieuDe": "Vượt ba cửa kiểm phiếu"
+        },
+        {
+          "so": 19,
+          "tieuDe": "Trước khi nộp phiếu"
+        },
+        {
+          "so": 20,
+          "tieuDe": "Đổi phiếu, góp ý, rồi tự sửa"
+        },
+        {
+          "so": 21,
+          "tieuDe": "Đổi phiếu, góp ý, rồi tự sửa (Bản sao)"
+        },
+        {
+          "so": 22,
+          "tieuDe": "Đối chiếu hai ý tưởng mẫu"
+        },
+        {
+          "so": 23,
+          "tieuDe": "Từ việc cần giúp đến ý tưởng AI"
+        }
+      ]
+    },
+    {
+      "id": "ai-5-24-cl-v2",
+      "code": "5.24.CL (v2)",
+      "grade": "Khối 5",
+      "themeId": "nova-ailab",
+      "round": 2,
+      "version": 162,
+      "title": "Thêm ảnh mẫu và so sánh kết quả",
+      "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-5-24-cl",
+      "totalSlides": 22,
+      "slides": [
+        {
+          "so": 1,
+          "tieuDe": "Thêm ảnh mẫu và so sánh kết quả"
+        },
+        {
+          "so": 2,
+          "tieuDe": "Slide mới mẫu MucTieu"
+        },
+        {
+          "so": 3,
+          "tieuDe": "Hoạt động 1: Kiểm tra kết quả ban đầu"
+        },
+        {
+          "so": 4,
+          "tieuDe": "Lần kiểm thứ nhất"
+        },
+        {
+          "so": 5,
+          "tieuDe": "Đối chiếu lần 1"
+        },
+        {
+          "so": 6,
+          "tieuDe": "Hoạt động 2: Thêm mẫu và so sánh"
+        },
+        {
+          "so": 7,
+          "tieuDe": "Hoạt động 2: Thêm mẫu và so sánh (Bản sao)"
+        },
+        {
+          "so": 8,
+          "tieuDe": "Thêm mẫu rồi học lại"
+        },
+        {
+          "so": 9,
+          "tieuDe": "Hoạt động 3: Giải thích điều thay đổi"
+        },
+        {
+          "so": 10,
+          "tieuDe": "Lần kiểm thứ hai"
+        },
+        {
+          "so": 11,
+          "tieuDe": "Lần kiểm thứ hai (Bản sao)"
+        },
+        {
+          "so": 12,
+          "tieuDe": "Hai lần kiểm, em thấy gì?"
+        },
+        {
+          "so": 13,
+          "tieuDe": "So sánh và sửa"
+        },
+        {
+          "so": 14,
+          "tieuDe": "Em giải thích bằng ví dụ"
+        },
+        {
+          "so": 15,
+          "tieuDe": "Tự kiểm lời giải thích"
+        },
+        {
+          "so": 16,
+          "tieuDe": "Slide mới mẫu CauHoi"
+        },
+        {
+          "so": 17,
+          "tieuDe": "Hoạt động 4: Vận dụng với ảnh chai"
+        },
+        {
+          "so": 18,
+          "tieuDe": "Em đề xuất và giải thích"
+        },
+        {
+          "so": 19,
+          "tieuDe": "Em đề xuất và giải thích (Bản sao)"
+        },
+        {
+          "so": 20,
+          "tieuDe": "Đối chiếu phương án"
+        },
+        {
+          "so": 21,
+          "tieuDe": "Em tự đối chiếu"
+        },
+        {
+          "so": 22,
           "tieuDe": "Điều em cần nhớ"
         }
       ]

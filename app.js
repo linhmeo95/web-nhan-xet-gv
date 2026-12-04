@@ -81,11 +81,20 @@
     }
   ];
 
+  function getLessonRound(l) {
+    if (!l) return 1;
+    if (Number(l.round) === 2) return 2;
+    if (String(l.id || "").endsWith("-v2") || /\(v2\)/i.test(String(l.code || ""))) return 2;
+    return 1;
+  }
+
   let db = loadInitialDb();
+  let activeRound = localStorage.getItem("novastars_active_round") === "1" ? 1 : 2;
   let isAdminView = false;
   let isAdminPreviewingBtv = false;
   let currentUser = loadInitialUser();
-  let currentLessonId = db.lessons[0] ? db.lessons[0].id : "";
+  const initialRoundLessons = (db.lessons || []).filter(l => getLessonRound(l) === activeRound);
+  let currentLessonId = (initialRoundLessons[0] || db.lessons[0] || {}).id || "";
   let activeCritKey = "ung_y";
   let activePointIdxByCrit = { ung_y: 0, chua_hieu: 0, cai_tien: 0, kho_khan: 0 };
   let sidebarSearchQuery = "";
@@ -253,9 +262,66 @@
     return m ? parseFloat(m[1]) : 9999;
   }
 
+  function getLessonsForRound(roundNum) {
+    const target = Number(roundNum || activeRound || 2);
+    const list = (db.lessons || []).filter(l => getLessonRound(l) === target);
+    return list.length > 0 ? list : (db.lessons || []);
+  }
+
+  function syncRoundSwitcherUI() {
+    document.querySelectorAll("[data-round-btn]").forEach(btn => {
+      const r = Number(btn.getAttribute("data-round-btn"));
+      const isAct = r === activeRound;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+  }
+
+  function switchActiveRound(roundNum) {
+    const nextRound = Number(roundNum) === 1 ? 1 : 2;
+    if (activeRound === nextRound) return;
+    activeRound = nextRound;
+    try { localStorage.setItem("novastars_active_round", String(activeRound)); } catch (e) {}
+
+    const roundLessons = getLessonsForRound(activeRound);
+    const getOrder = (lid) => {
+      const found = (db.lessons || []).find(l => l.id === lid);
+      return found ? extractOrderKey(found) : null;
+    };
+
+    const curOrd = getOrder(currentLessonId);
+    const matchedTeacher = curOrd !== null ? roundLessons.find(l => extractOrderKey(l) === curOrd) : null;
+    currentLessonId = (matchedTeacher || roundLessons[0] || {}).id || currentLessonId;
+
+    const admOrd = getOrder(adminSelectedLessonId);
+    const matchedAdmin = admOrd !== null ? roundLessons.find(l => extractOrderKey(l) === admOrd) : null;
+    adminSelectedLessonId = (matchedAdmin || roundLessons[0] || {}).id || adminSelectedLessonId;
+
+    const dosOrd = getOrder(activeDossierLessonId);
+    const matchedDossier = dosOrd !== null ? roundLessons.find(l => extractOrderKey(l) === dosOrd) : null;
+    activeDossierLessonId = (matchedDossier || roundLessons[0] || {}).id || activeDossierLessonId;
+
+    syncRoundSwitcherUI();
+    renderAll();
+  }
+
+  function setupRoundSwitchers() {
+    document.querySelectorAll("[data-round-btn]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchActiveRound(btn.getAttribute("data-round-btn"));
+      });
+    });
+    syncRoundSwitcherUI();
+  }
+
   function sortLessonsAndReports(targetDb) {
     if (targetDb && Array.isArray(targetDb.lessons)) {
-      targetDb.lessons.sort((a, b) => extractOrderKey(a) - extractOrderKey(b));
+      targetDb.lessons.sort((a, b) => {
+        const ra = getLessonRound(a);
+        const rb = getLessonRound(b);
+        if (ra !== rb) return ra - rb;
+        return extractOrderKey(a) - extractOrderKey(b);
+      });
     }
     if (targetDb && Array.isArray(targetDb.synthesis_reports)) {
       targetDb.synthesis_reports.sort((a, b) => extractOrderKey(a) - extractOrderKey(b));
@@ -277,8 +343,14 @@
           // Sync totalSlides & slides ONLY when canonical bundle is at least as new as existing/cloud version
           const canonVer = Number(sl.version || 0);
           const curVer = Number(existing.version || 0);
+          if (sl.round && existing.round !== sl.round) {
+            existing.round = sl.round;
+          }
           if (canonVer >= curVer) {
             if (canonVer > curVer) existing.version = canonVer;
+            if (sl.title && sl.title !== existing.title) {
+              existing.title = sl.title;
+            }
             if (sl.totalSlides && sl.totalSlides !== existing.totalSlides) {
               existing.totalSlides = sl.totalSlides;
             }
@@ -627,6 +699,7 @@
           code: l.code,
           grade: l.grade,
           themeId: l.themeId,
+          round: getLessonRound(l),
           version: l.version,
           title: l.title,
           editorUrl: l.editorUrl,
@@ -697,7 +770,8 @@
   }
 
   function getCurrentLesson() {
-    return db.lessons.find(l => l.id === currentLessonId) || db.lessons[0];
+    const roundLessons = getLessonsForRound(activeRound);
+    return roundLessons.find(l => l.id === currentLessonId) || roundLessons[0] || db.lessons[0];
   }
 
   function createEmptyPoint(slideStr = "") {
@@ -828,8 +902,10 @@
     const listEl = document.getElementById("sidebarLessonsList");
     if (!listEl) return;
 
+    syncRoundSwitcherUI();
+    const roundLessons = getLessonsForRound(activeRound);
     const countEl = document.getElementById("lblSidebarTotalLessons");
-    if (countEl) countEl.textContent = `${db.lessons.length} bài`;
+    if (countEl) countEl.textContent = `${roundLessons.length} bài`;
 
     const searchInput = document.getElementById("sidebarSearchInput");
     const clearBtn = document.getElementById("btnSidebarClearSearch");
@@ -844,7 +920,7 @@
     const query = sidebarSearchQuery.trim().toLowerCase();
 
     // Filter matching lessons
-    const filteredLessons = db.lessons.filter(l => {
+    const filteredLessons = roundLessons.filter(l => {
       if (!query) return true;
       const codeMatch = (l.code || "").toLowerCase().includes(query);
       const titleMatch = (l.title || "").toLowerCase().includes(query);
@@ -1081,7 +1157,7 @@
     if (!currentUser) return;
     const nav = document.getElementById("lessonNav");
     nav.innerHTML = "";
-    db.lessons.forEach(lesson => {
+    getLessonsForRound(activeRound).forEach(lesson => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "lesson-pill" + (lesson.id === currentLessonId ? " active" : "");
@@ -2809,7 +2885,7 @@
     if (!kpiBar) return;
 
     const teachers = db.teachers || [];
-    const lessons = db.lessons || [];
+    const lessons = getLessonsForRound(activeRound);
     const totalCells = teachers.length * lessons.length;
 
     let submittedCells = 0;
@@ -3561,7 +3637,16 @@
   }
 
   function renderAdminDashboard() {
-    // 0. Render Compact KPI Strip & BTV Presence Monitor
+    // 0. Sync Round Switcher & Render Compact KPI Strip & BTV Presence Monitor
+    syncRoundSwitcherUI();
+    const adminRoundBar = document.querySelector(".admin-round-bar");
+    if (adminRoundBar) {
+      adminRoundBar.classList.toggle("hidden", activeAdminTab === "synthesis");
+    }
+    const kpiBar = document.getElementById("adminKpiBar");
+    if (kpiBar) {
+      kpiBar.classList.toggle("hidden", activeAdminTab === "synthesis");
+    }
     renderAdminKpiBar();
     renderBtvPresenceMonitor();
 
@@ -3573,6 +3658,7 @@
     }
 
     const onlineCount = (btvPresenceRecords || []).filter(isViewerOnline).length;
+    const roundLessons = getLessonsForRound(activeRound);
 
     // 1. Render 4 Focused Sidebar Menu Items (Option B)
     const tabBar = document.getElementById("adminDossierTabBar");
@@ -3582,7 +3668,7 @@
         {
           id: "matrix",
           label: "📊 Tiến độ nộp bài",
-          badge: `${(db.lessons || []).length} bài`,
+          badge: `${roundLessons.length} bài`,
           live: false
         },
         {
@@ -3639,7 +3725,7 @@
     if (activeAdminTab === "matrix") {
       const matrixTable = document.getElementById("progressMatrixTable");
       let thead = `<thead><tr><th>Giáo viên</th><th>PIN</th>`;
-      db.lessons.forEach(l => {
+      roundLessons.forEach(l => {
         thead += `<th>${escapeHtml(l.code)} — ${escapeHtml(l.title)}</th>`;
       });
       thead += `</tr></thead>`;
@@ -3647,7 +3733,7 @@
       let tbody = `<tbody>`;
       db.teachers.forEach(t => {
         tbody += `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td><code>${escapeHtml(t.pin)}</code></td>`;
-        db.lessons.forEach(l => {
+        roundLessons.forEach(l => {
           const rev = findTeacherLessonReview(t, l.id);
           const hasContent = hasReviewContent(rev);
           let statusClass = "empty";
@@ -3678,12 +3764,12 @@
     } else if (activeAdminTab === "comparison") {
       // Populate Lesson Switcher for Comparison View
       const lessonSel = document.getElementById("adminLessonSelect");
-      if (!adminSelectedLessonId || !(db.lessons || []).some(l => l.id === adminSelectedLessonId)) {
-        adminSelectedLessonId = currentLessonId || (db.lessons[0] && db.lessons[0].id);
+      if (!adminSelectedLessonId || !roundLessons.some(l => l.id === adminSelectedLessonId)) {
+        adminSelectedLessonId = (roundLessons[0] && roundLessons[0].id) || currentLessonId;
       }
       if (lessonSel) {
         lessonSel.innerHTML = "";
-        (db.lessons || []).forEach(l => {
+        roundLessons.forEach(l => {
           const opt = document.createElement("option");
           opt.value = l.id;
           opt.textContent = `${l.code} — ${l.title} (${l.totalSlides || 0} slide)`;
@@ -3696,7 +3782,7 @@
         };
       }
 
-      const lesson = (db.lessons || []).find(l => l.id === adminSelectedLessonId) || getCurrentLesson();
+      const lesson = roundLessons.find(l => l.id === adminSelectedLessonId) || getCurrentLesson();
       const titleEl = document.getElementById("adminComparisonTitle");
       if (titleEl) {
         titleEl.textContent = `📌 Nhận xét — Bài ${lesson.code}: ${lesson.title}`;
@@ -3832,7 +3918,7 @@
       if (!teacher || !panelDossier) return;
       activeDossierTeacherId = teacher.id;
 
-      const lessonsList = db.lessons || [];
+      const lessonsList = roundLessons;
       if (!activeDossierLessonId || !lessonsList.some(l => l.id === activeDossierLessonId)) {
         activeDossierLessonId = lessonsList[0] ? lessonsList[0].id : null;
       }
@@ -4150,7 +4236,7 @@
       { stt: "4", label: "4. Khó khăn khi dạy", key: "kho_khan", bg: "#FFE4E6", fg: "#9F1239" }
     ];
 
-    db.lessons.forEach(lesson => {
+    getLessonsForRound(activeRound).forEach(lesson => {
       const lessonRevs = (db.reviews || []).filter(r => r.lessonId === lesson.id);
       let rowsHtml = "";
       critMeta.forEach(cm => {
@@ -4765,6 +4851,7 @@
         id: slug,
         code,
         grade: "Khối mới",
+        round: activeRound,
         title,
         editorUrl,
         totalSlides: 18,
@@ -4860,6 +4947,7 @@
   }, false);
 
   setupSidebar();
+  setupRoundSwitchers();
   setupModeControls();
   setupDialogs();
   setupAuthPortal();

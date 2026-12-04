@@ -58,6 +58,41 @@ CANONICAL_LESSONS = {
     },
 }
 
+CANONICAL_LESSONS_V2 = {
+    "1.02.CL (v2)": {
+        "id": "ai-1-02-cl-v2",
+        "title": "Nụ cười của Robot do con người tạo ra",
+        "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-1-nu-cuoi-robot-minh-hoa-rev03",
+        "totalSlides": 33,
+    },
+    "2.22.CL (v2)": {
+        "id": "ai-2-22-cl-v2",
+        "title": "Vì sao máy chia nhóm bị nhầm?",
+        "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-2-22-cl",
+        "totalSlides": 16,
+    },
+    "3.28.CL (v2)": {
+        "id": "ai-3-28-cl-v2",
+        "title": "Ảnh sai nhãn khiến máy dễ đoán nhầm",
+        "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-3-anh-sai-nhan",
+        "totalSlides": 23,
+    },
+    "4.23.CL (v2)": {
+        "id": "ai-4-23-cl-v2",
+        "title": "Ý tưởng chiếc máy thông minh giúp ích trường em",
+        "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-4-23-cl",
+        "totalSlides": 23,
+    },
+    "5.24.CL (v2)": {
+        "id": "ai-5-24-cl-v2",
+        "title": "Thêm ảnh mẫu và so sánh kết quả",
+        "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-5-24-cl",
+        "totalSlides": 22,
+    },
+}
+
+ALL_CANONICAL_LESSONS = {**CANONICAL_LESSONS, **CANONICAL_LESSONS_V2}
+
 MIN_EXPECTED_REVIEWS = 12
 
 def parse_initial_data_js(filepath):
@@ -96,7 +131,7 @@ def check_dataset(db, source_name, errors):
     l_code_map = {l.get("code"): l for l in lessons}
     l_id_map = {l.get("id"): l for l in lessons}
     
-    for canon_code, canon in CANONICAL_LESSONS.items():
+    for canon_code, canon in ALL_CANONICAL_LESSONS.items():
         l = l_code_map.get(canon_code) or l_id_map.get(canon["id"])
         if not l:
             errors.append(f"[{source_name}] Missing canonical lesson '{canon_code}' ({canon['id']}: {canon['title']})")
@@ -117,7 +152,7 @@ def check_dataset(db, source_name, errors):
                 f"[{source_name}] Lesson '{canon_code}' slides[] length mismatch: expected {canon['totalSlides']}, found {len(l.get('slides'))}"
             )
             
-    print(f"    - Lessons verified: {len(lessons)} found (all 5 canonical lessons intact with correct URLs).")
+    print(f"    - Lessons verified: {len(lessons)} found (all {len(ALL_CANONICAL_LESSONS)} canonical v1+v2 lessons intact with correct URLs).")
     
     # 3. Reviews check
     reviews = db.get("reviews", [])
@@ -199,7 +234,7 @@ def check_cloud_supabase(errors):
                 )
         
         l_map = {l.get("code"): l for l in lessons}
-        for canon_code, canon in CANONICAL_LESSONS.items():
+        for canon_code, canon in ALL_CANONICAL_LESSONS.items():
             if canon_code not in l_map:
                 errors.append(f"[Cloud Neon] Missing lesson '{canon_code}' ({canon['title']}) in cloud config")
             elif "totalSlides" in canon and l_map[canon_code].get("totalSlides") != canon["totalSlides"]:
