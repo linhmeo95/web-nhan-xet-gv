@@ -5892,8 +5892,23 @@ dialog::backdrop {
   background: #FFFDF5;
 }
 
-.btv-compare-table tr.compare-row-new_issue td {
-  background: #FFF9FA;
+.btv-compare-table td.compare-group-cell {
+  vertical-align: middle;
+  text-align: center;
+  border-right: 1.5px solid #E2E8F0;
+  font-weight: 800;
+}
+
+.btv-compare-table td.compare-group-cell.done {
+  background: #F0FDF4;
+}
+
+.btv-compare-table td.compare-group-cell.pending {
+  background: #FFFBEB;
+}
+
+.btv-compare-table tr.btv-group-last td {
+  border-bottom: 2px solid #CBD5E1;
 }
 
 .compare-status-badge {

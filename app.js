@@ -3431,19 +3431,44 @@
     }
 
     const blocksHtml = compData.transitions.map(tr => {
-      const items = (Array.isArray(tr.items) ? tr.items : []).filter(i => !i.status || i.status === "pending");
-      const fromColLabel = tr.fromVersionLabel || `Bài ${cleanCode} (Phiên bản trước)`;
-      const toColLabel = tr.toVersionLabel || `Bài ${cleanCode} (${tr.dateLabel || "Phiên bản mới"})`;
+      const allItems = (Array.isArray(tr.items) ? tr.items : []).filter(i => i.status === "done" || i.status === "pending");
+      const doneItems = allItems.filter(i => i.status === "done");
+      const pendingItems = allItems.filter(i => i.status === "pending");
+      const fromColLabel = tr.fromVersionLabel || `Bài ${cleanCode} (Tháng 11/2026)`;
+      const toColLabel = tr.toVersionLabel || `Bài ${cleanCode} (${tr.dateLabel || "04/12/2026"})`;
 
-      const rowsHtml = items.length === 0
-        ? `<tr><td colspan="3" style="text-align:center;color:#059669;font-weight:700;padding:18px;">Tất cả các điểm góp ý ở phiên bản trước đã được xử lý!</td></tr>`
-        : items.map((item, idx) => `
-            <tr class="compare-row-pending">
-              <td style="text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
+      const buildGroupRows = (groupList, statusKey, statusLabel) => {
+        if (groupList.length === 0) {
+          return `
+            <tr class="compare-row-${statusKey} btv-group-first btv-group-last">
+              <td class="compare-group-cell ${statusKey}">
+                <span class="compare-status-badge ${statusKey}">${statusLabel}</span>
+              </td>
+              <td colspan="2" style="color:#64748B;font-style:italic;">Không có mục nào.</td>
+            </tr>
+          `;
+        }
+        const span = groupList.length;
+        return groupList.map((item, idx) => {
+          const isFirst = idx === 0;
+          const isLast = idx === span - 1;
+          const rowCls = `compare-row-${statusKey} ${isFirst ? "btv-group-first" : "btv-group-sub"}${isLast ? " btv-group-last" : ""}`;
+          const groupCol = isFirst
+            ? `<td rowspan="${span}" class="compare-group-cell ${statusKey}">
+                 <span class="compare-status-badge ${statusKey}">${statusLabel}</span>
+               </td>`
+            : "";
+          return `
+            <tr class="${rowCls}">
+              ${groupCol}
               <td>${escapeHtml(item.v1Point || "")}</td>
               <td>${escapeHtml(item.v2State || "")}</td>
             </tr>
-          `).join("");
+          `;
+        }).join("");
+      };
+
+      const rowsHtml = buildGroupRows(doneItems, "done", "Đã sửa") + buildGroupRows(pendingItems, "pending", "Chưa sửa");
 
       return `
         <div class="btv-compare-block">
@@ -3453,23 +3478,24 @@
               ${tr.scaleSummary ? `<span class="btv-compare-scale">${escapeHtml(tr.scaleSummary)}</span>` : ""}
             </div>
             <div class="btv-compare-stats">
-              <span class="compare-stat-chip pending">Chưa thay đổi: ${items.length} điểm</span>
+              <span class="compare-stat-chip done">Đã sửa: ${doneItems.length}</span>
+              <span class="compare-stat-chip pending">Chưa sửa: ${pendingItems.length}</span>
             </div>
           </div>
           <div class="table-responsive">
             <table class="btv-compare-table">
               <thead>
                 <tr>
-                  <th style="width:60px;text-align:center;">STT</th>
-                  <th style="width:46%;">${escapeHtml(fromColLabel)}</th>
-                  <th style="width:48%;">${escapeHtml(toColLabel)}</th>
+                  <th style="width:130px;"></th>
+                  <th style="width:43%;">${escapeHtml(fromColLabel)}</th>
+                  <th style="width:45%;">${escapeHtml(toColLabel)}</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
           <div class="btv-compare-note-bar">
-            <span>Tổng hợp các điểm chưa thay đổi (chế độ chỉ xem).</span>
+            <span>Tổng hợp các mục đã sửa và chưa sửa (chế độ chỉ xem).</span>
             <span>${escapeHtml(compData.grade || "")} · Bài ${escapeHtml(cleanCode)}</span>
           </div>
         </div>
@@ -3525,7 +3551,7 @@
         mainTitleEl.textContent = `SO SÁNH CÁC PHIÊN BẢN — BÀI ${activeGroup.cleanCode}: ${String((compMeta && compMeta.lessonTitle) || "").toUpperCase()}`;
       }
       if (subTitleEl) {
-        subTitleEl.textContent = "Tổng hợp các điểm chưa được thay đổi giữa các phiên bản (Chế độ chỉ xem)";
+        subTitleEl.textContent = "Tổng hợp các mục đã sửa và chưa sửa giữa các phiên bản (Chế độ chỉ xem)";
       }
     } else {
       if (mainTitleEl) mainTitleEl.textContent = currentSheet.title || "Báo cáo tổng hợp";
