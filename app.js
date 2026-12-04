@@ -141,7 +141,7 @@
   // SMART SEMANTIC CLASSIFIER (AI / HEURISTIC NATURAL LANGUAGE RULE ENGINE)
   function classifyReviewText(rawText) {
     if (!rawText || !rawText.trim()) {
-      return { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "🔵", catClass: "cat-cai_tien", score: 0 };
+      return { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "", catClass: "cat-cai_tien", score: 0 };
     }
     const text = rawText.toLowerCase();
     let scores = {
@@ -266,10 +266,10 @@
     }
 
     const meta = {
-      ung_y: { key: "ung_y", label: "1. Điểm ưng ý", icon: "🟢", catClass: "cat-ung_y" },
-      chua_hieu: { key: "chua_hieu", label: "2. Điểm cần làm rõ", icon: "🟡", catClass: "cat-chua_hieu" },
-      cai_tien: { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "🔵", catClass: "cat-cai_tien" },
-      kho_khan: { key: "kho_khan", label: "4. Khó khăn khi dạy", icon: "🔴", catClass: "cat-kho_khan" }
+      ung_y: { key: "ung_y", label: "1. Điểm ưng ý", icon: "", catClass: "cat-ung_y" },
+      chua_hieu: { key: "chua_hieu", label: "2. Điểm cần làm rõ", icon: "", catClass: "cat-chua_hieu" },
+      cai_tien: { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "", catClass: "cat-cai_tien" },
+      kho_khan: { key: "kho_khan", label: "4. Khó khăn khi dạy", icon: "", catClass: "cat-kho_khan" }
     };
 
     return { ...meta[maxKey], score: maxScore };
@@ -1187,8 +1187,8 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 
     const saveText = document.getElementById("saveText");
-    if (saveText) saveText.textContent = "☁️ Đang lưu cấu hình...";
-    showManageSaveStatus(customMsg || "⏳ Đang đồng bộ danh sách lên Cloud...", "saving");
+    if (saveText) saveText.textContent = "Đang lưu cấu hình...";
+    showManageSaveStatus(customMsg || "Đang đồng bộ danh sách lên Cloud...", "saving");
 
     let cloudSaved = false;
     try {
@@ -1209,11 +1209,11 @@
       configDirtyUntil = Date.now() + 3000;
       pendingAddTeachers.clear();
       pendingDeleteTeacherIds.clear();
-      if (saveText) saveText.textContent = `☁️ Đã lưu Cloud ${nowStr}`;
-      showManageSaveStatus(`✓ Đã lưu vĩnh viễn lên Cloud (${nowStr})`, "ok");
+      if (saveText) saveText.textContent = `Đã lưu Cloud ${nowStr}`;
+      showManageSaveStatus(`Đã lưu vĩnh viễn lên Cloud (${nowStr})`, "ok");
     } else {
-      if (saveText) saveText.textContent = `⚠️ Lỗi lưu Cloud ${nowStr}`;
-      showManageSaveStatus("⚠️ Không kết nối được Cloud — đã lưu tạm trên máy, hệ thống sẽ thử lại.", "err");
+      if (saveText) saveText.textContent = `Lỗi lưu Cloud ${nowStr}`;
+      showManageSaveStatus("Không kết nối được Cloud — đã lưu tạm trên máy, hệ thống sẽ thử lại.", "err");
     }
     return cloudSaved;
   }
@@ -1229,7 +1229,7 @@
 
     const saveText = document.getElementById("saveText");
     const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-    if (saveText) saveText.textContent = "☁️ Đang đồng bộ...";
+    if (saveText) saveText.textContent = "Đang đồng bộ...";
 
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
@@ -1289,7 +1289,7 @@
       }
 
       if (saveText) {
-        saveText.textContent = cloudSaved ? `☁️ Đã lưu Cloud ${nowStr}` : `✓ Đã lưu ${nowStr}`;
+        saveText.textContent = cloudSaved ? `Đã lưu Cloud ${nowStr}` : `Đã lưu ${nowStr}`;
       }
     }, immediate ? 50 : 350);
   }
@@ -1476,7 +1476,7 @@
     if (filteredLessons.length === 0) {
       listEl.innerHTML = `
         <div style="padding: 28px 14px; text-align: center; color: var(--ink-muted); font-size: 13px; line-height: 1.5;">
-          🔍 Không tìm thấy bài giảng nào phù hợp với từ khóa "<strong>${escapeHtml(sidebarSearchQuery)}</strong>".
+          Không tìm thấy bài giảng nào phù hợp với từ khóa "<strong>${escapeHtml(sidebarSearchQuery)}</strong>".
         </div>
       `;
       return;
@@ -1538,9 +1538,9 @@
           const rev = db.reviews.find(r => r.lessonId === lesson.id && (r.teacherId === currentUser.id || r.teacherName === currentUser.name));
           const hasContent = rev && CRITERIA_META.some(cm => rev.criteria[cm.key] && rev.criteria[cm.key].text.trim().length > 0);
           if (rev && rev.status === "submitted" && hasContent) {
-            statusHtml = `<span class="sidebar-item-status done">✓ Đã nộp</span>`;
+            statusHtml = `<span class="sidebar-item-status done">Đã nộp</span>`;
           } else if (hasContent) {
-            statusHtml = `<span class="sidebar-item-status draft">✎ Đang soạn</span>`;
+            statusHtml = `<span class="sidebar-item-status draft">Đang soạn</span>`;
           } else {
             statusHtml = `<span class="sidebar-item-status empty">Chưa làm</span>`;
           }
@@ -1608,7 +1608,7 @@
         toggleBtn.title = isSidebarCollapsed ? "Mở danh sách bài (Alt+B)" : "Ẩn danh sách bài sang bên (Alt+B)";
       }
       if (toggleIcon) {
-        toggleIcon.textContent = isSidebarCollapsed ? "📚" : "☰";
+        toggleIcon.textContent = "☰";
       }
       if (toggleText) {
         toggleText.textContent = isSidebarCollapsed ? "Hiện danh sách" : "Ẩn danh sách";
@@ -1741,11 +1741,11 @@
     }
 
     if (currentUser.role === "admin") {
-      nameEl.textContent = "🛡️ Ban Quản lý";
+      nameEl.textContent = "Ban Quản lý";
       if (dotEl) dotEl.style.background = "#F59E0B";
       // Allow admin to toggle between viewing the admin panel and previewing the teacher form
       btnToggleAdmin.classList.remove("hidden");
-      btnToggleAdmin.textContent = isAdminView ? "👁️ Xem phiếu GV" : "📊 Về Quản lý";
+      btnToggleAdmin.textContent = isAdminView ? "Xem phiếu GV" : "Về Quản lý";
       if (btnToggleSidebar) btnToggleSidebar.classList.toggle("hidden", isAdminView || isAdminPreviewingBtv);
       if (btnTopSave) btnTopSave.classList.add("hidden");
 
@@ -1764,8 +1764,8 @@
     } else if (currentUser.role === "btv") {
       const btvProfile = getBtvViewerProfile();
       nameEl.textContent = btvProfile.name
-        ? `👁️ ${btvProfile.name} (BTV · Chỉ xem)`
-        : "👁️ Biên tập viên (Chỉ xem)";
+        ? `${btvProfile.name} (BTV · Chỉ xem)`
+        : "Biên tập viên (Chỉ xem)";
       if (dotEl) dotEl.style.background = "#0284C7";
       // STRICT ROLE ISOLATION: Hide all admin & teacher tools for BTV
       btnToggleAdmin.classList.add("hidden");
@@ -1773,7 +1773,7 @@
       if (btnToggleSidebar) btnToggleSidebar.classList.add("hidden");
       if (btnTopSave) btnTopSave.classList.add("hidden");
     } else {
-      nameEl.textContent = "👩‍🏫 " + currentUser.name;
+      nameEl.textContent = currentUser.name;
       if (dotEl) dotEl.style.background = "#FB7185";
       // CRITICAL: HIDE ADMIN BUTTON COMPLETELY FOR TEACHERS
       btnToggleAdmin.classList.add("hidden");
@@ -1788,7 +1788,7 @@
     const ptIdx = (activePointIdxByCrit[activeCritKey] || 0) + 1;
     const lbl = document.getElementById("lblQuickBarTarget");
     if (lbl) {
-      lbl.innerHTML = `📌 Bấm số Slide để gán cho <strong>Ý ${ptIdx}</strong> (hoặc tạo ý mới) trong mục <strong>${escapeHtml(found.title)}</strong>:`;
+      lbl.innerHTML = `Bấm số Slide để gán cho <strong>Ý ${ptIdx}</strong> (hoặc tạo ý mới) trong mục <strong>${escapeHtml(found.title)}</strong>:`;
     }
   }
 
@@ -1821,14 +1821,14 @@
 
   function buildSlideOptionsHtml(totalSlides, selectedSlide, slidesList) {
     const selStr = String(selectedSlide || "");
-    let html = `<option value="" ${selStr === "" ? "selected" : ""}>📌 Chung cả bài</option>`;
+    let html = `<option value="" ${selStr === "" ? "selected" : ""}>Chung cả bài</option>`;
     for (let i = 1; i <= totalSlides; i++) {
       const isSel = selStr === String(i) ? "selected" : "";
       let titleSuffix = "";
       if (slidesList && slidesList[i - 1] && slidesList[i - 1].tieuDe) {
         titleSuffix = ` - ${slidesList[i - 1].tieuDe}`;
       }
-      html += `<option value="${i}" ${isSel}>📌 Slide ${i}${escapeHtml(titleSuffix)}</option>`;
+      html += `<option value="${i}" ${isSel}>Slide ${i}${escapeHtml(titleSuffix)}</option>`;
     }
     return html;
   }
@@ -1845,7 +1845,7 @@
     const rev = getOrCreateReview(lesson.id, currentUser.id, currentUser.name);
     const statusPill = document.getElementById("reviewStatusPill");
     if (rev.status === "submitted") {
-      statusPill.textContent = "✓ Đã nộp";
+      statusPill.textContent = "Đã nộp";
       statusPill.className = "status-pill submitted";
     } else {
       statusPill.textContent = "Đang soạn";
@@ -1867,10 +1867,10 @@
     const btnToggleMode = document.getElementById("btnToggleMode");
     if (btnToggleMode) {
       if (currentViewMode === "smart") {
-        btnToggleMode.innerHTML = "📊 4 Sheet Excel";
+        btnToggleMode.innerHTML = "4 Sheet Excel";
         btnToggleMode.title = "Chuyển sang chế độ xem dạng 4 Sheet Excel";
       } else {
-        btnToggleMode.innerHTML = "📱 Dòng chảy Slide (Mới)";
+        btnToggleMode.innerHTML = "Dòng chảy Slide (Mới)";
         btnToggleMode.title = "Chuyển sang chế độ Dòng chảy Slide & Tự động phân loại";
       }
     }
@@ -1899,7 +1899,7 @@
         const cData = rev.criteria[cm.key];
         const points = ensureCriterionPoints(cData);
         const filledCount = points.filter(p => p.text.trim().length > 0 || (p.images && p.images.length > 0)).length;
-        const icons = ["🟢", "🟡", "🔵", "🔴"];
+        const icons = ["", "", "", ""];
 
         const tabBtn = document.createElement("button");
         tabBtn.type = "button";
@@ -1907,7 +1907,6 @@
         tabBtn.setAttribute("role", "tab");
         tabBtn.setAttribute("aria-selected", cm.key === activeCritKey ? "true" : "false");
         tabBtn.innerHTML = `
-          <span class="sheet-tab-icon">${icons[idx]}</span>
           <span class="sheet-tab-title">${escapeHtml(cm.title)}</span>
           <span class="sheet-tab-count">${filledCount > 0 ? `${filledCount} ý` : "0"}</span>
         `;
@@ -1969,10 +1968,10 @@
                 <div class="attached-images-list">${imgsHtml}</div>
                 <div class="point-img-actions">
                   <button type="button" class="btn-paste-clipboard" data-paste-btn="${cm.key}:${pIdx}" title="Chụp màn hình xong bấm nút này để dán ảnh ngay vào Ý ${pIdx + 1}">
-                    📋 Dán ảnh vừa chụp
+                    Dán ảnh vừa chụp
                   </button>
                   <label class="btn-upload-file" title="Chọn file ảnh có sẵn trong máy tính (có thể chọn nhiều ảnh)">
-                    📁 Chọn ảnh từ máy
+                    Chọn ảnh từ máy
                     <input type="file" accept="image/*" multiple hidden data-upload-pt="${cm.key}:${pIdx}">
                   </label>
                 </div>
@@ -2127,7 +2126,7 @@
                 }
               }
               if (!foundImage) {
-                alert("Chưa có ảnh chụp màn hình trong bộ nhớ tạm.\n\nCách chụp màn hình:\n• Máy Windows: Nhấn Windows + Shift + S rồi kéo chuột khoanh vùng ảnh.\n• Máy Mac: Nhấn Cmd + Shift + Ctrl + 4 rồi kéo chuột khoanh vùng.\nSau đó bấm lại nút '📋 Dán ảnh vừa chụp' này nhé!");
+                alert("Chưa có ảnh chụp màn hình trong bộ nhớ tạm.\n\nCách chụp màn hình:\n• Máy Windows: Nhấn Windows + Shift + S rồi kéo chuột khoanh vùng ảnh.\n• Máy Mac: Nhấn Cmd + Shift + Ctrl + 4 rồi kéo chuột khoanh vùng.\nSau đó bấm lại nút 'Dán ảnh vừa chụp' này nhé!");
               }
             } else {
               alert("Hãy bấm chuột vào ô chữ của Ý này rồi nhấn Ctrl + V (hoặc Cmd + V) để dán ảnh vừa chụp nhé!");
@@ -2353,7 +2352,7 @@
     const chungDot = chungCount > 0 ? `<span class="smart-pill-dot" title="${chungCount} ý kiến"></span>` : "";
     slidePillsHtml += `
       <button type="button" class="smart-slide-pill ${isChungActive ? "active" : ""}" data-smart-slide="chung" title="Nhận xét chung cả bài">
-        📌 Chung ${chungDot}
+        Chung ${chungDot}
       </button>
     `;
 
@@ -2365,7 +2364,7 @@
       ? {
           key: userSelectedCategoryOverride,
           label: (CRITERIA_META.find(c => c.key === userSelectedCategoryOverride) || CRITERIA_META[0]).title,
-          icon: { ung_y: "🟢", chua_hieu: "🟡", cai_tien: "🔵", kho_khan: "🔴" }[userSelectedCategoryOverride],
+          icon: "",
           catClass: `cat-${userSelectedCategoryOverride}`
         }
       : classifyReviewText("");
@@ -2384,7 +2383,7 @@
     if (displayedPoints.length === 0) {
       feedHtml = `
         <div class="smart-note-empty">
-          <span>✨ Chưa có ý kiến nhận xét nào ${smartFeedFilter === "all" ? "cho bài giảng này" : `cho Slide ${activeSlideNumber}`}.</span>
+          <span>Chưa có ý kiến nhận xét nào ${smartFeedFilter === "all" ? "cho bài giảng này" : `cho Slide ${activeSlideNumber}`}.</span>
           <span style="font-size:12px;">Cô hãy gõ suy nghĩ vào ô trên và bấm <strong>Lưu ý kiến</strong> nhé!</span>
         </div>
       `;
@@ -2402,10 +2401,10 @@
               <div class="smart-note-tags">
                 <div class="smart-cat-select-wrap">
                   <select class="smart-note-cat-select ${p.critKey}" data-move-point="${p.critKey}:${p.originalPointIdx}" title="Bấm để chọn chuyển ý này sang mục khác">
-                    <option value="ung_y" ${p.critKey === "ung_y" ? "selected" : ""}>🟢 1. Điểm ưng ý</option>
-                    <option value="chua_hieu" ${p.critKey === "chua_hieu" ? "selected" : ""}>🟡 2. Cần làm rõ</option>
-                    <option value="cai_tien" ${p.critKey === "cai_tien" ? "selected" : ""}>🔵 3. Đề xuất cải tiến</option>
-                    <option value="kho_khan" ${p.critKey === "kho_khan" ? "selected" : ""}>🔴 4. Khó khăn khi dạy</option>
+                    <option value="ung_y" ${p.critKey === "ung_y" ? "selected" : ""}>1. Điểm ưng ý</option>
+                    <option value="chua_hieu" ${p.critKey === "chua_hieu" ? "selected" : ""}>2. Cần làm rõ</option>
+                    <option value="cai_tien" ${p.critKey === "cai_tien" ? "selected" : ""}>3. Đề xuất cải tiến</option>
+                    <option value="kho_khan" ${p.critKey === "kho_khan" ? "selected" : ""}>4. Khó khăn khi dạy</option>
                   </select>
                 </div>
                 <span class="smart-slide-tag">${p.slide ? `Slide ${escapeHtml(p.slide)}` : "Chung cả bài"}</span>
@@ -2446,13 +2445,12 @@
       <!-- INLINE VISUAL QUICK TIPS BAR -->
       <div class="smart-tips-bar">
         <div class="smart-tips-left">
-          <span class="smart-tips-icon">💡</span>
           <div class="smart-tips-text">
             <strong>Mẹo nhanh:</strong> Cô có thể bấm ghim trực tiếp mục nhận xét ở thanh chọn bên dưới, hoặc gõ tự nhiên để máy tự phân loại (Enter để lưu ngay).
           </div>
         </div>
         <button type="button" class="btn-open-guide-inline" id="btnOpenGuideInline">
-          Xem hướng dẫn chi tiết ➔
+          Xem hướng dẫn chi tiết
         </button>
       </div>
 
@@ -2468,19 +2466,19 @@
 
           <div class="smart-cat-pills-bar" role="group" aria-label="Chọn thẻ nhận xét">
             <button type="button" class="btn-cat-pill auto ${!userSelectedCategoryOverride ? "active" : ""}" data-cat-choice="auto" title="Tự động nhận diện (AI) theo nội dung cô gõ">
-              <span>🤖 Tự động (AI)</span>
+              <span>Tự động (AI)</span>
             </button>
             <button type="button" class="btn-cat-pill ung_y ${userSelectedCategoryOverride === "ung_y" ? "active pinned" : ""}" data-cat-choice="ung_y" title="Ghim mục 1: Điểm ưng ý / Khen ngợi">
-              <span>🟢 1. Ưng ý</span>
+              <span>1. Ưng ý</span>
             </button>
             <button type="button" class="btn-cat-pill chua_hieu ${userSelectedCategoryOverride === "chua_hieu" ? "active pinned" : ""}" data-cat-choice="chua_hieu" title="Ghim mục 2: Điểm cần làm rõ / Thắc mắc">
-              <span>🟡 2. Cần làm rõ</span>
+              <span>2. Cần làm rõ</span>
             </button>
             <button type="button" class="btn-cat-pill cai_tien ${userSelectedCategoryOverride === "cai_tien" ? "active pinned" : ""}" data-cat-choice="cai_tien" title="Ghim mục 3: Đề xuất cải tiến / Góp ý">
-              <span>🔵 3. Cải tiến</span>
+              <span>3. Cải tiến</span>
             </button>
             <button type="button" class="btn-cat-pill kho_khan ${userSelectedCategoryOverride === "kho_khan" ? "active pinned" : ""}" data-cat-choice="kho_khan" title="Ghim mục 4: Khó khăn khi tổ chức dạy">
-              <span>🔴 4. Khó khăn</span>
+              <span>4. Khó khăn</span>
             </button>
           </div>
         </div>
@@ -2489,8 +2487,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span class="composer-cat-status ${userSelectedCategoryOverride ? "pinned" : ""}" id="composerCatStatus">
               ${userSelectedCategoryOverride
-                ? `📌 Đã ghim: <strong>${defaultCat.icon} ${defaultCat.label}</strong> (Ý kiến sẽ lưu cố định vào mục này, không đổi khi gõ)`
-                : `🤖 AI đang tự nhận diện: <strong>${defaultCat.icon} ${defaultCat.label}</strong>`}
+                ? `Đã ghim: <strong>${defaultCat.label}</strong> (Ý kiến sẽ lưu cố định vào mục này, không đổi khi gõ)`
+                : `AI đang tự nhận diện: <strong>${defaultCat.label}</strong>`}
             </span>
           </div>
 
@@ -2507,16 +2505,16 @@
           <div class="smart-composer-footer">
             <div class="point-img-actions">
               <button type="button" class="btn-paste-clipboard" id="btnPasteSmartImg" title="Chụp màn hình xong bấm nút này để dán ảnh ngay">
-                📋 Dán ảnh vừa chụp
+                Dán ảnh vừa chụp
               </button>
               <label class="btn-upload-file" title="Chọn file ảnh từ máy tính (có thể chọn nhiều ảnh)">
-                📁 Chọn ảnh từ máy
+                Chọn ảnh từ máy
                 <input type="file" accept="image/*" multiple hidden id="inputUploadSmartImg">
               </label>
             </div>
 
             <button type="button" class="btn-smart-save" id="btnSaveSmartNote">
-              + Lưu ý kiến (Enter) ➔
+              + Lưu ý kiến (Enter)
             </button>
           </div>
         </div>
@@ -2526,7 +2524,7 @@
       <div class="smart-feed-section">
         <div class="smart-feed-head">
           <span class="smart-feed-title">
-            📝 Ý kiến đã ghi ${smartFeedFilter === "all" ? `toàn bài (${allPoints.length} ý)` : `cho Slide ${activeSlideNumber} (${currentSlidePoints.length} ý)`}
+            Ý kiến đã ghi ${smartFeedFilter === "all" ? `toàn bài (${allPoints.length} ý)` : `cho Slide ${activeSlideNumber} (${currentSlidePoints.length} ý)`}
           </span>
           <div class="smart-feed-filters">
             <button type="button" class="btn-feed-filter ${smartFeedFilter === "current" ? "active" : ""}" data-smart-filter="current">
@@ -2546,26 +2544,26 @@
       <!-- 4. SUMMARY AT BOTTOM -->
       <div class="smart-crit-summary">
         <div class="smart-summary-head">
-          <span class="smart-summary-title">📊 Tổng kết 4 Tiêu chí bài này (Đã ghi tổng cộng ${allPoints.length} ý)</span>
+          <span class="smart-summary-title">Tổng kết 4 Tiêu chí bài này (Đã ghi tổng cộng ${allPoints.length} ý)</span>
           <button type="button" class="btn-open-side" id="btnSwitchToClassicSheet">
-            Xem chi tiết dạng 4 Sheet Excel ➔
+            Xem chi tiết dạng 4 Sheet Excel
           </button>
         </div>
         <div class="smart-summary-grid">
           <div class="smart-summary-card c1" data-switch-to-sheet="ung_y" title="Bấm để xem riêng Sheet 1">
-            <span class="smart-summary-card-title">🟢 1. Điểm ưng ý</span>
+            <span class="smart-summary-card-title">1. Điểm ưng ý</span>
             <span class="smart-summary-card-count">${counts.ung_y} ý</span>
           </div>
           <div class="smart-summary-card c2" data-switch-to-sheet="chua_hieu" title="Bấm để xem riêng Sheet 2">
-            <span class="smart-summary-card-title">🟡 2. Điểm cần làm rõ</span>
+            <span class="smart-summary-card-title">2. Điểm cần làm rõ</span>
             <span class="smart-summary-card-count">${counts.chua_hieu} ý</span>
           </div>
           <div class="smart-summary-card c3" data-switch-to-sheet="cai_tien" title="Bấm để xem riêng Sheet 3">
-            <span class="smart-summary-card-title">🔵 3. Đề xuất cải tiến</span>
+            <span class="smart-summary-card-title">3. Đề xuất cải tiến</span>
             <span class="smart-summary-card-count">${counts.cai_tien} ý</span>
           </div>
           <div class="smart-summary-card c4" data-switch-to-sheet="kho_khan" title="Bấm để xem riêng Sheet 4">
-            <span class="smart-summary-card-title">🔴 4. Khó khăn khi dạy</span>
+            <span class="smart-summary-card-title">4. Khó khăn khi dạy</span>
             <span class="smart-summary-card-count">${counts.kho_khan} ý</span>
           </div>
         </div>
@@ -2643,7 +2641,7 @@
           const cat = classifyReviewText(ta.value);
           if (catStatusEl) {
             catStatusEl.className = "composer-cat-status";
-            catStatusEl.innerHTML = `🤖 AI đang tự nhận diện: <strong>${cat.icon} ${cat.label}</strong>`;
+            catStatusEl.innerHTML = `AI đang tự nhận diện: <strong>${cat.label}</strong>`;
           }
         }
       });
@@ -2966,7 +2964,7 @@
 
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `⏳ Đang lưu...`;
+      btn.innerHTML = `Đang lưu...`;
     }
 
     triggerAutoSave(true, false);
@@ -2979,15 +2977,15 @@
       const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `✓ Đã lưu thành công!`;
+        btn.innerHTML = `Đã lưu thành công!`;
         btn.classList.add("saved-highlight");
         setTimeout(() => {
-          btn.innerHTML = `💾 Lưu dữ liệu`;
+          btn.innerHTML = `Lưu dữ liệu`;
           btn.classList.remove("saved-highlight");
         }, 2500);
       }
       if (saveText) {
-        saveText.textContent = `✓ Đã lưu lúc ${nowStr}`;
+        saveText.textContent = `Đã lưu lúc ${nowStr}`;
       }
     }, 400);
   }
@@ -3324,8 +3322,8 @@
         : sorted.map((v, idx) => {
           const online = isViewerOnline(v);
           const statusHtml = online
-            ? `<span class="btv-status-badge online">🟢 Đang xem</span>`
-            : `<span class="btv-status-badge offline">⚪ Đã thoát</span>`;
+            ? `<span class="btv-status-badge online">Đang xem</span>`
+            : `<span class="btv-status-badge offline">Đã thoát</span>`;
           const historyTags = (Array.isArray(v.viewedSheets) ? v.viewedSheets : [])
             .map(s => `<span class="btv-sheet-history-tag">${escapeHtml(s)}</span>`)
             .join("") || `<span style="color:#94A3B8;">—</span>`;
@@ -3336,7 +3334,7 @@
               <td style="text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
               <td>
                 <strong>${escapeHtml(v.name || "Ẩn danh")}</strong>
-                ${deviceMeta ? `<div style="font-size:11px;color:#64748B;margin-top:2px;">💻 ${escapeHtml(deviceMeta)}</div>` : ""}
+                ${deviceMeta ? `<div style="font-size:11px;color:#64748B;margin-top:2px;">${escapeHtml(deviceMeta)}</div>` : ""}
               </td>
               <td>${statusHtml}</td>
               <td>${v.currentSheet ? `<strong>${escapeHtml(v.currentSheet)}</strong>` : "—"}</td>
@@ -3360,7 +3358,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             <button type="button" class="btn-secondary" id="btnRefreshBtvPresence" style="padding:4px 9px;font-size:11.5px;">
-              🔄 Làm mới
+              Làm mới
             </button>
             <button type="button" class="btn-secondary" id="btnTogglePresenceBody" style="padding:4px 10px;font-size:11.5px;">
               ${isBtvPresenceExpanded ? "▴ Thu gọn" : "▾ Xem danh sách"}
@@ -3397,7 +3395,7 @@
         btnRef.onclick = async (e) => {
           e.stopPropagation();
           btnRef.disabled = true;
-          btnRef.textContent = "⏳...";
+          btnRef.textContent = "...";
           await fetchCloudDb(false);
           renderBtvPresenceMonitor();
         };
@@ -3426,16 +3424,16 @@
     if (!compData || !Array.isArray(compData.transitions) || compData.transitions.length === 0) {
       containerEl.innerHTML = `
         <div style="padding:28px;text-align:center;color:#64748B;background:#F8FAFC;border-radius:12px;border:1.5px dashed #CBD5E1;">
-          🔄 Chưa có bảng so sánh phiên bản cho Bài ${escapeHtml(cleanCode || rawLessonCode || "")}.
+          Chưa có bảng so sánh phiên bản cho Bài ${escapeHtml(cleanCode || rawLessonCode || "")}.
         </div>
       `;
       return;
     }
 
     const statusMeta = {
-      done: { badge: "☑ Đã sửa", label: "Đã tiếp thu" },
-      pending: { badge: "☐ Chưa xử lý", label: "Còn tồn đọng" },
-      new_issue: { badge: "⚑ Mới phát sinh", label: "Lỗi mới ở V2" }
+      done: { badge: "Đã sửa", label: "Đã tiếp thu" },
+      pending: { badge: "Chưa xử lý", label: "Còn tồn đọng" },
+      new_issue: { badge: "Mới phát sinh", label: "Lỗi mới ở V2" }
     };
 
     const blocksHtml = compData.transitions.map(tr => {
@@ -3449,7 +3447,7 @@
         : items;
 
       const rowsHtml = visibleItems.length === 0
-        ? `<tr><td colspan="4" style="text-align:center;color:#059669;font-weight:700;padding:18px;">✅ Tất cả các mục ở chặng này đã được xử lý xong!</td></tr>`
+        ? `<tr><td colspan="4" style="text-align:center;color:#059669;font-weight:700;padding:18px;">Tất cả các mục ở chặng này đã được xử lý xong!</td></tr>`
         : visibleItems.map(item => {
             const st = statusMeta[item.status] || statusMeta.pending;
             return `
@@ -3470,14 +3468,14 @@
         <div class="btv-compare-block">
           <div class="btv-compare-head">
             <div class="btv-compare-title-wrap">
-              <h3 class="btv-compare-title">🔄 ${escapeHtml(tr.title || "So sánh phiên bản")}</h3>
+              <h3 class="btv-compare-title">${escapeHtml(tr.title || "So sánh phiên bản")}</h3>
               ${tr.scaleSummary ? `<span class="btv-compare-scale">${escapeHtml(tr.scaleSummary)}</span>` : ""}
               ${tr.dateLabel ? `<span style="font-size:12px;color:#64748B;font-weight:600;">Cập nhật: ${escapeHtml(tr.dateLabel)}</span>` : ""}
             </div>
             <div class="btv-compare-stats">
-              <span class="compare-stat-chip done">☑ Đã sửa: ${doneCnt}</span>
-              <span class="compare-stat-chip pending">☐ Chưa xử lý: ${pendingCnt}</span>
-              <span class="compare-stat-chip new_issue">⚑ Mới phát sinh: ${newCnt}</span>
+              <span class="compare-stat-chip done">Đã sửa: ${doneCnt}</span>
+              <span class="compare-stat-chip pending">Chưa xử lý: ${pendingCnt}</span>
+              <span class="compare-stat-chip new_issue">Mới phát sinh: ${newCnt}</span>
               <div class="bug-filter-pills" style="margin-left:6px;">
                 <button type="button" class="bug-filter-pill ${versionCompareFilter === "ALL" ? "active" : ""}" data-comp-filter="ALL">Tất cả (${items.length})</button>
                 <button type="button" class="bug-filter-pill ${versionCompareFilter === "OPEN_ONLY" ? "active" : ""}" data-comp-filter="OPEN_ONLY">Cần sửa (${pendingCnt + newCnt})</button>
@@ -3498,7 +3496,7 @@
             </table>
           </div>
           <div class="btv-compare-note-bar">
-            <span>📌 Bảng tổng hợp chuyên môn chỉ đọc — cập nhật đồng bộ theo từng đợt chỉnh sửa bài giảng.</span>
+            <span>Bảng tổng hợp chuyên môn chỉ đọc — cập nhật đồng bộ theo từng đợt chỉnh sửa bài giảng.</span>
             <span>${escapeHtml(compData.grade || "")} · Bài ${escapeHtml(cleanCode)}</span>
           </div>
         </div>
@@ -3576,7 +3574,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btv-sheet-tab" + (isAct ? " active" : "");
-        btn.innerHTML = `📊 Bài ${escapeHtml(grp.cleanCode)}`;
+        btn.innerHTML = `Bài ${escapeHtml(grp.cleanCode)}`;
         btn.addEventListener("click", () => {
           const samePeriod = grp.sheets.find(item => extractSheetPeriodLabel(item.sheet) === currentPeriodLabel);
           const nextItem = samePeriod || grp.sheets[0];
@@ -3604,7 +3602,7 @@
       const pillsHtml = activeGroup.sheets.map((item, sPos) => {
         const pLabel = extractSheetPeriodLabel(item.sheet);
         const isCurrent = btvSubTabMode === "report" && item.idx === activeBtvSheetIdx;
-        const badgePrefix = sPos === 0 && !isNov2026ArchiveSheet(item.sheet) ? "✨ " : "📁 ";
+        const badgePrefix = "";
         return `
           <button type="button" class="btv-period-pill${isCurrent ? " active" : ""}" data-btv-sheet-idx="${item.idx}">
             ${badgePrefix}${escapeHtml(pLabel)}
@@ -3615,13 +3613,13 @@
       const isCompareActive = btvSubTabMode === "compare";
       const comparePillHtml = `
         <button type="button" class="btv-period-pill${isCompareActive ? " active" : ""}" id="btnBtvCompareTab">
-          🔄 So sánh phiên bản
+          So sánh phiên bản
         </button>
       `;
 
       timelineBar.innerHTML = `
         <div class="btv-period-timeline-left">
-          <span class="btv-period-label">🕒 Lịch sử nhận xét Bài ${escapeHtml(activeGroup.cleanCode)}:</span>
+          <span class="btv-period-label">Lịch sử nhận xét Bài ${escapeHtml(activeGroup.cleanCode)}:</span>
           <div class="btv-period-pills" role="tablist" aria-label="Các lần nhận xét và so sánh phiên bản của bài này">${pillsHtml}${comparePillHtml}</div>
         </div>
         <span class="btv-period-hint">Chọn mốc nhận xét hoặc xem Checklist so sánh các phiên bản</span>
@@ -3686,13 +3684,13 @@
         const renderImgCell = (rawImg, subCaption, lightboxTitle) => {
           const imgSrc = resolveImgUrl(rawImg);
           if (!imgSrc) {
-            return `<div style="padding:18px 10px;border:1.5px dashed #CBD5E1;border-radius:8px;color:#64748B;font-size:12px;background:#F8FAFC;">🖼️ Chưa gắn ảnh dẫn chứng</div>`;
+            return `<div style="padding:18px 10px;border:1.5px dashed #CBD5E1;border-radius:8px;color:#64748B;font-size:12px;background:#F8FAFC;">Chưa gắn ảnh dẫn chứng</div>`;
           }
           return `
             <div class="btv-thumb-wrap">
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(subCaption || row.tieu_chi)}" class="btv-slide-thumb" data-full-src="${escapeHtml(imgSrc)}" data-title="${escapeHtml(lightboxTitle)}">
               ${subCaption ? `<span class="btv-slide-cap">${escapeHtml(subCaption)}</span>` : ""}
-              <span class="btv-thumb-hint">🔍 Bấm ảnh để phóng to</span>
+              <span class="btv-thumb-hint">Bấm ảnh để phóng to</span>
             </div>
           `;
         };
@@ -3842,21 +3840,21 @@
 
     kpiBar.innerHTML = `
       <div class="kpi-strip-metrics">
-        <span class="kpi-pill-item">📈 Đã nộp: <strong>${submittedCells}/${totalCells}</strong> (${pct}% · ${draftCells} nháp)</span>
-        <span class="kpi-pill-item">📚 Đủ ${teachers.length} GV: <strong>${completedLessonsCount}/${lessons.length} bài</strong></span>
-        <span class="kpi-pill-item">💬 Tổng: <strong>${totalPoints} ý kiến</strong></span>
+        <span class="kpi-pill-item">Đã nộp: <strong>${submittedCells}/${totalCells}</strong> (${pct}% · ${draftCells} nháp)</span>
+        <span class="kpi-pill-item">Đủ ${teachers.length} GV: <strong>${completedLessonsCount}/${lessons.length} bài</strong></span>
+        <span class="kpi-pill-item">Tổng: <strong>${totalPoints} ý kiến</strong></span>
       </div>
       <div class="kpi-strip-actions">
         ${openBugsCount > 0
-          ? `<button type="button" class="kpi-strip-btn bug-alert" id="btnKpiOpenBugs" title="Xem và xử lý báo lỗi từ Giáo viên">🐞 Báo lỗi mới (${openBugsCount})</button>`
+          ? `<button type="button" class="kpi-strip-btn bug-alert" id="btnKpiOpenBugs" title="Xem và xử lý báo lỗi từ Giáo viên">Báo lỗi mới (${openBugsCount})</button>`
           : ""}
         ${missingCells > 0
-          ? `<button type="button" class="kpi-strip-btn" id="btnKpiCopyMissing" title="Chép danh sách các cô chưa nộp để gửi nhắc nhở">📋 Chép DS thiếu (${missingCells})</button>`
-          : `<span style="font-size:12px;color:#059669;font-weight:700;">✅ Đủ 100%</span>`}
+          ? `<button type="button" class="kpi-strip-btn" id="btnKpiCopyMissing" title="Chép danh sách các cô chưa nộp để gửi nhắc nhở">Chép DS thiếu (${missingCells})</button>`
+          : `<span style="font-size:12px;color:#059669;font-weight:700;">Đủ 100%</span>`}
         <button type="button" class="kpi-strip-btn${totalOnlinePeople > 0 ? " live" : ""}" id="btnKpiBtvLive" title="Bấm để mở Tab Theo dõi Hoạt động & Online của Giáo viên + BTV">
           ${totalOnlinePeople > 0
-            ? `🟢 Đang online: ${totalOnlinePeople} (GV: ${teacherOnlineCount} · BTV: ${btvOnlineList.length})`
-            : `👁️ Hoạt động (${(btvPresenceRecords || []).length} BTV)`}
+            ? `Đang online: ${totalOnlinePeople} (GV: ${teacherOnlineCount} · BTV: ${btvOnlineList.length})`
+            : `Hoạt động (${(btvPresenceRecords || []).length} BTV)`}
         </button>
       </div>
     `;
@@ -3881,12 +3879,12 @@
     if (btnCopyMissing) {
       btnCopyMissing.addEventListener("click", () => {
         const msg = unfinishedByLesson.length > 0
-          ? `📋 DANH SÁCH GIÁO VIÊN CHƯA NỘP NHẬN XÉT:\n${unfinishedByLesson.join("\n")}`
-          : "✅ Tất cả giáo viên đã nộp đầy đủ 100% các bài giảng!";
+          ? `DANH SÁCH GIÁO VIÊN CHƯA NỘP NHẬN XÉT:\n${unfinishedByLesson.join("\n")}`
+          : "Tất cả giáo viên đã nộp đầy đủ 100% các bài giảng!";
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(msg).then(() => {
             const orig = btnCopyMissing.innerHTML;
-            btnCopyMissing.innerHTML = "✓ Đã chép danh sách!";
+            btnCopyMissing.innerHTML = "Đã chép danh sách!";
             setTimeout(() => { btnCopyMissing.innerHTML = orig; }, 2200);
           }).catch(() => alert(msg));
         } else {
@@ -3938,13 +3936,13 @@
     }
 
     const critBadges = {
-      ung_y: { icon: "🟢", label: "Ưng ý", bg: "#ECFDF5", color: "#065F46" },
-      chua_hieu: { icon: "🟡", label: "Cần làm rõ", bg: "#FFFBEB", color: "#92400E" },
-      cai_tien: { icon: "🔵", label: "Cải tiến", bg: "#FFF1F2", color: "#9D174D" },
-      kho_khan: { icon: "🔴", label: "Khó khăn", bg: "#FFE4E6", color: "#881337" }
+      ung_y: { icon: "", label: "Ưng ý", bg: "#ECFDF5", color: "#065F46" },
+      chua_hieu: { icon: "", label: "Cần làm rõ", bg: "#FFFBEB", color: "#92400E" },
+      cai_tien: { icon: "", label: "Cải tiến", bg: "#FFF1F2", color: "#9D174D" },
+      kho_khan: { icon: "", label: "Khó khăn", bg: "#FFE4E6", color: "#881337" }
     };
 
-    let html = `<div style="font-size:12px;color:#475569;font-weight:700;padding-bottom:4px;">📚 Bài ${escapeHtml(lesson.code)}: ${escapeHtml(lesson.title)}</div>`;
+    let html = `<div style="font-size:12px;color:#475569;font-weight:700;padding-bottom:4px;">Bài ${escapeHtml(lesson.code)}: ${escapeHtml(lesson.title)}</div>`;
     let countCards = 0;
 
     (db.teachers || []).forEach(t => {
@@ -3963,7 +3961,7 @@
           const sChip = pt.slide ? `<span class="slide-tag-chip">Slide ${escapeHtml(pt.slide)}</span>` : `<span class="slide-tag-chip">Chung</span>`;
           ptsHtml += `
             <div class="raw-drawer-pt">
-              <span class="raw-drawer-crit-badge" style="background:${badge.bg};color:${badge.color};">${badge.icon} ${badge.label}</span>
+              <span class="raw-drawer-crit-badge" style="background:${badge.bg};color:${badge.color};">${badge.label}</span>
               ${sChip}
               <div style="margin-top:3px;color:#1E293B;">${escapeHtml(pt.text || "(Chỉ có ảnh đính kèm)")}</div>
             </div>
@@ -3976,7 +3974,7 @@
         html += `
           <div class="raw-drawer-teacher-card">
             <div class="raw-drawer-teacher-head">
-              <span>👩‍🏫 Cô ${escapeHtml(t.name)}</span>
+              <span>Cô ${escapeHtml(t.name)}</span>
               <span style="font-size:11px;color:#64748B;">${totalPts} ý</span>
             </div>
             ${ptsHtml}
@@ -4011,7 +4009,7 @@
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = "synthesis-pill" + (globalIdx === adminSynthesisSheetIdx ? " active" : "");
-        pill.textContent = `📊 ${sheet.sheet_name}`;
+        pill.textContent = `${sheet.sheet_name}`;
         pill.addEventListener("click", () => {
           adminSynthesisSheetIdx = globalIdx;
           renderAdminSynthesisEditor();
@@ -4067,7 +4065,7 @@
         const missingLessons = getLessonsForRound(activeRound).filter(l => !existingIds.has(l.id));
         if (missingLessons.length === 0) {
           const orig = btnAddSheet.innerHTML;
-          btnAddSheet.innerHTML = "✓ Đã đủ tất cả bài giảng!";
+          btnAddSheet.innerHTML = "Đã đủ tất cả bài giảng!";
           setTimeout(() => { btnAddSheet.innerHTML = orig; }, 2200);
           return;
         }
@@ -4090,7 +4088,7 @@
           const optBtn = document.createElement("button");
           optBtn.type = "button";
           optBtn.className = "synthesis-pill";
-          optBtn.textContent = `➕ ${l.code} — ${l.title}`;
+          optBtn.textContent = `${l.code} — ${l.title}`;
           optBtn.onclick = () => {
             const btvCritLabels = [
               "1. Điểm ưng ý",
@@ -4124,7 +4122,7 @@
             adminSynthesisSheetIdx = db.synthesis_reports.indexOf(newSheet);
             if (adminSynthesisSheetIdx < 0) adminSynthesisSheetIdx = 0;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-            persistConfigNow(`⏳ Đang lưu sheet ${newSheet.sheet_name} lên Cloud...`);
+            persistConfigNow(`Đang lưu sheet ${newSheet.sheet_name} lên Cloud...`);
             renderAdminSynthesisEditor();
           };
           picker.appendChild(optBtn);
@@ -4420,13 +4418,13 @@
         }
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        persistConfigNow("⏳ Đang lưu bản tổng hợp BTV lên Cloud...");
+        persistConfigNow("Đang lưu bản tổng hợp BTV lên Cloud...");
         renderAdminSynthesisEditor();
 
         const btnUpdated = document.getElementById("btnAutoSynthesize");
         if (btnUpdated) {
           const orig = btnUpdated.innerHTML;
-          btnUpdated.innerHTML = `✓ Đã tổng hợp ${totalCollected} ý → ${mergedClustersCount} ý ẩn danh!`;
+          btnUpdated.innerHTML = `Đã tổng hợp ${totalCollected} ý → ${mergedClustersCount} ý ẩn danh!`;
           setTimeout(() => { btnUpdated.innerHTML = orig; }, 2800);
         }
       };
@@ -4454,7 +4452,7 @@
     if (btnSave) {
       btnSave.onclick = async () => {
         btnSave.disabled = true;
-        btnSave.innerHTML = `⏳ Đang lưu...`;
+        btnSave.innerHTML = `Đang lưu...`;
 
         (currentSheet.rows || []).forEach((row, rIdx) => {
           const nxEl = document.getElementById(`synthNhanXet_${rIdx}`);
@@ -4489,16 +4487,16 @@
         }
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        await persistConfigNow("⏳ Đang xuất bản Báo cáo BTV lên Cloud...");
+        await persistConfigNow("Đang xuất bản Báo cáo BTV lên Cloud...");
         logUserActivity("save_synthesis", "Lưu xuất bản Báo cáo BTV", currentSheet.sheet_name || currentSheet.title || "", currentSheet.lessonCode || "");
         renderAdminSynthesisEditor();
 
         const btnRefreshed = document.getElementById("btnSaveSynthesis");
         if (btnRefreshed) {
           btnRefreshed.disabled = false;
-          btnRefreshed.innerHTML = `✓ Đã lưu xuất bản!`;
+          btnRefreshed.innerHTML = `Đã lưu xuất bản!`;
           setTimeout(() => {
-            btnRefreshed.innerHTML = `💾 Lưu xuất bản BTV`;
+            btnRefreshed.innerHTML = `Lưu xuất bản BTV`;
           }, 2500);
         }
       };
@@ -4510,7 +4508,7 @@
         const btvUrl = `${window.location.origin}${window.location.pathname}?role=btv`;
         navigator.clipboard.writeText(btvUrl).then(() => {
           const orig = btnCopy.innerHTML;
-          btnCopy.innerHTML = `✓ Đã chép link!`;
+          btnCopy.innerHTML = `Đã chép link!`;
           setTimeout(() => { btnCopy.innerHTML = orig; }, 2000);
         }).catch(() => {
           alert(`Link gửi BTV:\n${btvUrl}`);
@@ -4545,14 +4543,14 @@
     const hasContent = hasReviewContent(rev);
 
     if (titleEl) {
-      titleEl.textContent = `👩‍🏫 Cô ${teacher.name} — Bài ${lesson.code}: ${lesson.title}`;
+      titleEl.textContent = `Cô ${teacher.name} — Bài ${lesson.code}: ${lesson.title}`;
     }
 
     let statusText = "Chưa có nhận xét";
     if (rev && rev.status === "submitted" && hasContent) {
-      statusText = "✓ Đã nộp chính thức";
+      statusText = "Đã nộp chính thức";
     } else if (hasContent) {
-      statusText = "✎ Đang soạn (Nháp)";
+      statusText = "Đang soạn (Nháp)";
     }
 
     let totalPoints = 0;
@@ -4635,10 +4633,10 @@
   function renderComparisonBySlide(grid, lesson, lessonReviews) {
     const groupsMap = new Map();
     const critLabels = {
-      ung_y: "🟢 Điểm ưng ý",
-      chua_hieu: "🟡 Chưa hiểu / Cần làm rõ",
-      cai_tien: "🔵 Đề xuất cải tiến",
-      kho_khan: "🔴 Khó khăn thực tế"
+      ung_y: "Điểm ưng ý",
+      chua_hieu: "Chưa hiểu / Cần làm rõ",
+      cai_tien: "Đề xuất cải tiến",
+      kho_khan: "Khó khăn thực tế"
     };
 
     lessonReviews.forEach(r => {
@@ -4963,7 +4961,7 @@
                 <span class="presence-role-tag btv">${escapeHtml(shortCode || "BTV")}</span>
               </div>
               <div class="presence-activity-text">${escapeHtml(currentLabel)} · ${viewedCount} mục</div>
-              <div class="presence-time-meta">💻 ${escapeHtml(deviceTag)} · ${escapeHtml(timeMeta)}</div>
+              <div class="presence-time-meta">${escapeHtml(deviceTag)} · ${escapeHtml(timeMeta)}</div>
             </div>
           `;
         }).join("");
@@ -4984,20 +4982,20 @@
           const lastDl = hasDownload ? s.downloads[s.downloads.length - 1] : null;
           const dlTime = lastDl && lastDl.at ? formatPresenceTime(lastDl.at).split(" · ")[0] : "";
           const behaviorHtml = hasDownload
-            ? `<span class="act-behavior-badge downloaded" title="${escapeHtml(lastDl ? lastDl.file : "")}">⬇️ Có tải file (${s.downloads.length})</span>${dlTime ? `<div style="font-size:11px;color:#065F46;margin-top:2px;">Lúc ${escapeHtml(dlTime)}</div>` : ""}`
-            : `<span class="act-behavior-badge view-only">👁️ Chỉ xem</span>`;
+            ? `<span class="act-behavior-badge downloaded" title="${escapeHtml(lastDl ? lastDl.file : "")}">Có tải file (${s.downloads.length})</span>${dlTime ? `<div style="font-size:11px;color:#065F46;margin-top:2px;">Lúc ${escapeHtml(dlTime)}</div>` : ""}`
+            : `<span class="act-behavior-badge view-only">Chỉ xem</span>`;
 
           const deviceStr = [s.shortCode, s.deviceLabel || "—"].filter(Boolean).join(" · ");
           const durationStr = formatSessionDuration(s.startedAt, s.lastSeenAt);
           const timeWindowStr = formatSessionWindow(s.startedAt, s.lastSeenAt);
           const scopeParts = [];
           if (s.viewedSheets.length > 0) scopeParts.push(`${s.viewedSheets.length} mục`);
-          if (s.comparedLessons.length > 0) scopeParts.push(`🔄 ${s.comparedLessons.length} so sánh`);
-          if (s.zoomedCount > 0) scopeParts.push(`🔍 ${s.zoomedCount} ảnh`);
+          if (s.comparedLessons.length > 0) scopeParts.push(`${s.comparedLessons.length} so sánh`);
+          if (s.zoomedCount > 0) scopeParts.push(`${s.zoomedCount} ảnh`);
           const scopeTitle = s.viewedSheets.join(" | ");
           const statusBadge = s.isOnline
-            ? `<span class="btv-status-badge online">🟢 Online</span>`
-            : `<span class="btv-status-badge offline">⚪ Đã thoát</span>`;
+            ? `<span class="btv-status-badge online">Online</span>`
+            : `<span class="btv-status-badge offline">Đã thoát</span>`;
 
           return `
             <tr>
@@ -5053,28 +5051,28 @@
     panel.innerHTML = `
       <div class="admin-card">
         <div class="admin-card-head" style="margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-          <h2 class="admin-title" style="margin:0;">🟢 Online hiện tại</h2>
-          <button type="button" class="btn-secondary" id="btnRefreshPresenceNow">🔄 Làm mới</button>
+          <h2 class="admin-title" style="margin:0;">Online hiện tại</h2>
+          <button type="button" class="btn-secondary" id="btnRefreshPresenceNow">Làm mới</button>
         </div>
 
         <div class="activity-section-title-row">
-          <span class="activity-section-label">👩‍🏫 Giáo viên &amp; Quản lý (${allTrackedAccounts.length})</span>
+          <span class="activity-section-label">Giáo viên &amp; Quản lý (${allTrackedAccounts.length})</span>
         </div>
         <div class="presence-grid">${accountCardsHtml}</div>
 
         <div class="activity-section-title-row" style="margin-top:14px;">
-          <span class="activity-section-label">📋 BTV (?role=btv · ${sortedBtv.length})</span>
+          <span class="activity-section-label">BTV (?role=btv · ${sortedBtv.length})</span>
         </div>
         <div class="presence-grid">${btvCardsHtml}</div>
       </div>
 
       <div class="admin-card" style="margin-top:14px;">
         <div class="admin-card-head" style="margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-          <h2 class="admin-title" style="margin:0;">⏱️ Phiên truy cập BTV (${filteredSessions.length} lượt)</h2>
+          <h2 class="admin-title" style="margin:0;">Phiên truy cập BTV (${filteredSessions.length} lượt)</h2>
           <div class="bug-filter-pills">
             <button type="button" class="bug-filter-pill ${btvSessionActionFilter === "ALL" ? "active" : ""}" data-sess-filter="ALL">Tất cả (${allSessions.length})</button>
-            <button type="button" class="bug-filter-pill ${btvSessionActionFilter === "downloaded" ? "active" : ""}" data-sess-filter="downloaded">⬇️ Có tải file (${dlSessionsCount})</button>
-            <button type="button" class="bug-filter-pill ${btvSessionActionFilter === "view_only" ? "active" : ""}" data-sess-filter="view_only">👁️ Chỉ xem (${viewOnlySessionsCount})</button>
+            <button type="button" class="bug-filter-pill ${btvSessionActionFilter === "downloaded" ? "active" : ""}" data-sess-filter="downloaded">Có tải file (${dlSessionsCount})</button>
+            <button type="button" class="bug-filter-pill ${btvSessionActionFilter === "view_only" ? "active" : ""}" data-sess-filter="view_only">Chỉ xem (${viewOnlySessionsCount})</button>
           </div>
         </div>
         <div class="table-responsive">
@@ -5098,7 +5096,7 @@
       <div class="admin-card" style="margin-top:14px;">
         <div class="admin-card-head" style="margin-bottom:${isActivityDetailLogExpanded ? "12px" : "0"};flex-wrap:wrap;gap:10px;cursor:pointer;" id="adminActivityDetailToggleHead">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h2 class="admin-title" style="margin:0;">📜 Nhật ký thao tác chi tiết (${logs.length})</h2>
+            <h2 class="admin-title" style="margin:0;">Nhật ký thao tác chi tiết (${logs.length})</h2>
           </div>
           <button type="button" class="btn-secondary" id="btnToggleDetailLogs" style="padding:5px 11px;font-size:12px;">
             ${isActivityDetailLogExpanded ? "▴ Thu gọn" : "▾ Xem chi tiết"}
@@ -5132,7 +5130,7 @@
     if (btnRef) {
       btnRef.onclick = async () => {
         btnRef.disabled = true;
-        btnRef.textContent = "⏳...";
+        btnRef.textContent = "...";
         await fetchCloudDb(true);
       };
     }
@@ -5202,38 +5200,38 @@
       const navItems = [
         {
           id: "matrix",
-          label: "📊 Tiến độ nộp bài",
+          label: "Tiến độ nộp bài",
           badge: `${roundLessons.length} bài`,
           live: false
         },
         {
           id: "comparison",
-          label: "📌 Nhận xét theo Bài",
+          label: "Nhận xét theo Bài",
           badge: "GV / Slide",
           live: false
         },
         {
           id: "dossier",
-          label: "👩‍🏫 Hồ sơ từng Giáo viên",
+          label: "Hồ sơ từng Giáo viên",
           badge: `${(db.teachers || []).length} GV`,
           live: false
         },
         {
           id: "synthesis",
-          label: "📋 Báo cáo BTV",
-          badge: onlineCount > 0 ? `🟢 ${onlineCount}` : `${roundSynthReports.length} bài`,
+          label: "Báo cáo BTV",
+          badge: onlineCount > 0 ? `${onlineCount} online` : `${roundSynthReports.length} bài`,
           live: onlineCount > 0
         },
         {
           id: "bugs",
-          label: "🐞 Báo lỗi từ GV",
-          badge: openBugsCount > 0 ? `🔴 ${openBugsCount}` : `${(db.bugReports || []).length}`,
+          label: "Báo lỗi từ GV",
+          badge: openBugsCount > 0 ? `${openBugsCount} mới` : `${(db.bugReports || []).length}`,
           live: openBugsCount > 0
         },
         {
           id: "activity",
-          label: "🟢 Hoạt động & Online",
-          badge: totalOnlinePeople > 0 ? `🟢 ${totalOnlinePeople}` : `${(db.activityLogs || []).length}`,
+          label: "Hoạt động & Online",
+          badge: totalOnlinePeople > 0 ? `${totalOnlinePeople} online` : `${(db.activityLogs || []).length}`,
           live: totalOnlinePeople > 0
         }
       ];
@@ -5301,10 +5299,10 @@
           let statusLabel = "Chưa gõ";
           if (rev && rev.status === "submitted" && hasContent) {
             statusClass = "done";
-            statusLabel = "✓ Đã nộp";
+            statusLabel = "Đã nộp";
           } else if (hasContent) {
             statusClass = "draft";
-            statusLabel = "✎ Đang soạn";
+            statusLabel = "Đang soạn";
           }
           tbody += `<td>
             <button type="button" class="matrix-cell-btn ${statusClass}" data-inspect-gv="${t.id}" data-inspect-lesson="${l.id}" title="Bấm xem chi tiết nhận xét của Cô ${escapeHtml(t.name)}">
@@ -5346,7 +5344,7 @@
       const lesson = roundLessons.find(l => l.id === adminSelectedLessonId) || getCurrentLesson();
       const titleEl = document.getElementById("adminComparisonTitle");
       if (titleEl) {
-        titleEl.textContent = `📌 Nhận xét — Bài ${lesson.code}: ${lesson.title}`;
+        titleEl.textContent = `Nhận xét — Bài ${lesson.code}: ${lesson.title}`;
       }
 
       const filterSel = document.getElementById("adminTeacherFilter");
@@ -5515,7 +5513,7 @@
         const isActive = t.id === teacher.id;
         selectorHtml += `
           <button type="button" class="dossier-teacher-pill${isActive ? " active" : ""}" data-select-dossier-gv="${escapeHtml(t.id)}">
-            👩‍🏫 Cô ${escapeHtml(shortName)}
+            Cô ${escapeHtml(shortName)}
             <span class="admin-tab-pill">${subCount}/${lessonsList.length}</span>
           </button>
         `;
@@ -5568,14 +5566,14 @@
         let tabStateText = "0 ý";
         if (meta.isSubmitted) {
           tabStateClass = "done";
-          tabStateText = `✓ ${meta.lessonTotalPts} ý`;
+          tabStateText = `${meta.lessonTotalPts} ý`;
         } else if (meta.hasContent) {
           tabStateClass = "draft";
-          tabStateText = `✎ ${meta.lessonTotalPts} ý`;
+          tabStateText = `${meta.lessonTotalPts} ý`;
         }
         sheetTabsHtml += `
           <button type="button" class="btv-sheet-tab${isSheetActive ? " active" : ""}" data-select-dossier-lesson="${escapeHtml(l.id)}">
-            <span>📊 ${escapeHtml(l.code)}</span>
+            <span>${escapeHtml(l.code)}</span>
             <span class="dossier-sheet-tab-badge ${tabStateClass}">${tabStateText}</span>
           </button>
         `;
@@ -5589,9 +5587,9 @@
         const meta = lessonMetaById.get(activeLesson.id);
         let statusBadge = `<span class="hero-stat-badge" style="background:#F1F5F9;color:#64748B;">Chưa nhận xét</span>`;
         if (meta.isSubmitted) {
-          statusBadge = `<span class="hero-stat-badge done">✓ Đã nộp</span>`;
+          statusBadge = `<span class="hero-stat-badge done">Đã nộp</span>`;
         } else if (meta.hasContent) {
-          statusBadge = `<span class="hero-stat-badge draft">✎ Đang soạn</span>`;
+          statusBadge = `<span class="hero-stat-badge draft">Đang soạn</span>`;
         }
 
         const shortTeacherName = teacher.name.split(" ").slice(-2).join(" ");
@@ -5662,7 +5660,7 @@
                 <div class="btv-thumb-wrap">
                   <img src="${escapeHtml(src)}" alt="${escapeHtml(capLabel)}" class="btv-slide-thumb" data-full-src="${escapeHtml(src)}" data-title="${escapeHtml(lbTitle)}">
                   <span class="btv-slide-cap">${escapeHtml(capLabel)}</span>
-                  <span class="btv-thumb-hint">🔍 Bấm ảnh để phóng to</span>
+                  <span class="btv-thumb-hint">Bấm ảnh để phóng to</span>
                 </div>
               `).join("") + `</div>`;
             }
@@ -5717,7 +5715,6 @@
         ${selectorHtml}
         <div class="teacher-dossier-hero">
           <div class="dossier-hero-left">
-            <div class="dossier-hero-avatar">👩‍🏫</div>
             <div>
               <h3 class="dossier-hero-name">Cô ${escapeHtml(teacher.name)}</h3>
               <p class="dossier-hero-meta">
@@ -5726,10 +5723,10 @@
             </div>
           </div>
           <div class="dossier-hero-stats">
-            <span class="hero-stat-badge done">✓ Đã nộp: ${submittedCount}/${lessonsList.length} bài</span>
-            <span class="hero-stat-badge draft">✎ Đang soạn: ${draftCount} bài</span>
+            <span class="hero-stat-badge done">Đã nộp: ${submittedCount}/${lessonsList.length} bài</span>
+            <span class="hero-stat-badge draft">Đang soạn: ${draftCount} bài</span>
             <button type="button" class="btn-act-as-teacher" id="btnActAsTeacher">
-              🔑 Đăng nhập xem trực tiếp ➔
+              Đăng nhập xem trực tiếp
             </button>
           </div>
         </div>
@@ -5782,9 +5779,9 @@
   if (btnRefreshCloud) {
     btnRefreshCloud.addEventListener("click", async () => {
       const orig = btnRefreshCloud.textContent;
-      btnRefreshCloud.textContent = "⏳ Đang tải...";
+      btnRefreshCloud.textContent = "Đang tải...";
       await fetchCloudDb(true);
-      btnRefreshCloud.textContent = "✓ Đã cập nhật mới nhất";
+      btnRefreshCloud.textContent = "Đã cập nhật mới nhất";
       setTimeout(() => { btnRefreshCloud.textContent = orig; }, 1800);
     });
   }
@@ -6148,8 +6145,8 @@
       const btn = e.currentTarget;
       try {
         await navigator.clipboard.writeText(getSharedAppUrl());
-        btn.textContent = "✓ Đã copy Link!";
-        setTimeout(() => { btn.textContent = "🔗 Copy Link Web chung"; }, 2000);
+        btn.textContent = "Đã copy Link!";
+        setTimeout(() => { btn.textContent = "Copy Link Web chung"; }, 2000);
       } catch (err) {}
     });
   }
@@ -6188,7 +6185,7 @@
 
     ctx.fillStyle = "#FBCFE8";
     ctx.font = "600 14px 'JetBrains Mono', monospace";
-    ctx.fillText("🔗 Link web: " + getSharedAppUrl(), 28, 102);
+    ctx.fillText("Link web: " + getSharedAppUrl(), 28, 102);
 
     // Table Header
     const tableX = 24;
@@ -6245,7 +6242,7 @@
     // Footer hint
     ctx.fillStyle = "#475569";
     ctx.font = "500 13px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText("💡 Hướng dẫn: Mở link web → Bấm 'Đổi GV' ở góc phải trên cùng → Chọn tên & nhập mã PIN.", 28, curY + 28);
+    ctx.fillText("Hướng dẫn: Mở link web → Bấm 'Đổi GV' ở góc phải trên cùng → Chọn tên & nhập mã PIN.", 28, curY + 28);
 
     return canvas;
   }
@@ -6262,7 +6259,7 @@
         try {
           if (navigator.clipboard && window.ClipboardItem) {
             await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-            btn.textContent = "✓ Đã copy Ảnh! Hãy nhấn Ctrl+V vào ô chat";
+            btn.textContent = "Đã copy Ảnh! Hãy nhấn Ctrl+V vào ô chat";
             setTimeout(() => { btn.textContent = origText; }, 3000);
             return;
           }
@@ -6290,7 +6287,7 @@
           <div class="inline-edit-group">
             <input type="text" class="inline-edit-input" data-edit-t-name value="${escapeHtml(t.name)}" placeholder="Tên giáo viên">
             <input type="text" class="inline-edit-input mono-input" data-edit-t-pin value="${escapeHtml(t.pin)}" placeholder="PIN" style="max-width:76px;">
-            <button type="button" class="btn-row-act save" data-save-t>✓ Lưu</button>
+            <button type="button" class="btn-row-act save" data-save-t>Lưu</button>
             <button type="button" class="btn-row-act" data-cancel-t>Hủy</button>
           </div>
         `;
@@ -6310,7 +6307,7 @@
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
           }
           editingTeacherId = null;
-          persistConfigNow(`⏳ Đang cập nhật Cô ${newName} lên Cloud...`);
+          persistConfigNow(`Đang cập nhật Cô ${newName} lên Cloud...`);
           renderManageLists();
           renderAll();
         };
@@ -6329,8 +6326,8 @@
         row.innerHTML = `
           <div><strong>${escapeHtml(t.name)}</strong> — PIN: <code>${escapeHtml(t.pin)}</code></div>
           <div class="manage-row-actions">
-            <button type="button" class="btn-row-act" data-rename-t="${escapeHtml(t.id)}">✏️ Đổi tên / PIN</button>
-            <button type="button" class="btn-row-act danger" data-delete-t="${escapeHtml(t.id)}">🗑️ Xóa</button>
+            <button type="button" class="btn-row-act" data-rename-t="${escapeHtml(t.id)}">Đổi tên / PIN</button>
+            <button type="button" class="btn-row-act danger" data-delete-t="${escapeHtml(t.id)}">Xóa</button>
           </div>
         `;
         row.querySelector("[data-rename-t]").addEventListener("click", () => {
@@ -6351,7 +6348,7 @@
             currentUser = { id: firstT.id, name: firstT.name, role: "teacher" };
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
           }
-          persistConfigNow(`⏳ Đang xóa ${t.name} khỏi danh sách Cloud...`);
+          persistConfigNow(`Đang xóa ${t.name} khỏi danh sách Cloud...`);
           renderManageLists();
           renderAll();
         });
@@ -6370,7 +6367,7 @@
           <div class="inline-edit-group">
             <input type="text" class="inline-edit-input mono-input" data-edit-l-code value="${escapeHtml(l.code)}" placeholder="Mã bài" style="max-width:95px;">
             <input type="text" class="inline-edit-input" data-edit-l-title value="${escapeHtml(l.title)}" placeholder="Tên bài giảng">
-            <button type="button" class="btn-row-act save" data-save-l>✓ Lưu</button>
+            <button type="button" class="btn-row-act save" data-save-l>Lưu</button>
             <button type="button" class="btn-row-act" data-cancel-l>Hủy</button>
           </div>
         `;
@@ -6396,8 +6393,8 @@
         row.innerHTML = `
           <div><strong>${escapeHtml(l.code)}</strong> — ${escapeHtml(l.title)}</div>
           <div class="manage-row-actions">
-            <button type="button" class="btn-row-act" data-rename-l="${escapeHtml(l.id)}">✏️ Sửa</button>
-            <button type="button" class="btn-row-act danger" data-delete-l="${escapeHtml(l.id)}">🗑️ Xóa</button>
+            <button type="button" class="btn-row-act" data-rename-l="${escapeHtml(l.id)}">Sửa</button>
+            <button type="button" class="btn-row-act danger" data-delete-l="${escapeHtml(l.id)}">Xóa</button>
           </div>
         `;
         row.querySelector("[data-rename-l]").addEventListener("click", () => {
@@ -6438,13 +6435,13 @@
     const name = nameInp ? nameInp.value.trim() : "";
     const pin = (pinInp ? pinInp.value.trim() : "") || pickNextUnusedPin();
     if (!name) {
-      showManageSaveStatus("⚠️ Vui lòng nhập tên Giáo viên.", "err");
+      showManageSaveStatus("Vui lòng nhập tên Giáo viên.", "err");
       if (nameInp) nameInp.focus();
       return;
     }
     const duplicate = (db.teachers || []).find(t => (t.name || "").trim().toLowerCase() === name.toLowerCase());
     if (duplicate) {
-      showManageSaveStatus(`ℹ️ Cô ${duplicate.name} đã có trong danh sách (PIN: ${duplicate.pin}). Bấm "✏️ Đổi tên / PIN" nếu muốn sửa.`, "err");
+      showManageSaveStatus(`Cô ${duplicate.name} đã có trong danh sách (PIN: ${duplicate.pin}). Bấm "Đổi tên / PIN" nếu muốn sửa.`, "err");
       return;
     }
     const id = "gv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5);
@@ -6457,7 +6454,7 @@
     renderManageLists();
     renderAdminDashboard();
     populateAuthTeacherSelect();
-    await persistConfigNow(`⏳ Đang lưu Cô ${name} (PIN: ${pin}) lên Cloud...`);
+    await persistConfigNow(`Đang lưu Cô ${name} (PIN: ${pin}) lên Cloud...`);
     logUserActivity("add_teacher", "Thêm tài khoản giáo viên", `${name} (PIN: ${pin})`);
   }
 
@@ -6502,7 +6499,7 @@
       if (codeInp) codeInp.value = "";
       if (titleInp) titleInp.value = "";
       if (urlInp) urlInp.value = "";
-      persistConfigNow(`⏳ Đang lưu bài ${code} lên Cloud...`);
+      persistConfigNow(`Đang lưu bài ${code} lên Cloud...`);
       renderManageLists();
       renderAll();
     });
@@ -6636,7 +6633,7 @@
               <div class="bug-item-head">
                 <div class="bug-item-meta">
                   <span class="bug-status-badge ${isResolved ? "done" : "open"}">
-                    ${isResolved ? "✓ Đã xử lý" : "Chờ xử lý"}
+                    ${isResolved ? "Đã xử lý" : "Chờ xử lý"}
                   </span>
                   <strong>${escapeHtml(b.targetContext || "Báo lỗi chung")}</strong>
                   <span class="bug-cat-badge">${escapeHtml(b.category || "Báo lỗi")}</span>
@@ -6656,7 +6653,7 @@
 
               ${isResolved && b.resolvedBy ? `
                 <div class="bug-resolved-banner">
-                  ✓ Đã được xử lý bởi <strong>${escapeHtml(b.resolvedBy)}</strong> lúc ${b.resolvedAt ? escapeHtml(new Date(b.resolvedAt).toLocaleString("vi-VN")) : ""}
+                  Đã được xử lý bởi <strong>${escapeHtml(b.resolvedBy)}</strong> lúc ${b.resolvedAt ? escapeHtml(new Date(b.resolvedAt).toLocaleString("vi-VN")) : ""}
                 </div>
               ` : ""}
 
@@ -6689,14 +6686,14 @@
                 <div class="bug-actions-row">
                   ${b.lessonId ? `
                     <button type="button" class="btn-row-act" data-bug-goto-lesson="${escapeHtml(b.id)}">
-                      📚 Mở bài giảng này
+                      Mở bài giảng này
                     </button>
                   ` : ""}
                   <button type="button" class="btn-row-act ${isResolved ? "" : "save"}" data-bug-toggle-resolve="${escapeHtml(b.id)}">
-                    ${isResolved ? "↺ Mở lại báo lỗi" : "✓ Đánh dấu Đã xử lý"}
+                    ${isResolved ? "Mở lại báo lỗi" : "Đánh dấu Đã xử lý"}
                   </button>
                   <button type="button" class="btn-row-act danger" data-bug-delete="${escapeHtml(b.id)}">
-                    🗑️ Xóa
+                    Xóa
                   </button>
                 </div>
               ` : ""}
@@ -6710,7 +6707,7 @@
         <div class="admin-card-head" style="${isInsideModal ? "padding-bottom:10px;margin-bottom:10px;" : "margin-bottom:12px;flex-wrap:wrap;gap:10px;"}">
           <div>
             <h2 class="admin-title" style="${isInsideModal ? "font-size:15.5px;margin:0;" : "margin:0;"}">
-              🐞 Danh sách Báo lỗi &amp; Phản hồi (${openCount} chờ xử lý / Tổng ${allBugs.length})
+              Danh sách Báo lỗi &amp; Phản hồi (${openCount} chờ xử lý / Tổng ${allBugs.length})
             </h2>
             <p style="margin:3px 0 0 0;font-size:12.5px;color:var(--ink-muted);">
               Giáo viên có thể báo lỗi trực tiếp kèm ảnh chụp màn hình để Quản lý xử lý ngay.
@@ -7003,9 +7000,9 @@
         const origSubmitText = submitBtn ? submitBtn.textContent : "";
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = "⏳ Đang gửi báo lỗi...";
+          submitBtn.textContent = "Đang gửi báo lỗi...";
         }
-        showBugSubmitStatus("⏳ Đang gửi báo lỗi trực tiếp cho Quản lý...", "saving");
+        showBugSubmitStatus("Đang gửi báo lỗi trực tiếp cho Quản lý...", "saving");
 
         if (!Array.isArray(db.bugReports)) db.bugReports = [];
         const newBug = {
@@ -7039,7 +7036,7 @@
 
         document.getElementById("bugDescriptionInput").value = "";
         setBugPreviewImage("");
-        showBugSubmitStatus(savedCloud ? "✓ Đã gửi báo lỗi thành công!" : "⚠️ Đã lưu tạm trên máy, hệ thống sẽ tự đồng bộ lại.", savedCloud ? "ok" : "err");
+        showBugSubmitStatus(savedCloud ? "Đã gửi báo lỗi thành công!" : "Đã lưu tạm trên máy, hệ thống sẽ tự đồng bộ lại.", savedCloud ? "ok" : "err");
         switchBugModalTab("list");
         renderTopBar();
         if (isAdminView) renderAdminDashboard();

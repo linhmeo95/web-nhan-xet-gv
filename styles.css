@@ -530,7 +530,7 @@ body {
 
 .sidebar-search-input {
   width: 100%;
-  padding: 8px 30px 8px 32px;
+  padding: 8px 30px 8px 11px;
   border: 1.5px solid #FBCFE8;
   border-radius: 8px;
   font-family: var(--font-body);
@@ -3207,7 +3207,7 @@ dialog::backdrop {
 }
 
 .smart-composer-card.drag-active::after {
-  content: "📥 Thả file ảnh vào đây để đính kèm";
+  content: "Thả file ảnh vào đây để đính kèm";
   position: absolute;
   top: 0;
   left: 0;
@@ -3234,7 +3234,7 @@ dialog::backdrop {
 }
 
 .point-item.drag-active::after {
-  content: "📥 Thả ảnh vào đây";
+  content: "Thả ảnh vào đây";
   position: absolute;
   top: 0;
   left: 0;

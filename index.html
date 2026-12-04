@@ -22,10 +22,10 @@
       <!-- ROLE SELECTOR TABS -->
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab-btn active" id="authTabTeacher" role="tab" aria-selected="true">
-          👩‍🏫 Giáo viên
+          Giáo viên
         </button>
         <button type="button" class="auth-tab-btn" id="authTabAdmin" role="tab" aria-selected="false">
-          🛡️ Ban Quản lý
+          Ban Quản lý
         </button>
       </div>
 
@@ -46,7 +46,7 @@
         <p class="auth-error-msg hidden" id="authTeacherError"></p>
 
         <button type="submit" class="btn-auth-submit">
-          Đăng nhập nhận xét ➔
+          Đăng nhập nhận xét
         </button>
       </form>
 
@@ -60,12 +60,12 @@
         <p class="auth-error-msg hidden" id="authAdminError"></p>
 
         <button type="submit" class="btn-auth-submit admin">
-          Đăng nhập Quản trị ➔
+          Đăng nhập Quản trị
         </button>
       </form>
 
       <div class="auth-footer-hint">
-        💡 Giáo viên dùng mã PIN cá nhân do quản lý cấp. Nếu quên mã, vui lòng liên hệ Ban Quản lý.
+        Giáo viên dùng mã PIN cá nhân do quản lý cấp. Nếu quên mã, vui lòng liên hệ Ban Quản lý.
       </div>
     </div>
   </section>
@@ -84,26 +84,26 @@
 
     <div class="topbar-right">
       <button type="button" class="btn-top-bug hidden" id="btnTopOpenBugReport" title="Báo lỗi kỹ thuật, sai slide hoặc góp ý (hỗ trợ dán ảnh Ctrl+V)">
-        <span>🐞 Báo lỗi</span>
+        <span>Báo lỗi</span>
         <span class="top-bug-badge hidden" id="badgeTopBugCount">0</span>
       </button>
 
       <button type="button" class="btn-top-save" id="btnTopSave" title="Bấm để chủ động lưu dữ liệu ngay lập tức">
-        💾 <span class="save-badge" id="saveText">Tự động lưu</span>
+        <span class="save-badge" id="saveText">Tự động lưu</span>
       </button>
 
       <div class="user-switcher">
         <span class="user-dot"></span>
         <strong id="currentUserName">Giáo viên</strong>
-        <button type="button" class="btn-signout" id="btnSignOut" title="Đăng xuất khỏi hệ thống">🚪 Đăng xuất</button>
+        <button type="button" class="btn-signout" id="btnSignOut" title="Đăng xuất khỏi hệ thống">Đăng xuất</button>
       </div>
 
       <button type="button" class="btn-admin-toggle hidden" id="btnToggleAdmin">
-        📊 Quản lý
+        Quản lý
       </button>
 
       <button type="button" class="btn-top-synthesis hidden" id="btnTopOpenSynthesis" title="Mở nhanh trình biên tập Báo cáo BTV">
-        📋 Báo cáo BTV
+        Báo cáo BTV
       </button>
     </div>
   </header>
@@ -115,7 +115,7 @@
       <div class="sidebar-header">
         <div class="sidebar-header-top">
           <div class="sidebar-title-group">
-            <span class="sidebar-heading">📚 Danh Sách Bài</span>
+            <span class="sidebar-heading">Danh sách bài</span>
             <span class="sidebar-count-badge" id="lblSidebarTotalLessons">5 bài</span>
           </div>
           <button type="button" class="btn-collapse-sidebar" id="btnCollapseSidebar" title="Thu gọn danh sách sang bên trái" aria-label="Thu gọn danh sách bài">
@@ -123,11 +123,10 @@
           </button>
         </div>
         <div class="round-switcher" id="sidebarRoundSwitcher" role="tablist" aria-label="Chọn phiên bản nhận xét">
-          <button type="button" class="round-pill active" data-round-btn="2" title="Xem và nhận xét bộ slide Phiên bản 2">✨ Phiên bản 2</button>
-          <button type="button" class="round-pill" data-round-btn="1" title="Xem lại các nhận xét đã gửi ở Phiên bản 1">📁 Phiên bản 1</button>
+          <button type="button" class="round-pill active" data-round-btn="2" title="Xem và nhận xét bộ slide Phiên bản 2">Phiên bản 2</button>
+          <button type="button" class="round-pill" data-round-btn="1" title="Xem lại các nhận xét đã gửi ở Phiên bản 1">Phiên bản 1</button>
         </div>
         <div class="sidebar-search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
           <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Tìm theo mã, tên bài..." autocomplete="off">
           <button type="button" class="btn-clear-search hidden" id="btnSidebarClearSearch" title="Xóa tìm kiếm">✕</button>
         </div>
@@ -156,7 +155,7 @@
               </div>
             </div>
             <div class="update-banner-actions">
-              <button type="button" class="btn-update-action primary" id="btnApplyUpdate">Trải nghiệm ngay ➔</button>
+              <button type="button" class="btn-update-action primary" id="btnApplyUpdate">Trải nghiệm ngay</button>
               <button type="button" class="btn-update-action secondary" id="btnDismissUpdate">Để sau</button>
             </div>
           </div>
@@ -165,7 +164,7 @@
           <section class="editor-header" aria-label="Thông tin bài giảng và nút mở Slide thật">
             <div class="editor-lesson-info">
               <button type="button" class="btn-inline-open-sidebar hidden" id="btnInlineOpenSidebar" title="Mở danh sách để chọn bài giảng khác (Alt+B)">
-                📚 Chọn bài khác
+                Chọn bài khác
               </button>
               <span class="lesson-code-tag" id="lblCurrentLessonCode">4.23.CL</span>
               <div>
@@ -176,11 +175,11 @@
 
             <div class="editor-actions">
               <button type="button" class="btn-mode-toggle" id="btnToggleMode" title="Chuyển đổi giữa Giao diện Dòng chảy Slide và 4 Sheet Excel">
-                📱 Dòng chảy Slide (Mới)
+                Dòng chảy Slide (Mới)
               </button>
 
               <button type="button" class="btn-help-guide" id="btnOpenGuide" title="Xem hướng dẫn sử dụng giao diện mới">
-                💡 Hướng dẫn
+                Hướng dẫn
               </button>
 
               <a href="#" target="_blank" rel="noopener" class="btn-open-tab" id="linkOpenHdTab" title="Mở Slide thật trên 1 tab mới">
@@ -191,10 +190,10 @@
 
               <span class="status-pill" id="reviewStatusPill">Đang soạn</span>
               <button type="button" class="btn-manual-save" id="btnManualSave" title="Bấm để chủ động lưu toàn bộ dữ liệu nhận xét ngay lập tức">
-                💾 Lưu dữ liệu
+                Lưu dữ liệu
               </button>
               <button type="button" class="btn-submit-review" id="btnSubmitReview">
-                ✓ Nộp nhận xét
+                Nộp nhận xét
               </button>
             </div>
           </section>
@@ -207,7 +206,7 @@
             <!-- QUICK SLIDE TAGGER STRIP -->
             <section class="quick-slide-bar" aria-label="Gắn nhanh số Slide">
               <span class="quick-bar-label" id="lblQuickBarTarget">
-                📌 Bấm số Slide để gán cho <strong>Ý 1</strong>:
+                Bấm số Slide để gán cho <strong>Ý 1</strong>:
               </span>
               <div class="slide-num-strip" id="slideNumStrip"></div>
             </section>
@@ -231,9 +230,9 @@
 
             <div class="admin-sidebar-tools">
               <div class="admin-nav-label" style="margin-bottom:6px;">CÔNG CỤ NHANH</div>
-              <button type="button" class="admin-tool-btn" id="btnRefreshCloud" title="Tải ngay nhận xét mới nhất từ tất cả Giáo viên">🔄 Làm mới dữ liệu</button>
-              <button type="button" class="admin-tool-btn" id="btnOpenManageModal">⚙️ Quản lý GV &amp; Bài giảng</button>
-              <button type="button" class="admin-tool-btn primary" id="btnExportExcel">📊 Xuất file Excel (.xlsx)</button>
+              <button type="button" class="admin-tool-btn" id="btnRefreshCloud" title="Tải ngay nhận xét mới nhất từ tất cả Giáo viên">Làm mới dữ liệu</button>
+              <button type="button" class="admin-tool-btn" id="btnOpenManageModal">Quản lý GV &amp; Bài giảng</button>
+              <button type="button" class="admin-tool-btn primary" id="btnExportExcel">Xuất file Excel (.xlsx)</button>
             </div>
           </aside>
 
@@ -241,12 +240,12 @@
           <div class="admin-main-area">
             <div class="admin-round-bar">
               <div class="admin-round-bar-label">
-                <span class="round-bar-title">🗂️ Đợt nhận xét đang xem:</span>
+                <span class="round-bar-title">Đợt nhận xét đang xem:</span>
                 <span class="round-bar-hint">Áp dụng xuyên suốt cho Tiến độ, Nhận xét, Hồ sơ GV và Báo cáo BTV (chỉ hiện 5 bài/đợt)</span>
               </div>
               <div class="round-switcher admin" id="adminRoundSwitcher" role="tablist" aria-label="Chọn phiên bản dữ liệu Quản lý">
-                <button type="button" class="round-pill active" data-round-btn="2">✨ Đợt 04/12/2026 (Phiên bản 2)</button>
-                <button type="button" class="round-pill" data-round-btn="1">📁 Đợt Tháng 11/2026 (Phiên bản 1)</button>
+                <button type="button" class="round-pill active" data-round-btn="2">Đợt 04/12/2026 (Phiên bản 2)</button>
+                <button type="button" class="round-pill" data-round-btn="1">Đợt Tháng 11/2026 (Phiên bản 1)</button>
               </div>
             </div>
             <!-- COMPACT 1-LINE KPI STRIP -->
@@ -258,12 +257,12 @@
               <div class="admin-card">
                 <div class="admin-card-head" style="margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
                   <div>
-                    <h2 class="admin-title" style="margin:0;">📊 Bảng ma trận tiến độ nộp bài</h2>
+                    <h2 class="admin-title" style="margin:0;">Bảng ma trận tiến độ nộp bài</h2>
                     <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--ink-muted);">Bấm vào từng ô để xem nhanh chi tiết nhận xét của cô giáo.</p>
                   </div>
                   <div class="matrix-legend">
-                    <span class="legend-chip done">✓ Đã nộp</span>
-                    <span class="legend-chip draft">✎ Đang soạn</span>
+                    <span class="legend-chip done">Đã nộp</span>
+                    <span class="legend-chip draft">Đang soạn</span>
                     <span class="legend-chip empty">Chưa gõ</span>
                   </div>
                 </div>
@@ -278,29 +277,29 @@
               <div class="admin-card" id="adminComparisonCard">
                 <div class="admin-card-head" style="flex-wrap: wrap; gap: 12px; align-items: flex-end;">
                   <div class="admin-comparison-titles">
-                    <h2 id="adminComparisonTitle" class="admin-title" style="margin: 0;">📌 Đọc nhận xét theo bài</h2>
+                    <h2 id="adminComparisonTitle" class="admin-title" style="margin: 0;">Đọc nhận xét theo bài</h2>
                     <p class="admin-comparison-sub" id="adminComparisonSub" style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--ink-muted);">So sánh đa chiều ý kiến đóng góp theo từng Giáo viên hoặc gom nhóm theo số Slide</p>
                   </div>
                   <div class="admin-comparison-controls">
                     <div class="comp-control-group">
-                      <label for="adminLessonSelect" class="comp-control-label">📚 Xem bài giảng:</label>
+                      <label for="adminLessonSelect" class="comp-control-label">Xem bài giảng:</label>
                       <select id="adminLessonSelect" class="select-control comp-lesson-select"></select>
                     </div>
                     <div class="comp-control-group">
-                      <label for="adminTeacherFilter" class="comp-control-label">👩‍🏫 Giáo viên:</label>
+                      <label for="adminTeacherFilter" class="comp-control-label">Giáo viên:</label>
                       <select id="adminTeacherFilter" class="select-control comp-teacher-select">
                         <option value="ALL">Tất cả Giáo viên</option>
                       </select>
                     </div>
                     <div class="admin-view-mode-toggle" role="group" aria-label="Chế độ hiển thị ý kiến">
                       <button type="button" class="btn-comp-view active" id="btnCompViewByTeacher" data-comp-mode="teacher" title="Xem danh sách ý kiến xếp theo từng giáo viên">
-                        👤 Theo Giáo viên
+                        Theo Giáo viên
                       </button>
                       <button type="button" class="btn-comp-view" id="btnCompViewBySlide" data-comp-mode="slide" title="Gom nhóm tất cả ý kiến của các giáo viên theo từng số Slide">
-                        📌 Gom theo Slide
+                        Gom theo Slide
                       </button>
                       <button type="button" class="btn-comp-view" id="btnCompViewCompare" data-comp-mode="compare" title="Xem bảng Checklist so sánh giữa các phiên bản của bài đang chọn">
-                        🔄 So sánh phiên bản
+                        So sánh phiên bản
                       </button>
                     </div>
                   </div>
@@ -319,26 +318,26 @@
               <div class="admin-card">
                 <div class="synthesis-editor-header">
                   <div>
-                    <h2 class="admin-title" style="margin: 0;">📋 Biên tập Báo cáo BTV</h2>
+                    <h2 class="admin-title" style="margin: 0;">Biên tập Báo cáo BTV</h2>
                     <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--ink-muted);">
                       Chỉnh sửa nội dung đúc kết &amp; dẫn chứng slide; bấm "Lưu xuất bản BTV" để cập nhật ngay lên link BTV.
                     </p>
                   </div>
                   <div class="synthesis-admin-actions">
                     <button type="button" class="btn-auto-synthesize" id="btnAutoSynthesize" title="Tự động quét nhận xét của 6 giáo viên và đúc kết ẩn danh">
-                      🤖 Đúc kết tự động
+                      Đúc kết tự động
                     </button>
                     <button type="button" class="btn-toggle-raw-ref" id="btnToggleRawRef" title="Mở/đóng khung xem ý kiến gốc của các cô giáo bên cạnh để đối chiếu">
-                      👁️ Ý kiến gốc GV
+                      Ý kiến gốc GV
                     </button>
                     <button type="button" class="btn-copy-btv-link" id="btnCopyBtvLink" title="Sao chép link gửi Biên tập viên">
-                      🔗 Chép link BTV
+                      Chép link BTV
                     </button>
                     <button type="button" class="btn-preview-btv" id="btnPreviewBtvView" title="Xem trước giao diện của BTV">
-                      👁️ Xem thử BTV
+                      Xem thử BTV
                     </button>
                     <button type="button" class="btn-save-synthesis" id="btnSaveSynthesis">
-                      💾 Lưu xuất bản BTV
+                      Lưu xuất bản BTV
                     </button>
                   </div>
                 </div>
@@ -350,7 +349,7 @@
                 <div class="synthesis-sheet-bar-wrap">
                   <div class="synthesis-sheet-pills" id="adminSynthesisSheetPills"></div>
                   <button type="button" class="btn-add-synth-sheet" id="btnAddSynthSheet" title="Thêm một bài giảng khác vào danh sách Báo cáo BTV">
-                    ➕ Thêm bài
+                    Thêm bài
                   </button>
                 </div>
 
@@ -359,7 +358,7 @@
                   <div class="synthesis-form-rows" id="adminSynthesisFormRows"></div>
                   <aside class="synthesis-raw-drawer hidden" id="synthesisRawDrawer">
                     <div class="raw-drawer-head">
-                      <span class="raw-drawer-title">📝 Ý kiến gốc của các Cô</span>
+                      <span class="raw-drawer-title">Ý kiến gốc của các Cô</span>
                       <button type="button" class="btn-close-raw-drawer" id="btnCloseRawDrawer" title="Đóng khung đối chiếu">✕</button>
                     </div>
                     <div class="raw-drawer-body" id="synthesisRawDrawerBody"></div>
@@ -383,7 +382,7 @@
           <!-- BTV HEADER BANNER -->
           <div class="btv-top-banner">
             <div class="btv-banner-left">
-              <span class="btv-role-badge">📋 Báo cáo Tổng hợp dành cho Biên tập viên</span>
+              <span class="btv-role-badge">Báo cáo Tổng hợp dành cho Biên tập viên</span>
               <h2 class="btv-main-title" id="btvLessonMainTitle">Báo cáo Tổng hợp Nhận xét Bài giảng</h2>
               <p class="btv-subtitle" id="btvLessonSubtitle">Bản đúc kết ý kiến khách quan từ tất cả Giáo viên đứng lớp · Kèm dẫn chứng và ảnh chụp slide thực tế</p>
             </div>
@@ -392,7 +391,7 @@
                 ← Quay lại Quản lý
               </button>
               <a href="data/TONG_HOP_NHAN_XET_3_BAI_TIEU_HOC.xlsx" download="TONG_HOP_NHAN_XET_3_BAI_TIEU_HOC.xlsx" class="btn-btv-download" id="btnBtvDownloadExcel" title="Tải file Excel gốc có chèn ảnh slide">
-                📊 Tải file Excel (.xlsx)
+                Tải file Excel (.xlsx)
               </a>
             </div>
           </div>
@@ -430,7 +429,6 @@
   <dialog class="btv-name-dialog" id="btvNameDialog" aria-labelledby="btvNameDialogTitle">
     <div class="dialog-inner btv-name-dialog-inner">
       <div class="btv-name-head">
-        <div class="btv-name-icon">📋</div>
         <div>
           <h2 id="btvNameDialogTitle">Chào mừng bạn xem Báo cáo Tổng hợp</h2>
           <p>Vui lòng nhập Tên (hoặc Vai trò) của bạn để vào xem. Hệ thống chỉ hỏi <strong>1 lần duy nhất</strong> trên trình duyệt này.</p>
@@ -444,7 +442,7 @@
         <p class="form-error" id="btvNameErrorMsg" style="display:none;">Vui lòng nhập tên của bạn để tiếp tục.</p>
         <div class="dialog-footer" style="margin-top: 14px;">
           <button type="submit" class="btn-primary" style="width:100%;padding:11px 18px;font-size:14px;">
-            Vào xem Báo cáo Tổng hợp ➔
+            Vào xem Báo cáo Tổng hợp
           </button>
         </div>
       </form>
@@ -479,7 +477,7 @@
       </div>
       <div class="dialog-footer inspect-dialog-footer">
         <button type="button" class="btn-act-as-teacher-inspect" id="btnInspectActAsTeacher" title="Chuyển sang giao diện của cô giáo này nếu cần chỉnh sửa nội dung">
-          🔑 Đăng nhập xem/sửa dưới quyền cô này ➔
+          Đăng nhập xem/sửa dưới quyền cô này
         </button>
         <button type="button" class="btn-primary" data-close-dialog="adminQuickInspectModal" style="padding: 8px 18px;">
           Đóng (Esc)
@@ -525,10 +523,10 @@
       <!-- 2 TABS SWITCHER -->
       <div class="modal-tab-bar" role="tablist">
         <button type="button" class="modal-tab-btn active" id="tabBtnTeachers" role="tab" aria-selected="true">
-          👩‍🏫 Danh sách Giáo viên
+          Danh sách Giáo viên
         </button>
         <button type="button" class="modal-tab-btn" id="tabBtnLessons" role="tab" aria-selected="false">
-          📚 Danh sách Bài giảng
+          Danh sách Bài giảng
         </button>
       </div>
       <div id="manageSaveStatus" class="manage-save-status hidden" role="status" aria-live="polite"></div>
@@ -537,10 +535,10 @@
       <div class="modal-tab-panel" id="tabPanelTeachers" role="tabpanel">
         <div class="share-banner">
           <button type="button" class="btn-copy-card-img" id="btnCopyTeacherCardImg">
-            📸 Copy ảnh Bảng Tên + Mã PIN (Paste vào ô chat)
+            Copy ảnh Bảng Tên + Mã PIN (Paste vào ô chat)
           </button>
           <button type="button" class="btn-secondary" id="btnCopySharedUrl">
-            🔗 Copy Link Web chung
+            Copy Link Web chung
           </button>
         </div>
 
@@ -588,7 +586,7 @@
   <dialog id="guideDialog" closedby="any" aria-labelledby="guideDialogTitle">
     <div class="dialog-inner dialog-guide">
       <div class="dialog-header">
-        <h2 id="guideDialogTitle">✨ Hướng Dẫn Sử Dụng Giao Diện Dòng Chảy Slide</h2>
+        <h2 id="guideDialogTitle">Hướng Dẫn Sử Dụng Giao Diện Dòng Chảy Slide</h2>
         <button type="button" class="btn-close-dialog" data-close-dialog="guideDialog" aria-label="Đóng">✕</button>
       </div>
 
@@ -597,45 +595,41 @@
         <div class="guide-steps-grid">
           <div class="guide-step-card">
             <div class="guide-step-badge">Bước 1</div>
-            <div class="guide-step-icon">📌</div>
             <h3 class="guide-step-title">Chọn số Slide</h3>
             <p class="guide-step-desc">Bấm số Slide trên thanh trượt hoặc dùng nút <strong>◀ Trước / Sau ▶</strong> để lật từng trang. Slide có chấm xanh là đã có ý kiến.</p>
           </div>
 
           <div class="guide-step-card">
             <div class="guide-step-badge">Bước 2</div>
-            <div class="guide-step-icon">✍️</div>
             <h3 class="guide-step-title">Gõ suy nghĩ tự nhiên</h3>
             <p class="guide-step-desc">Cô chỉ cần gõ vào <strong>1 ô duy nhất</strong>. Hệ thống AI tự động đọc hiểu câu chữ và xếp vào đúng mục:</p>
             <div class="guide-chips-list">
-              <span class="guide-chip c1">🟢 <strong>Khen:</strong> đẹp, hay, thích, sinh động...</span>
-              <span class="guide-chip c2">🟡 <strong>Thắc mắc:</strong> chưa hiểu, tại sao, có dấu '?'...</span>
-              <span class="guide-chip c3">🔵 <strong>Đề xuất:</strong> nên đổi, cần thêm, thay bằng...</span>
-              <span class="guide-chip c4">🔴 <strong>Khó khăn:</strong> học sinh khó, không kịp, cháy giáo án...</span>
+              <span class="guide-chip c1"><strong>Khen:</strong> đẹp, hay, thích, sinh động...</span>
+              <span class="guide-chip c2"><strong>Thắc mắc:</strong> chưa hiểu, tại sao, có dấu '?'...</span>
+              <span class="guide-chip c3"><strong>Đề xuất:</strong> nên đổi, cần thêm, thay bằng...</span>
+              <span class="guide-chip c4"><strong>Khó khăn:</strong> học sinh khó, không kịp, cháy giáo án...</span>
             </div>
           </div>
 
           <div class="guide-step-card">
             <div class="guide-step-badge">Bước 3</div>
-            <div class="guide-step-icon">💾</div>
             <h3 class="guide-step-title">Lưu &amp; Chuyển đổi</h3>
-            <p class="guide-step-desc">Bấm phím <strong>Enter</strong> để lưu ngay. Cô có thể bấm vào huy hiệu màu để đổi mục bất kỳ lúc nào, hoặc bấm <strong>📊 4 Sheet Excel</strong> để xem lại dạng bảng tính truyền thống.</p>
+            <p class="guide-step-desc">Bấm phím <strong>Enter</strong> để lưu ngay. Cô có thể bấm vào huy hiệu màu để đổi mục bất kỳ lúc nào, hoặc bấm <strong>4 Sheet Excel</strong> để xem lại dạng bảng tính truyền thống.</p>
           </div>
         </div>
 
         <!-- QUICK INTERACTIVE DEMO BOX -->
         <div class="guide-demo-box">
-          <span class="demo-box-icon">💡</span>
           <div class="demo-box-text">
             <strong>Ví dụ thực tế cô có thể gõ thử:</strong>
-            <em>"Nên bổ sung thêm đồng hồ 2 phút ở slide này"</em> ➔ Hệ thống tự nhận diện mục <strong style="color:#9D174D;">🔵 Đề xuất cải tiến</strong> mà cô không cần bấm chọn!
+            <em>"Nên bổ sung thêm đồng hồ 2 phút ở slide này"</em> → Hệ thống tự nhận diện mục <strong style="color:#9D174D;">Đề xuất cải tiến</strong> mà cô không cần bấm chọn!
           </div>
         </div>
       </div>
 
       <div class="dialog-footer">
         <button type="button" class="btn-primary" data-close-dialog="guideDialog" style="padding:10px 24px;font-size:14px;">
-          Đã hiểu, Bắt đầu dùng ngay! 🎉
+          Đã hiểu, Bắt đầu dùng ngay!
         </button>
       </div>
     </div>
@@ -645,16 +639,16 @@
   <dialog id="bugReportDialog" closedby="any" aria-labelledby="bugReportDialogTitle">
     <div class="dialog-inner dialog-manage dialog-bug-report">
       <div class="dialog-header">
-        <h2 id="bugReportDialogTitle">🐞 Báo lỗi &amp; Phản hồi hệ thống</h2>
+        <h2 id="bugReportDialogTitle">Báo lỗi &amp; Phản hồi hệ thống</h2>
         <button type="button" class="btn-close-dialog" data-close-dialog="bugReportDialog" aria-label="Đóng">✕</button>
       </div>
 
       <div class="modal-tab-bar" role="tablist">
         <button type="button" class="modal-tab-btn" id="btnBugModalTabList" role="tab">
-          📋 Danh sách Báo lỗi đã gửi (<span id="lblBugModalListCount">0</span>)
+          Danh sách Báo lỗi đã gửi (<span id="lblBugModalListCount">0</span>)
         </button>
         <button type="button" class="modal-tab-btn active" id="btnBugModalTabForm" role="tab">
-          ➕ Gửi Báo lỗi mới
+          Gửi Báo lỗi mới
         </button>
       </div>
 
@@ -689,25 +683,25 @@
           <label>Ảnh chụp màn hình minh họa (tùy chọn — kéo thả ảnh, nhấn <code>Ctrl+V</code> / <code>Cmd+V</code> để dán trực tiếp, hoặc chọn file):</label>
           <div class="bug-paste-zone" id="bugPasteZone" tabindex="0">
             <div id="bugPastePromptText" class="bug-paste-prompt">
-              <strong>📥 Kéo &amp; thả ảnh vào khung này, hoặc bấm vào đây rồi nhấn Ctrl+V (Cmd+V)</strong>
+              <strong>Kéo &amp; thả ảnh vào khung này, hoặc bấm vào đây rồi nhấn Ctrl+V (Cmd+V)</strong>
               <span>Hoặc <label class="bug-browse-link">chọn file ảnh từ máy<input type="file" id="bugImageFileInput" accept="image/*" hidden></label></span>
             </div>
             <div id="bugImagePreviewWrap" class="bug-img-preview-wrap hidden">
               <img id="bugImagePreview" src="" alt="Ảnh đính kèm báo lỗi">
-              <button type="button" class="btn-row-act danger" id="btnRemoveBugImage">🗑️ Xóa ảnh</button>
+              <button type="button" class="btn-row-act danger" id="btnRemoveBugImage">Xóa ảnh</button>
             </div>
           </div>
         </div>
 
         <div class="dialog-footer" style="margin-top:4px;">
           <button type="button" class="btn-secondary" data-close-dialog="bugReportDialog">Đóng</button>
-          <button type="submit" class="btn-primary" id="btnSubmitBugReport">📨 Gửi Báo lỗi cho Quản lý</button>
+          <button type="submit" class="btn-primary" id="btnSubmitBugReport">Gửi Báo lỗi cho Quản lý</button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <script src="data/initial_data.js?v=47"></script>
-  <script src="app.js?v=47"></script>
+  <script src="data/initial_data.js?v=48"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>
