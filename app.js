@@ -779,12 +779,12 @@
         // Merge reviews: preserve active user's unsaved typing if currently editing
         const mergedMap = new Map();
         (db.reviews || []).forEach(r => {
-          if (db.teachers.some(t => t.id === r.teacherId)) {
+          if (r.teacherId === "admin" || db.teachers.some(t => t.id === r.teacherId)) {
             mergedMap.set(`${r.lessonId}__${r.teacherId}`, r);
           }
         });
         cloudReviews.forEach(cr => {
-          if (!db.teachers.some(t => t.id === cr.teacherId)) return;
+          if (cr.teacherId !== "admin" && !db.teachers.some(t => t.id === cr.teacherId)) return;
           const key = `${cr.lessonId}__${cr.teacherId}`;
           const isCurrentEditing = !forceRender && !isAdminView && isUserTyping() &&
             cr.lessonId === currentLessonId && currentUser && cr.teacherId === currentUser.id;
@@ -1246,7 +1246,7 @@
         rows.push(buildConfigRow());
       }
 
-      if (currentUser && currentUser.role === "teacher" && currentLessonId) {
+      if (currentUser && (currentUser.role === "teacher" || (currentUser.role === "admin" && !isAdminView && !isAdminPreviewingBtv)) && currentLessonId) {
         const curRev = (db.reviews || []).find(r => r.lessonId === currentLessonId && r.teacherId === currentUser.id);
         if (curRev) {
           curRev.updatedAt = new Date().toISOString();
@@ -2436,7 +2436,15 @@
       kho_khan: allPoints.filter(p => p.critKey === "kho_khan").length
     };
 
+    const adminPreviewNoticeHtml = (currentUser && currentUser.role === "admin" && !isAdminView && !isAdminPreviewingBtv)
+      ? `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-size:13px;">
+           <span><strong>Đang ở vai trò Ban Quản lý (xem thử phiếu):</strong> Chuyển sang tài khoản GV để lưu trực tiếp vào hồ sơ nhận xét của GV.</span>
+           <button type="button" id="btnSwitchAdminToMai" style="padding:6px 12px;border-radius:8px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;cursor:pointer;font-size:12.5px;">Chuyển sang GV Phạm Mỹ Linh</button>
+         </div>`
+      : "";
+
     smartContainer.innerHTML = `
+      ${adminPreviewNoticeHtml}
       <!-- 1. SLIDE STEPPER & STRIP -->
       <div class="smart-stepper-card">
         <button type="button" class="btn-slide-nav" id="btnSlideNavPrev" ${canPrev ? "" : "disabled"}>
@@ -2773,6 +2781,50 @@
     const btnSave = container.querySelector("#btnSaveSmartNote");
     if (btnSave) {
       btnSave.addEventListener("click", saveCurrentSmartNote);
+    }
+
+    const btnSwitchMai = container.querySelector("#btnSwitchAdminToMai");
+    if (btnSwitchMai) {
+      btnSwitchMai.addEventListener("click", () => {
+        const targetTeacher = (db.teachers || []).find(t => t.id === "gv-mai") || { id: "gv-mai", name: "Phạm Mỹ Linh" };
+        // Flush any unsaved text/images currently in composer into admin review first, then migrate admin -> gv-mai
+        if (ta && (ta.value.trim() || stagedSmartImages.length > 0)) {
+          saveCurrentSmartNote();
+        }
+        const adminRev = (db.reviews || []).find(r => r.lessonId === lesson.id && r.teacherId === "admin");
+        if (adminRev && hasReviewContent(adminRev)) {
+          const maiRev = getOrCreateReview(lesson.id, targetTeacher.id, targetTeacher.name);
+          CRITERIA_META.forEach(cm => {
+            const srcC = adminRev.criteria && adminRev.criteria[cm.key];
+            if (!srcC) return;
+            const dstC = maiRev.criteria[cm.key];
+            const dstPts = ensureCriterionPoints(dstC);
+            const srcPts = ensureCriterionPoints(srcC).filter(p => (p.text && p.text.trim()) || (p.images && p.images.length > 0));
+            srcPts.forEach(sp => {
+              if (dstPts.length === 1 && !dstPts[0].text.trim() && (!dstPts[0].images || dstPts[0].images.length === 0)) {
+                dstPts[0] = { ...sp, id: dstPts[0].id };
+              } else {
+                dstPts.push({ ...sp, id: "pt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6) });
+              }
+            });
+            syncCriterionSummaryFromPoints(dstC);
+            srcC.points = [createEmptyPoint()];
+            srcC.text = "";
+            srcC.images = [];
+            srcC.slides = [];
+          });
+          maiRev.updatedAt = new Date().toISOString();
+        }
+        currentUser = { id: targetTeacher.id, name: targetTeacher.name, role: "teacher" };
+        isAdminView = false;
+        isAdminPreviewingBtv = false;
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        } catch (e) {}
+        triggerAutoSave(true, false);
+        logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
+        renderAll();
+      });
     }
 
     // 5. Paste & Upload Image for Composer
@@ -5406,7 +5458,7 @@
 
       const selectedTeacherObj = curVal === "ALL" ? null : (db.teachers || []).find(t => t.id === curVal);
       const lessonReviews = db.reviews.filter(r => {
-        if (r.lessonId !== lesson.id) return false;
+        if (r.lessonId !== lesson.id || r.teacherId === "admin") return false;
         if (curVal === "ALL") return true;
         if (r.teacherId === curVal) return true;
         if (selectedTeacherObj && r.teacherName) {
@@ -5815,7 +5867,7 @@
     ];
 
     getLessonsForRound(activeRound).forEach(lesson => {
-      const lessonRevs = (db.reviews || []).filter(r => r.lessonId === lesson.id);
+      const lessonRevs = (db.reviews || []).filter(r => r.lessonId === lesson.id && r.teacherId !== "admin");
       let rowsHtml = "";
       critMeta.forEach(cm => {
         const texts = [];
