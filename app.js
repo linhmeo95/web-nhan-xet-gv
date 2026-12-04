@@ -139,138 +139,146 @@
   let smartFeedFilter = "current"; // "current" | "all"
 
   // SMART SEMANTIC CLASSIFIER (AI / HEURISTIC NATURAL LANGUAGE RULE ENGINE)
+  // Learned from 365+ teacher-approved review entries across rounds 1 & 2
+  function extractLeadingSlideNumber(rawText, maxSlides) {
+    if (!rawText) return "";
+    const m = String(rawText).match(/^\s*(?:\[\s*(?:slide|sl)\s*(\d+)\s*\][\s:\-–.]*|(?:slide|sl)\s*(\d+)\s*[:\-–.])/i);
+    if (!m) return "";
+    const n = Number(m[1] || m[2]);
+    const cap = Number(maxSlides || 99);
+    return (n >= 1 && n <= cap) ? String(n) : "";
+  }
+
   function classifyReviewText(rawText) {
-    if (!rawText || !rawText.trim()) {
-      return { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "", catClass: "cat-cai_tien", score: 0 };
-    }
-    const text = rawText.toLowerCase();
-    let scores = {
-      ung_y: 0,
-      chua_hieu: 0,
-      cai_tien: 0,
-      kho_khan: 0
-    };
-
-    // 0. EXPLICIT NEGATION & CRITIQUE PHRASES (Ưu tiên số 1: Xử lý từ phủ định để không bị nhận nhầm thành Khen)
-    const caiTienNegations = [
-      "không hay", "chưa hay", "chẳng hay", "chả hay", "kém hay",
-      "không đẹp", "chưa đẹp", "hơi xấu", "xấu quá", "xấu", "chưa bắt mắt",
-      "không thích", "chưa thích", "không ưng", "chưa ưng", "không ưng ý",
-      "không hợp lý", "chưa hợp lý", "bất hợp lý", "vô lý", "chưa thuyết phục", "không thuyết phục",
-      "không tốt", "chưa tốt", "chưa ổn", "không ổn", "chưa đạt", "kém",
-      "không hấp dẫn", "chưa hấp dẫn", "kém hấp dẫn",
-      "không sinh động", "chưa sinh động", "kém sinh động", "thiếu sinh động",
-      "không cuốn hút", "chưa cuốn hút", "kém cuốn hút",
-      "nhàm chán", "đơn điệu", "tẻ nhạt", "dài dòng", "rườm rà", "lủng củng",
-      "không phù hợp", "chưa phù hợp", "thiếu thực tế", "không thực tế",
-      "không cần thiết", "thừa thãi", "bị thừa"
-    ];
-    caiTienNegations.forEach(kw => {
-      if (text.includes(kw)) scores.cai_tien += 5;
-    });
-
-    const chuaHieuNegations = [
-      "chưa hiểu", "không hiểu", "khó hiểu", "chưa rõ", "không rõ", 
-      "chưa rõ ràng", "không rõ ràng", "mơ hồ", "chưa thấy", "chưa biết",
-      "lúng túng", "ý nghĩa gì", "mục đích gì", "tại sao", "vì sao",
-      "chưa hiểu rõ", "chưa nắm được"
-    ];
-    chuaHieuNegations.forEach(kw => {
-      if (text.includes(kw)) scores.chua_hieu += 5;
-    });
-
-    const khoKhanNegations = [
-      "không kịp", "cháy giáo án", "không đủ thời gian", "thiếu thời gian",
-      "khó dạy", "khó quản lý", "khó theo dõi", "khó thực hiện", "khó thao tác",
-      "quá tải", "quá dài", "quá sức", "quá nặng", "nặng quá", "rối quá",
-      "mất thời gian", "mất trật tự", "bị vướng", "áp lực", "loay hoay",
-      "học sinh khó", "học sinh không hiểu", "học sinh lúng túng"
-    ];
-    khoKhanNegations.forEach(kw => {
-      if (text.includes(kw)) scores.kho_khan += 5;
-    });
-
-    // Detect if text has negation before a positive word (e.g. "không ... hay", "chưa ... đẹp")
-    const hasNegatedPositive = /(không|chưa|chẳng|chả|kém|thiếu)\s+(rất\s+|quá\s+)?(hay|đẹp|thích|ưng|tốt|rõ|hợp lý|sinh động|hấp dẫn|cuốn hút|ổn|chuẩn|ấn tượng|tuyệt)/i.test(text);
-
-    // 1. Cai Tien (Đề xuất cải tiến)
-    const caiTienKeywords = [
-      "nên ", "nên đổi", "cần thêm", "thay bằng", "thay vì", "sửa lại", "chỉnh sửa", 
-      "đổi thành", "chuyển thành", "bổ sung", "đề xuất", "gợi ý", "cắt bớt", "lược bớt",
-      "thêm đồng hồ", "thêm timer", "tách làm", "thêm hoạt động", "nếu đổi", "cần có thêm",
-      "cải tiến", "điều chỉnh", "thay ảnh", "thay video", "đổi tên", "thêm gợi ý", "tách bước",
-      "gộp lại", "làm rõ hơn bằng cách", "thêm slide", "bỏ bớt", "cho học sinh"
-    ];
-    caiTienKeywords.forEach(kw => {
-      if (text.includes(kw)) scores.cai_tien += 3;
-    });
-
-    // 2. Kho Khan (Khó khăn khi dạy)
-    const khoKhanKeywords = [
-      "khó dạy", "học sinh khó", "không kịp", "cháy giáo án", "quá dài", "quá tải",
-      "quá sức", "nặng quá", "rối quá", "lớp đông", "không đủ thời gian", "mất thời gian",
-      "khó quản lý", "khó theo dõi", "dễ chán", "trừu tượng", "dễ nhầm", "học sinh hay nhầm",
-      "khó thao tác", "áp lực", "loay hoay", "mất trật tự", "bị vướng", "khó nhớ",
-      "chậm", "chưa phù hợp với lứa tuổi", "khó thực hiện"
-    ];
-    khoKhanKeywords.forEach(kw => {
-      if (text.includes(kw)) scores.kho_khan += 3;
-    });
-
-    // 3. Chua Hieu (Điểm cần làm rõ)
-    const chuaHieuKeywords = [
-      "chưa hiểu", "chưa rõ", "tại sao", "vì sao", "nghĩa là gì", "thắc mắc",
-      "mơ hồ", "cần giải thích", "không rõ", "ý nghĩa gì", "chưa thuyết phục",
-      "lúng túng", "chưa hiểu rõ", "khó hiểu mục đích", "chưa nêu rõ", "chưa thấy"
-    ];
-    chuaHieuKeywords.forEach(kw => {
-      if (text.includes(kw)) scores.chua_hieu += 3;
-    });
-    if (text.includes("?") && scores.chua_hieu === 0) {
-      scores.chua_hieu += 2;
-    }
-
-    // 4. Ung Y (Điểm ưng ý - CHỈ CỘNG ĐIỂM KHI KHÔNG CÓ TỪ PHỦ ĐỊNH PHÍA TRƯỚC)
-    if (!hasNegatedPositive) {
-      const ungYKeywords = [
-        "đẹp", "sinh động", "hợp lý", "hấp dẫn", "lôi cuốn", "sáng tạo",
-        "ấn tượng", "chuẩn", "tốt", "tuyệt vời", "cuốn hút", "rất thích",
-        "dễ hiểu", "dễ dạy", "hứng thú", "rất hay", "trực quan", "thông minh",
-        "tinh tế", "khen", "ưng ý", "bổ ích", "rất ổn", "rất đẹp", "rất sinh động",
-        "rất thích thú", "thích nhất"
-      ];
-      ungYKeywords.forEach(kw => {
-        if (text.includes(kw)) scores.ung_y += 3;
-      });
-
-      // Match "hay" as a standalone word (tránh nhầm với "thay", "chạy", "nháy")
-      const words = text.split(/[\s,.;:!?()"-]+/);
-      if (words.includes("hay") && !text.includes("không hay") && !text.includes("chưa hay") && !text.includes("chẳng hay")) {
-        scores.ung_y += 3;
-      }
-    }
-
-    let maxKey = "cai_tien";
-    let maxScore = scores.cai_tien;
-
-    ["kho_khan", "chua_hieu", "cai_tien", "ung_y"].forEach(k => {
-      if (scores[k] > maxScore) {
-        maxScore = scores[k];
-        maxKey = k;
-      }
-    });
-
-    if (maxScore === 0) {
-      if (text.includes("?")) maxKey = "chua_hieu";
-      else maxKey = "cai_tien";
-    }
-
     const meta = {
       ung_y: { key: "ung_y", label: "1. Điểm ưng ý", icon: "", catClass: "cat-ung_y" },
       chua_hieu: { key: "chua_hieu", label: "2. Điểm cần làm rõ", icon: "", catClass: "cat-chua_hieu" },
       cai_tien: { key: "cai_tien", label: "3. Đề xuất cải tiến", icon: "", catClass: "cat-cai_tien" },
       kho_khan: { key: "kho_khan", label: "4. Khó khăn khi dạy", icon: "", catClass: "cat-kho_khan" }
     };
+
+    if (!rawText || !rawText.trim()) {
+      return { ...meta.cai_tien, score: 0 };
+    }
+
+    const text = rawText.toLowerCase().trim();
+    const stripped = text
+      .replace(/^\s*(?:\[\s*slide\s*[^\]]*\]|slide\s*\d+|hd\s*\d+|hđ\s*\d+|hoạt động\s*\d+(?:\s*[–-]\s*[^:]+)?|ý\s*(?:tưởng\s+nội\s+dung|\d+)[.:]?|\d+[.)])\s*[:\-–.]?\s*/iu, "")
+      .trim();
+    const noQuotes = text.replace(/[“"][^”"]*[”"]/g, " ");
+    const hasYesNoTail = !/(?:quyết định|làm rõ quy trình|xem xét)\s+có\s+cần/iu.test(noQuotes) &&
+      /(?:^|\s)(?:cần|có|được|đúng|chưa|phải)\s+[^.?!]{2,45}\s+không\s*[.?]?$/iu.test(noQuotes);
+    const hasQuestionMark = noQuotes.includes("?") || hasYesNoTail || /(?:đây là|là ý muốn).{0,35}\s+hay\s+(?:câu|lời|của)/iu.test(noQuotes);
+
+    const scores = { ung_y: 0, chua_hieu: 0, cai_tien: 0, kho_khan: 0 };
+    const addRules = (cat, rules) => {
+      for (const [pat, w] of rules) {
+        if (pat.test(text)) scores[cat] += w;
+      }
+    };
+
+    // 1. Khó khăn khi dạy (Time pressure, cognitive overload, classroom control risks, teacher prep)
+    addRules("kho_khan", [
+      [/(?:thời gian|thời lượng|quỹ thời gian).{0,45}(?:ngắn|gấp|ít|chưa đủ|không đủ|thiếu|kéo dài|áp lực|cháy|chỉ có\s*\d+)/iu, 8.5],
+      [/chỉ có\s*\d+\s*(?:phút|giây)/iu, 7.5],
+      [/(?:hơi ngắn|khá ngắn|tương đối ngắn|quá gấp|khá gấp|không kịp|khó kịp|cháy giáo án|mất nhiều thời gian|dễ thiếu giờ|cân đối thời gian|trong thời gian ngắn|không đủ giờ)/iu, 8],
+      [/trong\s+\d+\s*(?:phút|giây).{0,40}(?:khó|không kịp|gấp|ngắn|chưa đủ|vội|hơi)/iu, 7.5],
+      [/khó có thể tổ chức trong/iu, 8.5],
+      [/(?:khó dạy|khó quản lý|quản lý lớp|khó theo dõi|khó thực hiện|khó thao tác|khó triển khai|khó áp dụng|khó kiểm soát|khó quan sát|khó diễn đạt|khó hình dung được bài dạy|khó với học sinh|khó với trẻ)/iu, 7.5],
+      [/(?:quá tải|quá dài|quá sức|quá nặng|nặng quá|rối quá|loay hoay|bị vướng|áp lực|thiếu sự sôi nổi|giảm sự hào hứng|nhanh chán|dễ chán)/iu, 7],
+      [/(?:học sinh|trẻ|các em|một số em|cả lớp|nhóm).{0,45}(?:dễ mất tập trung|dễ bị mất tập trung|xôn xao|tranh giành|đùa nghịch|nói đồng thanh|gây ồn|chép nguyên văn|học vẹt|lệch hướng|còn hạn chế|còn chậm|chưa đọc thạo|gặp khó khăn|có thể hiểu nhầm|có thể nhầm|rất dễ nhầm|rất dễ.*lung tung|rất dễ vội|dễ vội|cụt lủn|bỏ qua bước|chỉ nhìn hình dạng tổng thể|có thể cho rằng|có thể nghĩ|mức độ hiểu biết.*khác nhau|vốn từ và khả năng diễn đạt|chưa quen|sẽ khó|có phản xạ|theo cảm tính)/iu, 8],
+      [/(?:nếu chỉ trình chiếu|nếu không có đáp án|nếu thiếu ví dụ|nếu chưa quy định rõ|nếu hình ảnh trình chiếu nhỏ|thiết bị.{0,20}trục trặc|đường truyền|phương án thay thế)/iu, 8.5],
+      [/(?:khá trừu tượng|còn trừu tượng|khái niệm trừu tượng|thuật ngữ trừu tượng|nội dung trừu tượng).{0,40}(?:lớp|học sinh|giáo viên|khó|tiết)/iu, 7.5],
+      [/(?:giáo viên|gv).{0,35}(?:cần kiến thức nền|cần hiểu tương đối|cần có cách giải thích|cần câu hỏi gợi mở|cần ví dụ cụ thể|cần hướng dẫn.{0,25}(?:tránh|giải thích|quan sát|đưa ra)|khó giải thích|khó tiếp cận|mới tiếp cận|khó đánh giá)/iu, 7.5],
+      [/(?:khó khăn về|khó khăn khi|khó khăn trong|ý \d+[.:]\s*khó khăn|khả năng tiếp nhận|tốc độ đọc hiểu|trẻ 6 tuổi|có thể kéo dài nếu)/iu, 8],
+      [/(?:vừa phải .{1,25} vừa |vừa nghe .{1,25} vừa )/iu, 5.5]
+    ]);
+    if (/(?:phù hợp với|hỗ trợ|giúp)\s+học sinh\s+lớp\s*[1-5].{0,25}(?:vốn chưa|chưa đọc thạo|mới tập đọc)/iu.test(text)) {
+      scores.kho_khan = Math.max(0, scores.kho_khan - 6.5);
+    }
+
+    // 2. Điểm cần làm rõ (Ambiguity, missing clarity, contradiction, open questions)
+    addRules("chua_hieu", [
+      [/(?:chưa hiểu|không hiểu|khó hiểu|chưa rõ|không rõ|mơ hồ|chưa nắm rõ|chưa nắm được|chưa hình dung|chưa thấy|chưa biết|không biết|chưa thể hiện|chưa nêu rõ|chưa chỉ rõ|chưa giải thích|chưa làm rõ|cần làm rõ|cần giải thích thêm|chưa chắc|không chắc)/iu, 7],
+      [/(?:lúng túng|băn khoăn|thắc mắc|hoang mang|hiểu nhầm|hiểu lầm|mâu thuẫn|chồng chéo|lẫn lộn|gộp lẫn|bị gộp|bị vênh|đang vênh|vênh giữa|chưa đồng nhất|chưa thống nhất|chưa khớp|không khớp|bỏ ngỏ|chung chung|chưa hoàn chỉnh|chưa tự nhiên|mang tính kỹ thuật|khẩu lệnh nội bộ|mã hóa giáo án|thuật ngữ nội bộ|nội bộ của người soạn)/iu, 6.5],
+      [/(?:ghi chú.*giáo viên|lẫn ghi chú|trộn lẫn|đặt lẫn|đang chứa.*tiêu chí|mới chỉ ghi|chỉ ghi chữ|mới chỉ hiển thị|thiếu hình ảnh minh họa|thiếu thẻ|thiếu chỉ dẫn|dấu gạch chéo|đang bị ẩn|slide ẩn|chưa thấy phần)/iu, 5.5],
+      [/(?:ý nghĩa gì|mục đích gì|tại sao|vì sao|như thế nào|như nào|ra sao|là gì|nghĩa là gì|phải làm gì|cách xử lý|có ảnh hưởng|có được giải thích|có báo đúng|có hiển thị|có trình chiếu|tổ chức theo hình thức nào|dựa vào đâu|khác nhau ở điểm nào)/iu, 5.5]
+    ]);
+    if (hasQuestionMark) {
+      scores.chua_hieu += (/^(?:nên|có thể|đề xuất|bổ sung|thêm|thay|sửa|đổi)/iu.test(stripped) && !hasYesNoTail && !noQuotes.includes("?")) ? 1 : 6.5;
+    }
+
+    // 3. Đề xuất cải tiến (Actionable proposals, UI/layout fixes, redesigns)
+    const startsWithAction = /^(?:nên|cần(?:\s+(?!làm rõ|kiến thức|hiểu tương|chuẩn bị phương án))|có thể|đề xuất|gợi ý|bổ sung|thêm|thay|đổi|sửa|chỉnh|rút gọn|thu gọn|tách|ẩn|chèn|đính kèm|xóa|lược|phóng to|giảm|tăng|thiết kế phiếu|thiết kế slide|chiếu trực quan|biến slide|làm rõ\s+(?:sản phẩm|quy trình|hơn)|viết rõ ràng|hướng dẫn tổ chức|thống nhất lại|đảo câu|gắn trực tiếp|khắc phục|đặt thêm|nâng|làm mới|cập nhật|cải tiến|cung cấp|điều chỉnh|tạo bối cảnh)\b/iu.test(stripped);
+    if (startsWithAction && !hasYesNoTail) {
+      scores.cai_tien += 7.5;
+    }
+    addRules("cai_tien", [
+      [/(?<![\p{L}\p{N}_])(?:nên|đề xuất)\s+(?:có|thêm|bổ sung|đổi|thay|sửa|chỉnh|lược|xóa|rút gọn|thu gọn|tách|ẩn|chèn|đính kèm|đưa|chuyển|tạo|viết|làm|thống nhất|tăng|giảm|phóng to|gắn|thiết kế|khắc phục|điều chỉnh|hướng dẫn|tổ chức|cung cấp|kiểm tra|dùng|nêu|cho|có một lượt|chọn)/iu, 7],
+      [/(?<![\p{L}\p{N}_])cần\s+(?:thêm|bổ sung|đổi|thay|sửa|chỉnh|lược|xóa|rút gọn|thu gọn|tách|đưa|chuyển|viết|thống nhất|tăng|giảm|phóng to|gắn|thiết kế|khắc phục|điều chỉnh|cung cấp|cập nhật|đảo|có thêm|sắp xếp lại)/iu, 6.5],
+      [/(?<![\p{L}\p{N}_])có thể\s+(?:cho học sinh|tổ chức|bổ sung|thêm|đổi|thay|dùng|đưa|thiết kế|kết hợp|chuyển|ghép|mời|yêu cầu|chỉnh|sử dụng|diễn đạt)/iu, 6],
+      [/(?:thay vì|thay bằng|thay đổi(?!\s*$)|sửa lại(?!\s+khi cần)|sửa cụm|chỉnh sửa(?!\s*$)|chỉnh lại|đổi thành|đổi mã|chuyển thành|chuyển nội dung|lược bỏ|xóa bỏ|bỏ bớt|cắt bớt|rút gọn|thu gọn|phóng to|tách biệt(?=\s*\d|\s+2|\s+nhiệm)|tách làm|tách thành|đảo câu|chèn thêm|đính kèm|tận dụng khoảng trống|khắc phục lỗi|cải tiến|điều chỉnh|biến slide|hãy đặt|hãy biến|bổ sung đồng hồ|thêm đồng hồ|thêm timer|thêm phản hồi|cung cấp mẫu câu)/iu, 6],
+      [/(?:cỡ chữ bị nhỏ|màu nền.*bị chói|chóe|tràn lề|bị tràn|lỗi đồng bộ|chưa thẩm mỹ|rối mắt|khô khan|đơn điệu|tẻ nhạt|dài dòng|rườm rà|bị rời rạc|không có liên kết|thiếu liên kết|chữ đè|đè lên ảnh|đặt hơi thấp|bị che)/iu, 5],
+      [/(?:cụ thể hơn|rõ hơn|gần gũi hơn|ngắn gọn hơn|dễ nhìn hơn|sinh động hơn|thu hút hơn|thuận lợi hơn|tự nhiên hơn)/iu, 4.5]
+    ]);
+    if (/(?:nhận ra sự thay đổi|→\s*chỉnh sửa|bài có thông điệp quan trọng|kiểm tra và sửa lại khi cần|thông qua hai hành động tách biệt)/iu.test(text)) {
+      scores.cai_tien = Math.max(0, scores.cai_tien - 6);
+    }
+    if (hasYesNoTail && scores.cai_tien > 0) {
+      scores.cai_tien = Math.max(0, scores.cai_tien - 4);
+    }
+
+    // 4. Điểm ưng ý (Strengths, praise, effective pedagogical structure — Unicode-safe regexes)
+    const positiveAnchors = [
+      /(?<![\p{L}\p{N}_])(?:ưng ý|hài lòng|tuyệt vời|ấn tượng|tinh tế|sáng tạo|lôi cuốn|cuốn hút|hấp dẫn|tươi sáng|dễ thương|ấm áp|nhẹ nhàng|dễ chịu|sinh động|trực quan|gần gũi|đời thường|hợp lý|hợp lí|mạch lạc|logic|chặt chẽ|cô đọng|đúng trọng tâm|bám (?:khá )?sát|sát mục tiêu|đa dạng|trực diện|rất thích|thích nhất|hứng thú|hào hứng|thú vị|tốt|rất tốt|rất hay|rõ ràng|ngắn gọn|cụ thể hóa|tách ý|đầy đủ|đánh trúng|kích thích tò mò|tạo tiền đề|tạo cơ hội|tạo căn cứ|tạo cảm giác|rèn kỹ năng|rèn lắng nghe|rất phù hợp|khá phù hợp|phù hợp với|phù hợp để|dễ hiểu|dễ nhớ|dễ quan sát|dễ nhận diện|dễ liên hệ|dễ dạy|dễ làm|dễ diễn đạt|tăng tính trực quan|thông minh|bổ ích|câu hỏi ngắn|gợi mở)(?![\p{L}\p{N}_])/giu
+    ];
+    if (/(?:không gây chói|không bị rối|không nhàm chán|không bị thừa|ít chi tiết thừa)/iu.test(text)) {
+      scores.ung_y += 6;
+    }
+    for (const re of positiveAnchors) {
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const before = text.slice(Math.max(0, m.index - 22), m.index);
+        const after = text.slice(m.index + m[0].length, m.index + m[0].length + 18);
+        const isNegated = /(?:không|chưa|chẳng|chả|kém|thiếu|bị|chưa đủ|hơi|còn|ít)\s*(?:rất|quá|khá|được|gây|mang tính)?\s*$/iu.test(before);
+        const isComparativeProposal = /^\s*hơn(?![\p{L}\p{N}_])/iu.test(after);
+        if (!isNegated && !isComparativeProposal) {
+          scores.ung_y += 3.5;
+        }
+      }
+    }
+    addRules("ung_y", [
+      [/(?:nêu rõ được|chỉ rõ sự khác biệt|được sắp xếp theo trình tự|học sinh được (?:trải nghiệm|quan sát|thực hành|kiểm tra|thảo luận|hợp tác|chia sẻ|nhận xét|chủ động)|cách tổ chức giúp|có cơ hội tương tác|giúp học sinh (?:dễ|hiểu|nhận ra|rèn|củng cố|cân nhắc|hình dung|tập trung|vận dụng|suy nghĩ)|tạo cơ hội (?:cho|để)|giúp củng cố|giúp trẻ hào hứng|có tính thực tế|gắn với thực tế|gần với môi trường|có hiệu ứng.*hợp|làm tiền đề|bài có thông điệp quan trọng|câu hỏi có tính gợi mở|hiển thị tiến trình và điểm số)/iu, 5.5]
+    ]);
+    const hayMatch = text.match(/(?<![\p{L}\p{N}_])hay(?![\p{L}\p{N}_])/iu);
+    if (hayMatch) {
+      const before = text.slice(Math.max(0, hayMatch.index - 18), hayMatch.index);
+      const after = text.slice(hayMatch.index + 3, hayMatch.index + 16);
+      if (!/(?:không|chưa|chẳng|chả|kém)\s*$/iu.test(before) && !/^\s*(?:là|không|chỉ|chưa|chép|nhầm|hỏi|cần|vẽ|viết|nói|câu|ý|lời)/iu.test(after)) {
+        scores.ung_y += 3.5;
+      }
+    }
+
+    const hasRealProblem = scores.cai_tien >= 5 || scores.chua_hieu >= 5 || scores.kho_khan >= 5;
+    if (hasRealProblem && scores.ung_y > 0) {
+      scores.ung_y = Math.max(0, scores.ung_y - 4.5);
+    }
+    if (/^(?:nên|thay vì|thay đổi|đổi|sửa|bổ sung|chèn|thêm|tách|rút gọn|thiết kế)\b/iu.test(stripped) && !/cần làm rõ/iu.test(text)) {
+      scores.cai_tien += 2;
+    }
+
+    const order = ["kho_khan", "chua_hieu", "cai_tien", "ung_y"];
+    let maxKey = "cai_tien";
+    let maxScore = -1;
+    for (const k of order) {
+      if (scores[k] > maxScore) {
+        maxScore = scores[k];
+        maxKey = k;
+      }
+    }
+    if (maxScore <= 0) {
+      maxKey = hasQuestionMark ? "chua_hieu" : "cai_tien";
+    }
 
     return { ...meta[maxKey], score: maxScore };
   }
@@ -2639,9 +2647,12 @@
       ta.addEventListener("input", () => {
         if (!userSelectedCategoryOverride) {
           const cat = classifyReviewText(ta.value);
+          const detectedSlide = activeSlideNumber === "chung" ? extractLeadingSlideNumber(ta.value, totalSlides) : "";
           if (catStatusEl) {
             catStatusEl.className = "composer-cat-status";
-            catStatusEl.innerHTML = `AI đang tự nhận diện: <strong>${cat.label}</strong>`;
+            catStatusEl.innerHTML = detectedSlide
+              ? `AI đang tự nhận diện: <strong>${cat.label}</strong> · <strong>Slide ${detectedSlide}</strong>`
+              : `AI đang tự nhận diện: <strong>${cat.label}</strong>`;
           }
         }
       });
@@ -2727,7 +2738,7 @@
       }
 
       const catKey = userSelectedCategoryOverride || classifyReviewText(textVal).key;
-      const slideVal = (activeSlideNumber === "chung" ? "" : String(activeSlideNumber));
+      const slideVal = (activeSlideNumber === "chung" ? extractLeadingSlideNumber(textVal, totalSlides) : String(activeSlideNumber));
 
       const cData = rev.criteria[catKey];
       const pts = ensureCriterionPoints(cData);

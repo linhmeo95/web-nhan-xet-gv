@@ -464,7 +464,7 @@ window.INITIAL_APP_DATA = {
       "grade": "Khối 1",
       "themeId": "nova-academy",
       "round": 2,
-      "version": 257,
+      "version": 258,
       "title": "Nụ cười của Robot do con người tạo ra",
       "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-1-nu-cuoi-robot-minh-hoa-rev03",
       "totalSlides": 33,
@@ -475,7 +475,7 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 2,
-          "tieuDe": "Slide mới mẫu MucTieu"
+          "tieuDe": "Mục tiêu bài học"
         },
         {
           "so": 3,
@@ -483,31 +483,31 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 4,
-          "tieuDe": "Hoạt động 1: Cười có phải là vui?"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng"
         },
         {
           "so": 5,
-          "tieuDe": "Hoạt động 1: Nghe câu chuyện"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng — Nghe câu chuyện"
         },
         {
           "so": 6,
-          "tieuDe": "Robot có cảm thấy vui như Nam không?"
+          "tieuDe": "Lượt 1 · Nghe kỹ, chọn đúng: Ai tự kể mình vui vì được cô khen?"
         },
         {
           "so": 7,
-          "tieuDe": "Hoạt động 1: So sánh cảm giác vui"
+          "tieuDe": "Lượt 2 · Nghe kỹ, chọn đúng: Ai phát tiếng cười nhưng không cảm thấy vui như Nam?"
         },
         {
           "so": 8,
-          "tieuDe": "Hoạt động 1: Nghĩ rồi nói"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng — Nghĩ rồi nói"
         },
         {
           "so": 9,
-          "tieuDe": "Hoạt động 1: Nói rồi đổi lượt"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng — Nói rồi đổi lượt"
         },
         {
           "so": 10,
-          "tieuDe": "Hoạt động 1: Cùng lắng nghe chia sẻ"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng — Cùng lắng nghe chia sẻ"
         },
         {
           "so": 11,
@@ -515,35 +515,35 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 12,
-          "tieuDe": "Hoạt động 1: Điều cần nhớ"
+          "tieuDe": "Hoạt động 1: Nghe kỹ, chọn đúng — Điều cần nhớ"
         },
         {
           "so": 13,
-          "tieuDe": "Hoạt động 2: Ai quyết định nét mặt?"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra"
         },
         {
           "so": 14,
-          "tieuDe": "Hoạt động 2: Người chọn nét mặt"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — Người chọn nét mặt"
         },
         {
           "so": 15,
-          "tieuDe": "Hoạt động 2: A chọn"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — A chọn"
         },
         {
           "so": 16,
-          "tieuDe": "Hoạt động 2: B đặt"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — B đặt"
         },
         {
           "so": 17,
-          "tieuDe": "Hoạt động 2: Đổi vai"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — Đổi vai"
         },
         {
           "so": 18,
-          "tieuDe": "Hoạt động 2: Chia sẻ và kiểm tra"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — Thầy cô đặt đúng chưa?"
         },
         {
           "so": 19,
-          "tieuDe": "Hoạt động 2: Điều cần nhớ"
+          "tieuDe": "Hoạt động 2: Em chọn, bạn kiểm tra — Điều cần nhớ"
         },
         {
           "so": 20,
@@ -551,43 +551,43 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 21,
-          "tieuDe": "Hoạt động 3: Hai tình huống"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Hai tình huống"
         },
         {
           "so": 22,
-          "tieuDe": "Hoạt động 3: Nhận phiếu và giao việc"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Nhận phiếu và giao việc"
         },
         {
           "so": 23,
-          "tieuDe": "Hoạt động 3: Em tự nối"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Em tự nối"
         },
         {
           "so": 24,
-          "tieuDe": "Hoạt động 3: Giữ phiếu của em"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Giữ phiếu của em"
         },
         {
           "so": 25,
-          "tieuDe": "Hoạt động 3: Mỗi em nói hai ý"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Mỗi em nói hai ý"
         },
         {
           "so": 26,
-          "tieuDe": "Hoạt động 3: Nói rồi đổi lượt"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Nói rồi đổi lượt"
         },
         {
           "so": 27,
-          "tieuDe": "Hoạt động 3: Chia sẻ trước lớp"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Chia sẻ trước lớp"
         },
         {
           "so": 28,
-          "tieuDe": "Ghép đúng – Giải thích hay"
-        },
-        {
-          "so": 29,
           "tieuDe": "Ghép tranh đúng nhóm"
         },
         {
+          "so": 29,
+          "tieuDe": "Ghép tranh đúng nhóm (Luyện tập)"
+        },
+        {
           "so": 30,
-          "tieuDe": "Hoạt động 3: Sau đó mới sửa"
+          "tieuDe": "Hoạt động 3: Em nối và giải thích — Sau đó mới sửa"
         },
         {
           "so": 31,
@@ -609,7 +609,7 @@ window.INITIAL_APP_DATA = {
       "grade": "Khối 2",
       "themeId": "nova-academy",
       "round": 2,
-      "version": 145,
+      "version": 146,
       "title": "Vì sao máy chia nhóm bị nhầm?",
       "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-2-22-cl",
       "totalSlides": 16,
@@ -620,11 +620,11 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 2,
-          "tieuDe": "Slide mới mẫu TaiLieu"
+          "tieuDe": "Mục tiêu bài học"
         },
         {
           "so": 3,
-          "tieuDe": "Em gọi tên vật nào?"
+          "tieuDe": "Nhìn nhanh – Nói đúng"
         },
         {
           "so": 4,
@@ -686,10 +686,10 @@ window.INITIAL_APP_DATA = {
       "grade": "Khối 3",
       "themeId": "nova-ailab",
       "round": 2,
-      "version": 138,
+      "version": 139,
       "title": "Ảnh sai nhãn khiến máy dễ đoán nhầm",
       "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-3-anh-sai-nhan",
-      "totalSlides": 23,
+      "totalSlides": 30,
       "slides": [
         {
           "so": 1,
@@ -697,7 +697,7 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 2,
-          "tieuDe": "Sẵn sàng vào cửa hàng"
+          "tieuDe": "Mục tiêu bài học"
         },
         {
           "so": 3,
@@ -717,71 +717,99 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 7,
-          "tieuDe": "Xếp thẻ theo ảnh và nhãn"
+          "tieuDe": "Hai điều cần kiểm"
         },
         {
           "so": 8,
-          "tieuDe": "Hoạt động 2: Giải thích hai vấn đề"
+          "tieuDe": "Xếp thẻ theo ảnh và nhãn"
         },
         {
           "so": 9,
-          "tieuDe": "Em quan sát và suy nghĩ"
+          "tieuDe": "Hoạt động 2: Giải thích hai vấn đề"
         },
         {
           "so": 10,
-          "tieuDe": "Góp ý lời giải thích"
+          "tieuDe": "Em quan sát và suy nghĩ"
         },
         {
           "so": 11,
-          "tieuDe": "Dữ liệu có vấn đề ảnh hưởng thế nào?"
+          "tieuDe": "Một cách bắt đầu"
         },
         {
           "so": 12,
-          "tieuDe": "Hoạt động 3: Rút yêu cầu cho bộ ảnh"
+          "tieuDe": "Góp ý lời giải thích"
         },
         {
           "so": 13,
-          "tieuDe": "Hai ảnh khác nhau giúp thêm điều gì?"
+          "tieuDe": "Dữ liệu có vấn đề ảnh hưởng thế nào?"
         },
         {
           "so": 14,
-          "tieuDe": "Nhãn sai nằm ở đâu?"
+          "tieuDe": "Hai vấn đề, hai lời giải thích"
         },
         {
           "so": 15,
-          "tieuDe": "Em chốt bằng lời của mình"
+          "tieuDe": "Hoạt động 3: Rút yêu cầu cho bộ ảnh"
         },
         {
           "so": 16,
-          "tieuDe": "Hoạt động 4: Kiểm bộ ảnh thỏ–gấu"
+          "tieuDe": "Hai yêu cầu từ hai thẻ"
         },
         {
           "so": 17,
-          "tieuDe": "Em giúp cửa hàng chuẩn bị bộ ảnh mới"
+          "tieuDe": "Hai ảnh khác nhau giúp thêm điều gì?"
         },
         {
           "so": 18,
-          "tieuDe": "Góp ý cùng bạn"
+          "tieuDe": "Cần những ví dụ phù hợp khác nhau"
         },
         {
           "so": 19,
-          "tieuDe": "Đối chiếu và giải thích"
+          "tieuDe": "Nhãn sai nằm ở đâu?"
         },
         {
           "so": 20,
-          "tieuDe": "Em xem lại và bổ sung"
+          "tieuDe": "Từ dữ liệu đến dự đoán"
         },
         {
           "so": 21,
-          "tieuDe": "Hôm nay em làm được gì?"
+          "tieuDe": "Phản tư: Em đã kiểm ảnh thế nào?"
         },
         {
           "so": 22,
-          "tieuDe": "Kiểm cả ảnh và nhãn"
+          "tieuDe": "Hoạt động 4: Kiểm bộ ảnh thỏ–gấu"
         },
         {
           "so": 23,
-          "tieuDe": "Mang điều đã học vào cuộc sống"
+          "tieuDe": "Em giúp cửa hàng chuẩn bị bộ ảnh mới"
+        },
+        {
+          "so": 24,
+          "tieuDe": "Góp ý cùng bạn"
+        },
+        {
+          "so": 25,
+          "tieuDe": "Đối chiếu và giải thích"
+        },
+        {
+          "so": 26,
+          "tieuDe": "Những ý hợp lý"
+        },
+        {
+          "so": 27,
+          "tieuDe": "Em xem lại và bổ sung"
+        },
+        {
+          "so": 28,
+          "tieuDe": "Hôm nay em làm được gì?"
+        },
+        {
+          "so": 29,
+          "tieuDe": "Kiểm cả ảnh và nhãn"
+        },
+        {
+          "so": 30,
+          "tieuDe": "Kết thúc bài học"
         }
       ]
     },
@@ -791,7 +819,7 @@ window.INITIAL_APP_DATA = {
       "grade": "Khối 4",
       "themeId": "nova-ailab",
       "round": 2,
-      "version": 168,
+      "version": 169,
       "title": "Ý tưởng chiếc máy thông minh giúp ích trường em",
       "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-4-23-cl",
       "totalSlides": 23,
@@ -802,7 +830,7 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 2,
-          "tieuDe": "Ý tưởng chiếc máy thông minh giúp ích trường em (Bản sao)"
+          "tieuDe": "Mục tiêu bài học"
         },
         {
           "so": 3,
@@ -818,27 +846,27 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 6,
-          "tieuDe": "Hoạt động 3: Nói rõ máy giúp thế nào"
+          "tieuDe": "Hoạt động 2: Phân biệt hai cách giúp"
         },
         {
           "so": 7,
-          "tieuDe": "Hai cách giúp bạn chọn thùng"
+          "tieuDe": "Xếp thẻ vào hai nhóm"
         },
         {
           "so": 8,
-          "tieuDe": "Hai cách giúp bạn chọn thùng (Bản sao)"
+          "tieuDe": "Đối chiếu cách xếp"
         },
         {
           "so": 9,
-          "tieuDe": "Kiểm bản phác của nhóm"
+          "tieuDe": "Thẻ E: Em tự quyết định"
         },
         {
           "so": 10,
-          "tieuDe": "Kiểm bản phác của nhóm (Bản sao)"
+          "tieuDe": "Thẻ E: Đối chiếu lý do"
         },
         {
           "so": 11,
-          "tieuDe": "Hoạt động 2: Phác hai cách giúp"
+          "tieuDe": "Hoạt động 3: Phác hai cách giúp"
         },
         {
           "so": 12,
@@ -846,7 +874,7 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 13,
-          "tieuDe": "Góp ý cho nhóm bên"
+          "tieuDe": "Cùng kiểm bản phác của nhóm"
         },
         {
           "so": 14,
@@ -854,11 +882,11 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 15,
-          "tieuDe": "Che tên máy, đọc lại, sửa một ô"
+          "tieuDe": "Phản tư: Khi máy gợi ý khác nhãn thùng"
         },
         {
           "so": 16,
-          "tieuDe": "Hoạt động 4: Viết hai ý tưởng của em"
+          "tieuDe": "Hoạt động 4: Hai ý tưởng của em, bạn thử hiểu"
         },
         {
           "so": 17,
@@ -870,15 +898,15 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 19,
-          "tieuDe": "Trước khi nộp phiếu"
+          "tieuDe": "Kiểm phiếu của em"
         },
         {
           "so": 20,
-          "tieuDe": "Đổi phiếu, góp ý, rồi tự sửa"
+          "tieuDe": "Bạn thử hiểu ý tưởng của em"
         },
         {
           "so": 21,
-          "tieuDe": "Đổi phiếu, góp ý, rồi tự sửa (Bản sao)"
+          "tieuDe": "Tự sửa rồi nhờ bạn kiểm lại"
         },
         {
           "so": 22,
@@ -896,10 +924,10 @@ window.INITIAL_APP_DATA = {
       "grade": "Khối 5",
       "themeId": "nova-ailab",
       "round": 2,
-      "version": 162,
+      "version": 163,
       "title": "Thêm ảnh mẫu và so sánh kết quả",
       "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-5-24-cl",
-      "totalSlides": 22,
+      "totalSlides": 23,
       "slides": [
         {
           "so": 1,
@@ -907,11 +935,11 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 2,
-          "tieuDe": "Slide mới mẫu MucTieu"
+          "tieuDe": "Mục tiêu bài học"
         },
         {
           "so": 3,
-          "tieuDe": "Hoạt động 1: Kiểm tra kết quả ban đầu"
+          "tieuDe": "Hoạt động 1: Đối chiếu vật và nhãn"
         },
         {
           "so": 4,
@@ -923,11 +951,11 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 6,
-          "tieuDe": "Hoạt động 2: Thêm mẫu và so sánh"
+          "tieuDe": "Hoạt động 2: Chọn mẫu bổ sung có lý do"
         },
         {
           "so": 7,
-          "tieuDe": "Hoạt động 2: Thêm mẫu và so sánh (Bản sao)"
+          "tieuDe": "Bước 2. Đặt mẫu – bạn kiểm – đổi vai"
         },
         {
           "so": 8,
@@ -935,15 +963,15 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 9,
-          "tieuDe": "Hoạt động 3: Giải thích điều thay đổi"
+          "tieuDe": "Hoạt động 3: Ghép bằng chứng và giải thích"
         },
         {
           "so": 10,
-          "tieuDe": "Lần kiểm thứ hai"
+          "tieuDe": "Bước 2. Theo dõi dòng được giao"
         },
         {
           "so": 11,
-          "tieuDe": "Lần kiểm thứ hai (Bản sao)"
+          "tieuDe": "Bước 3. Ghép đủ bốn dòng"
         },
         {
           "so": 12,
@@ -951,7 +979,7 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 13,
-          "tieuDe": "So sánh và sửa"
+          "tieuDe": "Bước 4. Đối chiếu và sửa"
         },
         {
           "so": 14,
@@ -963,30 +991,34 @@ window.INITIAL_APP_DATA = {
         },
         {
           "so": 16,
-          "tieuDe": "Slide mới mẫu CauHoi"
+          "tieuDe": "Một câu giải thích tham khảo"
         },
         {
           "so": 17,
-          "tieuDe": "Hoạt động 4: Vận dụng với ảnh chai"
+          "tieuDe": "Phản tư: Vì sao giữ riêng và dùng cùng E1–E4?"
         },
         {
           "so": 18,
-          "tieuDe": "Em đề xuất và giải thích"
+          "tieuDe": "Hoạt động 4: Lập phương án với chai–cốc"
         },
         {
           "so": 19,
-          "tieuDe": "Em đề xuất và giải thích (Bản sao)"
+          "tieuDe": "Bước 1. Tự phác phương án"
         },
         {
           "so": 20,
-          "tieuDe": "Đối chiếu phương án"
+          "tieuDe": "Bước 2. Bạn thử hiểu phương án"
         },
         {
           "so": 21,
-          "tieuDe": "Em tự đối chiếu"
+          "tieuDe": "Bước 3. Sửa và kiểm lại"
         },
         {
           "so": 22,
+          "tieuDe": "Em tự đối chiếu"
+        },
+        {
+          "so": 23,
           "tieuDe": "Điều em cần nhớ"
         }
       ]
@@ -5007,7 +5039,7 @@ window.INITIAL_APP_DATA = {
             {
               "status": "done",
               "v1Point": "Kĩ thuật hiển thị — Slide 16 V1 bị tràn chữ xuống đáy khung màu hồng; Slide 11 V1 cỡ chữ nhỏ hẹp; Slide 1 bìa dày chữ.",
-              "v2State": "Đã khắc phục lỗi tràn đáy ở cụm Slide 15–18 bản editor (trên Slide 16 V2 khung chữ mở rộng h: 600px, cỡ 48–56px, máy đo báo ổn 0 lỗi); Slide 1 bìa đã thay bảng chữ bằng minh họa thẻ #02 gọn mắt."
+              "v2State": "Đã khắc phục lỗi tràn đáy khung màu hồng ở Slide 16 (Hai yêu cầu từ hai thẻ — khung mở rộng h: 600px, cỡ 48–56px, máy đo báo ổn 0 lỗi); Slide 1 bìa đã thay bảng chữ bằng minh họa thẻ #02 gọn mắt."
             },
             {
               "status": "pending",
@@ -5022,7 +5054,7 @@ window.INITIAL_APP_DATA = {
             {
               "status": "pending",
               "v1Point": "Kĩ thuật hiển thị — Game kéo thả (Slide 7 V1) thiếu ảnh thú bông thu nhỏ gắn trên các thẻ kéo thả.",
-              "v2State": "Tại Slide 8 bản editor (Slide 7 bản GV — Game Xếp thẻ theo ảnh và nhãn), cấu hình 5 thẻ kéo thả (#01 · MÈO, #02 · CHÓ, #03 · CHÓ, #04 · CHÓ, #05 · CHÓ) vẫn chỉ hiển thị chữ, chưa gắn ảnh minh họa thú bông lên thẻ."
+              "v2State": "Tại Slide 8 (Game Xếp thẻ theo ảnh và nhãn), cấu hình 5 thẻ kéo thả (#01 · MÈO, #02 · CHÓ, #03 · CHÓ, #04 · CHÓ, #05 · CHÓ) vẫn chỉ hiển thị chữ, chưa gắn ảnh minh họa thú bông lên thẻ."
             },
             {
               "status": "pending",
@@ -5061,24 +5093,19 @@ window.INITIAL_APP_DATA = {
               "v2State": "Đã tăng HĐ 4 lên 8 phút (Slide 17) và bổ sung Slide 22 (Đối chiếu hai ý tưởng mẫu)."
             },
             {
-              "status": "done",
-              "v1Point": "Kĩ thuật hiển thị — Có 2 slide tiêu chí/hướng dẫn từng bị ẩn ở V1; cần mở hiển thị và bổ sung bảng mẫu chia ô trực quan.",
-              "v2State": "Đã mở hiển thị toàn bộ 23/23 slide (không còn slide ẩn), bổ sung đầy đủ bảng mẫu chia ô 4 hàng (Slide 11) và hiển thị đủ 4 Game tương tác (Slide 4, 12, 14, 18)."
-            },
-            {
               "status": "pending",
               "v1Point": "Áp lực thời lượng 1 tiết khi vừa nhiều Game (4 Game) vừa nhiều vòng góp ý.",
               "v2State": "V2 giữ nguyên 4 Game và tăng lên 23 slide (Slide 13 góp ý nhóm 2p, Slide 21 tự sửa 2p rất dễ thiếu giờ)."
             },
             {
-              "status": "pending",
-              "v1Point": "Kĩ thuật hiển thị — Kiểm soát hiển thị sạch danh sách slide, tránh lặp trang hoặc đảo thứ tự trình chiếu.",
-              "v2State": "V2 đang hiển thị đồng thời 4 cặp slide trùng lặp có đuôi \"(Bản sao)\" chưa ẩn/xóa (Slide 1 & 2, Slide 7 & 8, Slide 9 & 10, Slide 20 & 21), đồng thời Slide 6 (Hoạt động 3) vẫn xếp đứng trước Slide 11 (Hoạt động 2)."
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Có 2 slide tiêu chí/hướng dẫn từng bị ẩn ở V1; cần mở hiển thị và bổ sung bảng mẫu chia ô trực quan.",
+              "v2State": "Đã mở hiển thị toàn bộ 23/23 slide (không còn slide ẩn), bổ sung bảng mẫu chia ô 4 hàng (Slide 11) và hiển thị đủ 4 Game tương tác (Slide 4, 12, 14, 18)."
             },
             {
               "status": "pending",
-              "v1Point": "Kĩ thuật hiển thị — Cỡ chữ và độ vừa khung chữ trên các slide bảng/thẻ hướng dẫn tránh cắt mất nội dung.",
-              "v2State": "Vẫn còn 6/23 slide báo 1 lỗi bố cục trên máy đo (Slide 6, 7, 9, 13, 16, 20), trong đó Slide 13 (Góp ý cho nhóm bên) bị lỗi chữ vượt khung (lệch 73px, làm khuất khoảng 18% nội dung khung chữ)."
+              "v1Point": "Kĩ thuật hiển thị — Đồng bộ tên slide trong danh sách điều hướng với tiêu đề hiển thị trên mặt slide và khắc phục lỗi tràn/vượt khung chữ.",
+              "v2State": "Vẫn còn 6/23 slide báo 1 lỗi bố cục trên máy đo (Slide 6, 7, 9, 13, 16, 20), nặng nhất là Slide 13 (Cùng kiểm bản phác của nhóm) bị chữ vượt khung lệch 73px (khuất ~18% nội dung); 13/23 slide vẫn giữ tên metadata cũ/\"(Bản sao)\" trong danh sách editor (Slide 2, 6–11, 13, 15–16, 19–21)."
             }
           ]
         }
@@ -5112,11 +5139,6 @@ window.INITIAL_APP_DATA = {
               "v2State": "Đã thêm Slide 15–17 (câu giải thích tham khảo & phản tư tách bộ ảnh kiểm E1–E4) và bổ sung Bộ mẫu ban đầu Chai–Cốc ở Slide 18–20."
             },
             {
-              "status": "done",
-              "v1Point": "Kĩ thuật hiển thị — Thiếu bộ ảnh mẫu ban đầu CHAI – CỐC ở HĐ 4 (Slide 14–15 V1) và cần tách rõ cụm ảnh kiểm E1–E4 + Game.",
-              "v2State": "Slide 18–20 bản editor (Slide 17–19 bản GV) đã dựng đủ bộ ảnh minh họa gồm ảnh AE chai bóp méo, nhãn đáp án CỐC và cặp Mẫu CHAI / Mẫu CỐC; Slide 4–5, 8, 10–11 có đủ 4 ảnh E1–E4 (Slide 10 có hiệu ứng bật đáp án) và Game 2 câu ở Slide 12."
-            },
-            {
               "status": "pending",
               "v1Point": "Chưa giải thích nguyên nhân chuyên môn vì sao E3 (Táo xanh) đúng còn E4 (Táo bị che) vẫn sai.",
               "v2State": "Slide 16 mới dừng ở mô tả kết quả (\"E3: từ nhãn LÊ sang đúng nhãn TÁO. E4: vẫn nhầm là LÊ\"), vẫn thiếu câu giải thích cốt lõi về sự thiếu mẫu táo bị che khuất."
@@ -5127,9 +5149,14 @@ window.INITIAL_APP_DATA = {
               "v2State": "Slide 3–8 vẫn giữ T/L và E chưa có chú thích ngắn vì sao ảnh kiểm dùng chữ E; Slide 2 vẫn giữ cụm \"So sánh trung thực\", \"Giải thích cải tiến\"."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Thiếu bộ ảnh mẫu ban đầu CHAI – CỐC ở HĐ 4 (Slide 14–15 V1) và cần tách rõ cụm ảnh kiểm E1–E4 + Game.",
+              "v2State": "Slide 18–20 (Hoạt động 4: Lập phương án với chai–cốc → Bước 1–2) đã dựng đủ bộ ảnh minh họa gồm ảnh AE chai bóp méo, nhãn CỐC và cặp Mẫu CHAI / Mẫu CỐC; Slide 4–5, 8, 10–11 có đủ 4 ảnh E1–E4 (Slide 10 có hiệu ứng bật đáp án) và Game 2 câu ở Slide 12."
+            },
+            {
               "status": "pending",
-              "v1Point": "Kĩ thuật hiển thị — Cần đảm bảo ảnh minh họa không đè lên khung chữ nội dung và đồng bộ danh sách slide trình chiếu.",
-              "v2State": "Slide 22 bản editor (Slide 21 bản GV — Em tự đối chiếu) vẫn dính 1 lỗi bố cục do ảnh \"Tranh E3 nhắc lại ví dụ đã đối chiếu\" (y: 682) đè lên khung chữ nội dung; còn 3 cặp slide \"(Bản sao)\" hiển thị song song (Slide 6 & 7, 10 & 11, 19 & 20 bản editor) và Slide 17 (Slide 16 bản GV) vẫn giữ tiêu đề mặc định \"Slide mới mẫu CauHoi\"."
+              "v1Point": "Kĩ thuật hiển thị — Đảm bảo ảnh minh họa không đè khung chữ nội dung và đồng bộ tên metadata slide.",
+              "v2State": "Slide 22 (Em tự đối chiếu) vẫn dính 1 lỗi bố cục do ảnh \"Tranh E3 nhắc lại ví dụ đã đối chiếu\" (y: 682) đè trực tiếp lên khung chữ nội dung; ngoài ra 14/23 slide trong danh sách editor vẫn giữ tên cũ/\"Slide mới mẫu CauHoi\"/\"(Bản sao)\" chưa khớp tiêu đề mặt slide."
             }
           ]
         }

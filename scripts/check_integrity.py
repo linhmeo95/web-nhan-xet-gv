@@ -75,7 +75,7 @@ CANONICAL_LESSONS_V2 = {
         "id": "ai-3-28-cl-v2",
         "title": "Ảnh sai nhãn khiến máy dễ đoán nhầm",
         "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-3-anh-sai-nhan",
-        "totalSlides": 23,
+        "totalSlides": 30,
     },
     "4.23.CL (v2)": {
         "id": "ai-4-23-cl-v2",
@@ -87,7 +87,7 @@ CANONICAL_LESSONS_V2 = {
         "id": "ai-5-24-cl-v2",
         "title": "Thêm ảnh mẫu và so sánh kết quả",
         "editorUrl": "https://hd-tuongtac-editor.pages.dev/#/slides-editor/edit/ai-5-24-cl",
-        "totalSlides": 22,
+        "totalSlides": 23,
     },
 }
 
