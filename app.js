@@ -3026,10 +3026,9 @@
         const pLabel = extractSheetPeriodLabel(item.sheet);
         const isCurrent = item.idx === activeBtvSheetIdx;
         const badgePrefix = sPos === 0 && !isNov2026ArchiveSheet(item.sheet) ? "✨ " : "📁 ";
-        const latestSuffix = sPos === 0 && !isNov2026ArchiveSheet(item.sheet) ? " (Mới nhất)" : "";
         return `
           <button type="button" class="btv-period-pill${isCurrent ? " active" : ""}" data-btv-sheet-idx="${item.idx}">
-            ${badgePrefix}${escapeHtml(pLabel)}${latestSuffix}
+            ${badgePrefix}${escapeHtml(pLabel)}
           </button>
         `;
       }).join("");
