@@ -89,6 +89,27 @@
     }
   ];
 
+  const UNIFIED_OWNER_TEACHER = { id: "gv-mai", name: "Phạm Mỹ Linh" };
+
+  function hasAdminPrivilege(user = currentUser) {
+    return Boolean(user && (user.role === "admin" || user.id === UNIFIED_OWNER_TEACHER.id));
+  }
+
+  function getReviewActor(user = currentUser) {
+    if (!user) return null;
+    if (user.role === "admin" || user.id === UNIFIED_OWNER_TEACHER.id) {
+      const maiObj = (db && Array.isArray(db.teachers))
+        ? db.teachers.find(t => t.id === UNIFIED_OWNER_TEACHER.id)
+        : null;
+      return {
+        id: UNIFIED_OWNER_TEACHER.id,
+        name: maiObj ? maiObj.name : UNIFIED_OWNER_TEACHER.name,
+        role: "teacher"
+      };
+    }
+    return { id: user.id, name: user.name, role: user.role };
+  }
+
   function getLessonRound(l) {
     if (!l) return 1;
     if (Number(l.round) === 2) return 2;
@@ -551,7 +572,7 @@
         const savedRaw = localStorage.getItem(SESSION_KEY);
         if (savedRaw) {
           const parsedSaved = JSON.parse(savedRaw);
-          if (parsedSaved && parsedSaved.role === "admin") {
+          if (parsedSaved && (parsedSaved.role === "admin" || parsedSaved.id === UNIFIED_OWNER_TEACHER.id)) {
             isAdminView = false;
             isAdminPreviewingBtv = true;
             return parsedSaved;
@@ -786,8 +807,9 @@
         cloudReviews.forEach(cr => {
           if (cr.teacherId !== "admin" && !db.teachers.some(t => t.id === cr.teacherId)) return;
           const key = `${cr.lessonId}__${cr.teacherId}`;
+          const activeActor = getReviewActor();
           const isCurrentEditing = !forceRender && !isAdminView && isUserTyping() &&
-            cr.lessonId === currentLessonId && currentUser && cr.teacherId === currentUser.id;
+            cr.lessonId === currentLessonId && activeActor && cr.teacherId === activeActor.id;
           if (!isCurrentEditing) {
             mergedMap.set(key, cr);
           }
@@ -962,12 +984,8 @@
 
   function computeCurrentPresenceStatus() {
     if (!currentUser) return "";
-    if (currentUser.role === "admin") {
+    if (hasAdminPrivilege(currentUser) && (isAdminView || isAdminPreviewingBtv)) {
       if (isAdminPreviewingBtv) return "Đang xem thử giao diện BTV";
-      if (!isAdminView) {
-        const l = getCurrentLesson();
-        return l ? `Đang xem thử phiếu GV (${l.code})` : "Đang xem thử phiếu Giáo viên";
-      }
       const tabNames = {
         matrix: "Tiến độ nộp bài",
         comparison: "Nhận xét theo Bài",
@@ -1018,9 +1036,18 @@
     return `#${tail.slice(-5)}`;
   }
 
+  function getPresenceIdentity() {
+    if (!currentUser) return null;
+    if (hasAdminPrivilege(currentUser) && !isAdminView && !isAdminPreviewingBtv) {
+      return getReviewActor(currentUser);
+    }
+    return currentUser;
+  }
+
   function sendUserPresenceHeartbeat(options = {}) {
     if (!currentUser || currentUser.role === "btv") return;
     if (!db.presence || typeof db.presence !== "object") db.presence = {};
+    const pUser = getPresenceIdentity() || currentUser;
     const customStatus = options.customStatus || "";
     const force = Boolean(options.force);
     const isOnline = options.isOnline !== undefined ? Boolean(options.isOnline) : true;
@@ -1029,7 +1056,7 @@
     const l = getCurrentLesson();
     const nextStatus = customStatus || computeCurrentPresenceStatus();
     const nowMs = Date.now();
-    const existing = db.presence[currentUser.id];
+    const existing = db.presence[pUser.id];
     const wasOnline = existing ? existing.isOnline !== false : true;
 
     if (!force && !customStatus && isOnline === wasOnline) {
@@ -1042,9 +1069,9 @@
     }
 
     const record = {
-      userId: currentUser.id,
-      userName: currentUser.name,
-      role: currentUser.role,
+      userId: pUser.id,
+      userName: pUser.name,
+      role: pUser.role,
       statusText: nextStatus,
       lessonId: l ? l.id : "",
       lessonCode: l ? l.code : "",
@@ -1052,13 +1079,13 @@
       isOnline,
       lastSeenAt: new Date(nowMs).toISOString()
     };
-    db.presence[currentUser.id] = record;
+    db.presence[pUser.id] = record;
     lastPresenceSentAt = nowMs;
     lastPresenceSentText = nextStatus;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 
     const rowObj = [{
-      id: `${ROW_PRESENCE_PREFIX}${currentUser.id}`,
+      id: `${ROW_PRESENCE_PREFIX}${pUser.id}`,
       payload: record,
       updated_at: record.lastSeenAt
     }];
@@ -1072,9 +1099,12 @@
 
   function logUserActivity(actionType, actionLabel, detail = "", lessonCode = "", options = {}) {
     if (!currentUser) return;
-    let actorId = currentUser.id;
-    let actorName = currentUser.name;
-    const actorRole = currentUser.role;
+    const useReviewActor = Boolean(options.asTeacherActor) ||
+      (hasAdminPrivilege(currentUser) && !isAdminView && !isAdminPreviewingBtv);
+    const baseUser = useReviewActor ? (getReviewActor(currentUser) || currentUser) : currentUser;
+    let actorId = baseUser.id;
+    let actorName = baseUser.name;
+    const actorRole = baseUser.role;
 
     if (actorRole === "btv") {
       const btvProfile = getBtvViewerProfile();
@@ -1246,8 +1276,9 @@
         rows.push(buildConfigRow());
       }
 
-      if (currentUser && (currentUser.role === "teacher" || (currentUser.role === "admin" && !isAdminView && !isAdminPreviewingBtv)) && currentLessonId) {
-        const curRev = (db.reviews || []).find(r => r.lessonId === currentLessonId && r.teacherId === currentUser.id);
+      const reviewActor = getReviewActor();
+      if (currentUser && reviewActor && reviewActor.role === "teacher" && !isAdminView && !isAdminPreviewingBtv && currentLessonId) {
+        const curRev = (db.reviews || []).find(r => r.lessonId === currentLessonId && r.teacherId === reviewActor.id);
         if (curRev) {
           curRev.updatedAt = new Date().toISOString();
           rows.push({
@@ -1267,7 +1298,7 @@
               if (!cData) return;
               filledCount += ensureCriterionPoints(cData).filter(p => (p.text && p.text.trim().length > 0) || (p.images && p.images.length > 0)).length;
             });
-            logUserActivity("edit_review", "Đang cập nhật nhận xét", `${lessonCode || currentLessonId} (${filledCount} ý kiến)`, lessonCode);
+            logUserActivity("edit_review", "Đang cập nhật nhận xét", `${lessonCode || currentLessonId} (${filledCount} ý kiến)`, lessonCode, { asTeacherActor: true });
           }
         }
       }
@@ -1536,15 +1567,16 @@
 
         // Compute status for current teacher or for admin
         let statusHtml = "";
-        if (currentUser && currentUser.role === "admin") {
+        if (hasAdminPrivilege(currentUser) && isAdminView) {
           const submittedTeachers = db.teachers.filter(t => {
             const rev = db.reviews.find(r => r.lessonId === lesson.id && (r.teacherId === t.id || r.teacherName === t.name));
             return rev && rev.status === "submitted";
           }).length;
           statusHtml = `<span class="sidebar-item-status ${submittedTeachers > 0 ? 'done' : 'empty'}">${submittedTeachers}/${db.teachers.length} cô nộp</span>`;
         } else if (currentUser) {
-          const rev = db.reviews.find(r => r.lessonId === lesson.id && (r.teacherId === currentUser.id || r.teacherName === currentUser.name));
-          const hasContent = rev && CRITERIA_META.some(cm => rev.criteria[cm.key] && rev.criteria[cm.key].text.trim().length > 0);
+          const actor = getReviewActor() || currentUser;
+          const rev = db.reviews.find(r => r.lessonId === lesson.id && (r.teacherId === actor.id || r.teacherName === actor.name));
+          const hasContent = rev && hasReviewContent(rev);
           if (rev && rev.status === "submitted" && hasContent) {
             statusHtml = `<span class="sidebar-item-status done">Đã nộp</span>`;
           } else if (hasContent) {
@@ -1565,8 +1597,8 @@
         itemBtn.addEventListener("click", () => {
           const changedLesson = currentLessonId !== lesson.id;
           currentLessonId = lesson.id;
-          if (changedLesson && currentUser && currentUser.role === "teacher") {
-            logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
+          if (changedLesson && currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
+            logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code, { asTeacherActor: true });
           }
           renderLessonSidebar();
           if (isAdminView) {
@@ -1723,8 +1755,8 @@
       btn.addEventListener("click", () => {
         const changedLesson = currentLessonId !== lesson.id;
         currentLessonId = lesson.id;
-        if (changedLesson && currentUser && currentUser.role === "teacher") {
-          logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
+        if (changedLesson && currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
+          logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code, { asTeacherActor: true });
         }
         renderAll();
       });
@@ -1748,17 +1780,17 @@
       badgeTopBug.classList.toggle("hidden", openBugsCount === 0);
     }
 
-    if (currentUser.role === "admin") {
-      nameEl.textContent = "Ban Quản lý";
-      if (dotEl) dotEl.style.background = "#F59E0B";
-      // Allow admin to toggle between viewing the admin panel and previewing the teacher form
+    if (hasAdminPrivilege(currentUser)) {
+      nameEl.textContent = "Phạm Mỹ Linh (GV · Quản lý)";
+      if (dotEl) dotEl.style.background = isAdminView ? "#F59E0B" : "#FB7185";
+      // Unified Phạm Mỹ Linh (Teacher) + Admin view toggle
       btnToggleAdmin.classList.remove("hidden");
       btnToggleAdmin.textContent = isAdminView ? "Xem phiếu GV" : "Về Quản lý";
       if (btnToggleSidebar) btnToggleSidebar.classList.toggle("hidden", isAdminView || isAdminPreviewingBtv);
-      if (btnTopSave) btnTopSave.classList.add("hidden");
+      if (btnTopSave) btnTopSave.classList.toggle("hidden", isAdminView || isAdminPreviewingBtv);
 
       if (btnTopOpenSynthesis) {
-        btnTopOpenSynthesis.classList.toggle("hidden", isAdminView);
+        btnTopOpenSynthesis.classList.toggle("hidden", isAdminView || isAdminPreviewingBtv);
         btnTopOpenSynthesis.onclick = () => {
           isAdminPreviewingBtv = false;
           isAdminView = true;
@@ -1850,7 +1882,8 @@
     document.getElementById("lblCurrentLessonCode").textContent = lesson.code;
     document.getElementById("lblCurrentLessonTitle").textContent = lesson.title;
 
-    const rev = getOrCreateReview(lesson.id, currentUser.id, currentUser.name);
+    const actor = getReviewActor() || currentUser;
+    const rev = getOrCreateReview(lesson.id, actor.id, actor.name);
     const statusPill = document.getElementById("reviewStatusPill");
     if (rev.status === "submitted") {
       statusPill.textContent = "Đã nộp";
@@ -2251,9 +2284,9 @@
     const prev = currentViewMode;
     currentViewMode = mode;
     localStorage.setItem("novastars_ui_view_mode", mode);
-    if (prev !== mode && currentUser && currentUser.role === "teacher") {
+    if (prev !== mode && currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
       const l = getCurrentLesson();
-      logUserActivity("switch_mode", "Đổi chế độ nhận xét", mode === "smart" ? "Dòng chảy Slide" : "4 Sheet Excel", l ? l.code : "");
+      logUserActivity("switch_mode", "Đổi chế độ nhận xét", mode === "smart" ? "Dòng chảy Slide" : "4 Sheet Excel", l ? l.code : "", { asTeacherActor: true });
     }
     renderCriteriaForm();
   }
@@ -2314,7 +2347,8 @@
       activeSlideNumber = 1;
     }
 
-    const rev = getOrCreateReview(lesson.id, currentUser.id, currentUser.name);
+    const actor = getReviewActor() || currentUser;
+    const rev = getOrCreateReview(lesson.id, actor.id, actor.name);
 
     // Collect all points across all 4 criteria
     let allPoints = [];
@@ -2436,15 +2470,7 @@
       kho_khan: allPoints.filter(p => p.critKey === "kho_khan").length
     };
 
-    const adminPreviewNoticeHtml = (currentUser && currentUser.role === "admin" && !isAdminView && !isAdminPreviewingBtv)
-      ? `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-size:13px;">
-           <span><strong>Đang ở vai trò Ban Quản lý (xem thử phiếu):</strong> Chuyển sang tài khoản GV để lưu trực tiếp vào hồ sơ nhận xét của GV.</span>
-           <button type="button" id="btnSwitchAdminToMai" style="padding:6px 12px;border-radius:8px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;cursor:pointer;font-size:12.5px;">Chuyển sang GV Phạm Mỹ Linh</button>
-         </div>`
-      : "";
-
     smartContainer.innerHTML = `
-      ${adminPreviewNoticeHtml}
       <!-- 1. SLIDE STEPPER & STRIP -->
       <div class="smart-stepper-card">
         <button type="button" class="btn-slide-nav" id="btnSlideNavPrev" ${canPrev ? "" : "disabled"}>
@@ -2783,50 +2809,6 @@
       btnSave.addEventListener("click", saveCurrentSmartNote);
     }
 
-    const btnSwitchMai = container.querySelector("#btnSwitchAdminToMai");
-    if (btnSwitchMai) {
-      btnSwitchMai.addEventListener("click", () => {
-        const targetTeacher = (db.teachers || []).find(t => t.id === "gv-mai") || { id: "gv-mai", name: "Phạm Mỹ Linh" };
-        // Flush any unsaved text/images currently in composer into admin review first, then migrate admin -> gv-mai
-        if (ta && (ta.value.trim() || stagedSmartImages.length > 0)) {
-          saveCurrentSmartNote();
-        }
-        const adminRev = (db.reviews || []).find(r => r.lessonId === lesson.id && r.teacherId === "admin");
-        if (adminRev && hasReviewContent(adminRev)) {
-          const maiRev = getOrCreateReview(lesson.id, targetTeacher.id, targetTeacher.name);
-          CRITERIA_META.forEach(cm => {
-            const srcC = adminRev.criteria && adminRev.criteria[cm.key];
-            if (!srcC) return;
-            const dstC = maiRev.criteria[cm.key];
-            const dstPts = ensureCriterionPoints(dstC);
-            const srcPts = ensureCriterionPoints(srcC).filter(p => (p.text && p.text.trim()) || (p.images && p.images.length > 0));
-            srcPts.forEach(sp => {
-              if (dstPts.length === 1 && !dstPts[0].text.trim() && (!dstPts[0].images || dstPts[0].images.length === 0)) {
-                dstPts[0] = { ...sp, id: dstPts[0].id };
-              } else {
-                dstPts.push({ ...sp, id: "pt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6) });
-              }
-            });
-            syncCriterionSummaryFromPoints(dstC);
-            srcC.points = [createEmptyPoint()];
-            srcC.text = "";
-            srcC.images = [];
-            srcC.slides = [];
-          });
-          maiRev.updatedAt = new Date().toISOString();
-        }
-        currentUser = { id: targetTeacher.id, name: targetTeacher.name, role: "teacher" };
-        isAdminView = false;
-        isAdminPreviewingBtv = false;
-        try {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        } catch (e) {}
-        triggerAutoSave(true, false);
-        logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
-        renderAll();
-      });
-    }
-
     // 5. Paste & Upload Image for Composer
     const btnPaste = container.querySelector("#btnPasteSmartImg");
     if (btnPaste) {
@@ -2975,7 +2957,8 @@
 
   function assignOrAddSlidePoint(critKey, slideNum) {
     const lesson = getCurrentLesson();
-    const rev = getOrCreateReview(lesson.id, currentUser.id, currentUser.name);
+    const actor = getReviewActor() || currentUser;
+    const rev = getOrCreateReview(lesson.id, actor.id, actor.name);
     const cData = rev.criteria[critKey];
     const points = ensureCriterionPoints(cData);
     let targetIdx = activePointIdxByCrit[critKey] || 0;
@@ -3031,9 +3014,9 @@
     }
 
     triggerAutoSave(true, false);
-    if (currentUser && currentUser.role === "teacher") {
+    if (currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
       const l = getCurrentLesson();
-      logUserActivity("manual_save", "Bấm lưu dữ liệu thủ công", l ? `${l.code} — ${l.title}` : "", l ? l.code : "");
+      logUserActivity("manual_save", "Bấm lưu dữ liệu thủ công", l ? `${l.code} — ${l.title}` : "", l ? l.code : "", { asTeacherActor: true });
     }
 
     setTimeout(() => {
@@ -3067,12 +3050,13 @@
   if (btnSubmitReview) {
     btnSubmitReview.addEventListener("click", () => {
       const lesson = getCurrentLesson();
-      const rev = getOrCreateReview(lesson.id, currentUser.id, currentUser.name);
+      const actor = getReviewActor() || currentUser;
+    const rev = getOrCreateReview(lesson.id, actor.id, actor.name);
       rev.status = "submitted";
       rev.updatedAt = new Date().toISOString();
       triggerAutoSave(true);
-      if (currentUser && currentUser.role === "teacher" && lesson) {
-        logUserActivity("submit_review", "Nộp hoàn tất nhận xét", `${lesson.code} — ${lesson.title}`, lesson.code);
+      if (currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv && lesson) {
+        logUserActivity("submit_review", "Nộp hoàn tất nhận xét", `${lesson.code} — ${lesson.title}`, lesson.code, { asTeacherActor: true });
       }
       renderCriteriaForm();
     });
@@ -3365,7 +3349,7 @@
   }
 
   function renderBtvPresenceMonitor() {
-    if (!currentUser || currentUser.role !== "admin") return;
+    if (!hasAdminPrivilege(currentUser)) return;
     const strip = document.getElementById("adminBtvPresenceStrip");
     if (strip) strip.classList.add("hidden");
     const panel = document.getElementById("btvPresencePanel");
@@ -3569,7 +3553,7 @@
   function renderBtvSpreadsheet() {
     const btnBackAdmin = document.getElementById("btnBackToAdminFromBtv");
     if (btnBackAdmin) {
-      const canReturnAdmin = Boolean(currentUser && currentUser.role === "admin" && isAdminPreviewingBtv);
+      const canReturnAdmin = Boolean(hasAdminPrivilege(currentUser) && isAdminPreviewingBtv);
       btnBackAdmin.classList.toggle("hidden", !canReturnAdmin);
       btnBackAdmin.onclick = () => {
         isAdminPreviewingBtv = false;
@@ -4571,7 +4555,7 @@
     const btnPreview = document.getElementById("btnPreviewBtvView");
     if (btnPreview) {
       btnPreview.onclick = () => {
-        if (!currentUser || currentUser.role !== "admin") return;
+        if (!hasAdminPrivilege(currentUser)) return;
         isAdminPreviewingBtv = true;
         isAdminView = false;
         renderAll();
@@ -5841,7 +5825,7 @@
   const btnToggleAdmin = document.getElementById("btnToggleAdmin");
   if (btnToggleAdmin) {
     btnToggleAdmin.addEventListener("click", async () => {
-      if (!currentUser || currentUser.role !== "admin") return;
+      if (!hasAdminPrivilege(currentUser)) return;
       if (isAdminPreviewingBtv) {
         isAdminPreviewingBtv = false;
         isAdminView = true;
@@ -6671,7 +6655,7 @@
       return true;
     });
 
-    const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+    const isAdmin = Boolean(hasAdminPrivilege(currentUser));
 
     const cardsHtml = filtered.length === 0
       ? `<div style="padding:28px;text-align:center;color:#64748B;">Chưa có báo lỗi hoặc phản hồi nào trong mục này.</div>`
@@ -6952,7 +6936,7 @@
     if (btnTopBug) {
       btnTopBug.addEventListener("click", () => {
         const hasOpenBugs = (db.bugReports || []).some(b => b && b.status !== "resolved");
-        const isAdmin = currentUser && currentUser.role === "admin";
+        const isAdmin = hasAdminPrivilege(currentUser);
         openBugReportModal({
           initialTab: (isAdmin && hasOpenBugs) ? "list" : "form"
         });
@@ -7120,7 +7104,7 @@
     if (mainTopBar) mainTopBar.classList.remove("hidden");
     if (appShell) appShell.classList.remove("hidden");
 
-    const isBtvScreen = Boolean(currentUser.role === "btv" || (currentUser.role === "admin" && isAdminPreviewingBtv));
+    const isBtvScreen = Boolean(currentUser.role === "btv" || (hasAdminPrivilege(currentUser) && isAdminPreviewingBtv));
     if (isBtvScreen) {
       isAdminView = false;
     }
@@ -7149,27 +7133,20 @@
 
     ensureUserHeartbeatStarted();
 
-    if (currentUser.role === "admin") {
-      if (isAdminView) {
-        if (lessonSidebar) lessonSidebar.classList.add("hidden");
-        if (teacherWorkspace) teacherWorkspace.classList.add("hidden");
-        if (adminWorkspace) adminWorkspace.classList.remove("hidden");
-        renderAdminDashboard();
-      } else {
-        if (lessonSidebar) lessonSidebar.classList.remove("hidden");
-        if (teacherWorkspace) teacherWorkspace.classList.remove("hidden");
-        if (adminWorkspace) adminWorkspace.classList.add("hidden");
-        renderQuickSlideStrip();
-        renderCriteriaForm();
-      }
+    if (hasAdminPrivilege(currentUser) && isAdminView) {
+      if (lessonSidebar) lessonSidebar.classList.add("hidden");
+      if (teacherWorkspace) teacherWorkspace.classList.add("hidden");
+      if (adminWorkspace) adminWorkspace.classList.remove("hidden");
+      renderAdminDashboard();
     } else {
-      // Regular Teacher View: locked exclusively to Version 2 to prevent confusion
+      // Teacher Form (both regular teachers and Phạm Mỹ Linh / Admin switching to "Xem phiếu GV")
       isAdminView = false;
       activeRound = 2;
       const v2Lessons = getLessonsForRound(2);
       if (v2Lessons.length > 0 && !v2Lessons.some(l => l.id === currentLessonId)) {
         currentLessonId = v2Lessons[0].id;
       }
+      if (lessonSidebar) lessonSidebar.classList.remove("hidden");
       if (teacherWorkspace) teacherWorkspace.classList.remove("hidden");
       if (adminWorkspace) adminWorkspace.classList.add("hidden");
       renderQuickSlideStrip();
@@ -7188,9 +7165,9 @@
   const linkOpenHdTab = document.getElementById("linkOpenHdTab");
   if (linkOpenHdTab) {
     linkOpenHdTab.addEventListener("click", () => {
-      if (currentUser && currentUser.role === "teacher") {
+      if (currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
         const l = getCurrentLesson();
-        if (l) logUserActivity("open_hd_slide", "Mở xem Slide HD Tương tác", `${l.code} — ${l.title}`, l.code);
+        if (l) logUserActivity("open_hd_slide", "Mở xem Slide HD Tương tác", `${l.code} — ${l.title}`, l.code, { asTeacherActor: true });
       }
     });
   }
@@ -7227,7 +7204,7 @@
       } else if (currentUser) {
         sendUserPresenceHeartbeat({ force: true, isOnline: true });
       }
-    } else if (currentUser && currentUser.role === "teacher") {
+    } else if (currentUser && currentUser.role !== "btv" && !isAdminView && !isAdminPreviewingBtv) {
       // Do NOT mark teacher offline when simply switching tabs (e.g. viewing HD Slide tab); keep green dot until TTL or close
       const l = getCurrentLesson();
       sendUserPresenceHeartbeat({
