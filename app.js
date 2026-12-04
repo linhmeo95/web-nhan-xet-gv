@@ -5,6 +5,7 @@
   const SESSION_KEY = "NOVASTARS_CURRENT_USER_V12";
   const BTV_VIEWER_STORAGE_KEY = "NOVASTARS_BTV_VIEWER_PROFILE_V1";
   const BTV_PRESENCE_PREFIX = "btv_presence__";
+  const BUG_ROW_PREFIX = "bug__";
   const BTV_HEARTBEAT_INTERVAL_MS = 15000;
   const BTV_ONLINE_TTL_MS = 45000;
   const NEON_AUTH_URL = "https://ep-cold-sound-bimcjasi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth";
@@ -443,6 +444,7 @@
       }
     });
 
+    if (!Array.isArray(resultDb.bugReports)) resultDb.bugReports = [];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resultDb));
     return resultDb;
   }
@@ -527,6 +529,8 @@
       let cloudConfig = null;
       const cloudReviews = [];
       const cloudPresence = [];
+      const cloudBugs = [];
+      const cloudDeletedBugIds = new Set();
 
       rows.forEach(row => {
         if (row.id === "config" && row.payload) {
@@ -538,10 +542,44 @@
             ...row.payload,
             updatedAt: row.updated_at || row.payload.lastSeenAt
           });
+        } else if (row.id && row.id.startsWith(BUG_ROW_PREFIX) && row.payload) {
+          if (row.payload.deleted) {
+            if (row.payload.id) cloudDeletedBugIds.add(row.payload.id);
+          } else {
+            cloudBugs.push(row.payload);
+          }
         }
       });
 
       btvPresenceRecords = cloudPresence;
+
+      // Merge bug__* rows cleanly (avoid race deletes / preserve pending local uploads)
+      const cloudBugMap = new Map();
+      cloudBugs.forEach(b => {
+        if (b && b.id && !pendingDeleteBugIds.has(b.id) && !cloudDeletedBugIds.has(b.id)) {
+          cloudBugMap.set(b.id, b);
+        }
+      });
+      const mergedBugMap = new Map();
+      cloudBugMap.forEach((cb, id) => {
+        mergedBugMap.set(id, cb);
+      });
+      (db.bugReports || []).forEach(lb => {
+        if (!lb || !lb.id || pendingDeleteBugIds.has(lb.id) || cloudDeletedBugIds.has(lb.id)) return;
+        if (pendingSyncBugIds.has(lb.id)) {
+          const existing = mergedBugMap.get(lb.id);
+          const lbTs = Date.parse(lb.updatedAt || lb.createdAt || "") || 0;
+          const cbTs = existing ? (Date.parse(existing.updatedAt || existing.createdAt || "") || 0) : 0;
+          if (!existing || lbTs >= cbTs) {
+            mergedBugMap.set(lb.id, lb);
+            saveBugRowToCloud(lb);
+          } else {
+            pendingSyncBugIds.delete(lb.id);
+          }
+        }
+      });
+      db.bugReports = Array.from(mergedBugMap.values())
+        .sort((a, b) => (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0));
 
       const canApplyCloudConfig = !isSavingConfig && Date.now() >= configDirtyUntil;
 
@@ -701,6 +739,40 @@
   let configDirtyUntil = 0;
   const pendingAddTeachers = new Map();
   const pendingDeleteTeacherIds = new Set();
+  const pendingSyncBugIds = new Set();
+  const pendingDeleteBugIds = new Set();
+
+  async function saveBugRowToCloud(bugObj) {
+    if (!bugObj || !bugObj.id) return false;
+    pendingSyncBugIds.add(bugObj.id);
+    const ok = await saveRowsToSupabase([{
+      id: BUG_ROW_PREFIX + bugObj.id,
+      payload: bugObj,
+      updated_at: new Date().toISOString()
+    }]);
+    if (ok) {
+      pendingSyncBugIds.delete(bugObj.id);
+    }
+    return ok;
+  }
+
+  async function deleteBugRowFromCloud(bugId) {
+    if (!bugId) return false;
+    pendingSyncBugIds.delete(bugId);
+    pendingDeleteBugIds.add(bugId);
+    try {
+      const ok = await saveRowsToSupabase([{
+        id: BUG_ROW_PREFIX + bugId,
+        payload: { id: bugId, deleted: true, screenshotDataUrl: "", updatedAt: new Date().toISOString() },
+        updated_at: new Date().toISOString()
+      }]);
+      if (ok) {
+        pendingDeleteBugIds.delete(bugId);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
   function buildConfigRow() {
     const slimLessons = (db.lessons || []).map(l => ({
@@ -1263,6 +1335,16 @@
     const btnToggleSidebar = document.getElementById("btnToggleSidebar");
     const btnTopSave = document.getElementById("btnTopSave");
     const btnTopOpenSynthesis = document.getElementById("btnTopOpenSynthesis");
+    const btnTopBug = document.getElementById("btnTopOpenBugReport");
+    const badgeTopBug = document.getElementById("badgeTopBugCount");
+    const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
+    if (btnTopBug) {
+      btnTopBug.classList.toggle("hidden", currentUser.role === "btv");
+    }
+    if (badgeTopBug) {
+      badgeTopBug.textContent = String(openBugsCount);
+      badgeTopBug.classList.toggle("hidden", openBugsCount === 0);
+    }
 
     if (currentUser.role === "admin") {
       nameEl.textContent = "🛡️ Ban Quản lý";
@@ -3015,6 +3097,7 @@
     const totalPoints = Object.values(critPointCounts).reduce((a, b) => a + b, 0);
     const missingCells = Math.max(0, totalCells - submittedCells);
     const btvOnlineList = (btvPresenceRecords || []).filter(isViewerOnline);
+    const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
 
     kpiBar.innerHTML = `
       <div class="kpi-strip-metrics">
@@ -3023,6 +3106,9 @@
         <span class="kpi-pill-item">💬 Tổng: <strong>${totalPoints} ý kiến</strong></span>
       </div>
       <div class="kpi-strip-actions">
+        ${openBugsCount > 0
+          ? `<button type="button" class="kpi-strip-btn bug-alert" id="btnKpiOpenBugs" title="Xem và xử lý báo lỗi từ Giáo viên">🐞 Báo lỗi mới (${openBugsCount})</button>`
+          : ""}
         ${missingCells > 0
           ? `<button type="button" class="kpi-strip-btn" id="btnKpiCopyMissing" title="Chép danh sách các cô chưa nộp để gửi nhắc nhở">📋 Chép DS thiếu (${missingCells})</button>`
           : `<span style="font-size:12px;color:#059669;font-weight:700;">✅ Đủ 100%</span>`}
@@ -3031,6 +3117,14 @@
         </button>
       </div>
     `;
+
+    const btnKpiBugs = document.getElementById("btnKpiOpenBugs");
+    if (btnKpiBugs) {
+      btnKpiBugs.addEventListener("click", () => {
+        activeAdminTab = "bugs";
+        renderAdminDashboard();
+      });
+    }
 
     const btnBtvLive = document.getElementById("btnKpiBtvLive");
     if (btnBtvLive) {
@@ -3728,11 +3822,11 @@
     syncRoundSwitcherUI();
     const adminRoundBar = document.querySelector(".admin-round-bar");
     if (adminRoundBar) {
-      adminRoundBar.classList.toggle("hidden", activeAdminTab === "synthesis");
+      adminRoundBar.classList.toggle("hidden", activeAdminTab === "synthesis" || activeAdminTab === "bugs");
     }
     const kpiBar = document.getElementById("adminKpiBar");
     if (kpiBar) {
-      kpiBar.classList.toggle("hidden", activeAdminTab === "synthesis");
+      kpiBar.classList.toggle("hidden", activeAdminTab === "synthesis" || activeAdminTab === "bugs");
     }
     renderAdminKpiBar();
     renderBtvPresenceMonitor();
@@ -3745,9 +3839,10 @@
     }
 
     const onlineCount = (btvPresenceRecords || []).filter(isViewerOnline).length;
+    const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
     const roundLessons = getLessonsForRound(activeRound);
 
-    // 1. Render 4 Focused Sidebar Menu Items (Option B)
+    // 1. Render Focused Sidebar Menu Items
     const tabBar = document.getElementById("adminDossierTabBar");
     if (tabBar) {
       tabBar.innerHTML = "";
@@ -3775,6 +3870,12 @@
           label: "📋 Báo cáo BTV",
           badge: onlineCount > 0 ? `🟢 ${onlineCount}` : `${(db.synthesis_reports || []).length} bài`,
           live: onlineCount > 0
+        },
+        {
+          id: "bugs",
+          label: "🐞 Báo lỗi từ GV",
+          badge: openBugsCount > 0 ? `🔴 ${openBugsCount}` : `${(db.bugReports || []).length}`,
+          live: openBugsCount > 0
         }
       ];
 
@@ -3798,14 +3899,21 @@
     const panelComparison = document.getElementById("adminPanelComparison");
     const panelDossier = document.getElementById("adminPanelTeacherDossier");
     const panelSynthesis = document.getElementById("adminPanelSynthesis");
+    const panelBugs = document.getElementById("adminPanelBugs");
 
     if (panelMatrix) panelMatrix.classList.toggle("hidden", activeAdminTab !== "matrix");
     if (panelComparison) panelComparison.classList.toggle("hidden", activeAdminTab !== "comparison");
     if (panelDossier) panelDossier.classList.toggle("hidden", activeAdminTab !== "dossier");
     if (panelSynthesis) panelSynthesis.classList.toggle("hidden", activeAdminTab !== "synthesis");
+    if (panelBugs) panelBugs.classList.toggle("hidden", activeAdminTab !== "bugs");
 
     if (activeAdminTab === "synthesis") {
       renderAdminSynthesisEditor();
+      return;
+    }
+
+    if (activeAdminTab === "bugs") {
+      renderBugReportsPanelInto("adminPanelBugs");
       return;
     }
 
@@ -4994,6 +5102,537 @@
     });
   }
 
+  // =========================================================================
+  // BUG REPORTS & TEACHER FEEDBACK SYSTEM (GIỐNG CẨM NANG TƯ VẤN)
+  // =========================================================================
+  let bugStatusFilter = "ALL";
+  let pendingBugImageDataUrl = "";
+  let pendingBugContextMeta = {};
+  let activeBugModalTab = "form";
+
+  function updateBugModalTabCounters() {
+    const allBugs = Array.isArray(db.bugReports) ? db.bugReports : [];
+    const openCount = allBugs.filter(b => b && b.status !== "resolved").length;
+    const lbl = document.getElementById("lblBugModalListCount");
+    if (lbl) {
+      lbl.textContent = openCount > 0 ? `${openCount} chờ xử lý / ${allBugs.length}` : String(allBugs.length);
+    }
+  }
+
+  function switchBugModalTab(tabName) {
+    activeBugModalTab = tabName === "list" ? "list" : "form";
+    const btnList = document.getElementById("btnBugModalTabList");
+    const btnForm = document.getElementById("btnBugModalTabForm");
+    const listView = document.getElementById("bugModalListView");
+    const formView = document.getElementById("formBugReport");
+
+    if (btnList) btnList.classList.toggle("active", activeBugModalTab === "list");
+    if (btnForm) btnForm.classList.toggle("active", activeBugModalTab === "form");
+    if (listView) listView.classList.toggle("hidden", activeBugModalTab !== "list");
+    if (formView) formView.classList.toggle("hidden", activeBugModalTab !== "form");
+
+    updateBugModalTabCounters();
+    if (activeBugModalTab === "list") {
+      renderBugReportsPanelInto("bugModalListView");
+    } else {
+      const descInp = document.getElementById("bugDescriptionInput");
+      if (descInp) descInp.focus();
+    }
+  }
+
+  function compressBugImageBlobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1100;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function setBugPreviewImage(dataUrl) {
+    pendingBugImageDataUrl = dataUrl || "";
+    const wrap = document.getElementById("bugImagePreviewWrap");
+    const img = document.getElementById("bugImagePreview");
+    const promptEl = document.getElementById("bugPastePromptText");
+    if (!wrap || !img || !promptEl) return;
+    if (pendingBugImageDataUrl) {
+      img.src = pendingBugImageDataUrl;
+      wrap.classList.remove("hidden");
+      promptEl.classList.add("hidden");
+    } else {
+      img.src = "";
+      wrap.classList.add("hidden");
+      promptEl.classList.remove("hidden");
+    }
+  }
+
+  function showBugSubmitStatus(text, state = "saving") {
+    const st = document.getElementById("bugSubmitStatus");
+    if (!st) return;
+    if (!text) {
+      st.className = "manage-save-status hidden";
+      st.textContent = "";
+      return;
+    }
+    st.textContent = text;
+    st.className = `manage-save-status ${state}`;
+  }
+
+  function renderBugReportsPanelInto(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const allBugs = Array.isArray(db.bugReports) ? db.bugReports : [];
+    const openCount = allBugs.filter(b => b && b.status !== "resolved").length;
+    updateBugModalTabCounters();
+
+    const filtered = allBugs.filter(b => {
+      if (bugStatusFilter === "OPEN") return b.status !== "resolved";
+      if (bugStatusFilter === "RESOLVED") return b.status === "resolved";
+      return true;
+    });
+
+    const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+
+    const cardsHtml = filtered.length === 0
+      ? `<div style="padding:28px;text-align:center;color:#64748B;">Chưa có báo lỗi hoặc phản hồi nào trong mục này.</div>`
+      : filtered.map(b => {
+          const isResolved = b.status === "resolved";
+          const createdStr = b.createdAt ? new Date(b.createdAt).toLocaleString("vi-VN") : "";
+          const roleLabel = b.reporterRole === "admin" ? "Ban Quản lý" : "Giáo viên";
+          const canReply = isAdmin || (currentUser && currentUser.id === b.reporterId);
+          return `
+            <div class="bug-item-card ${isResolved ? "resolved" : "open"}">
+              <div class="bug-item-head">
+                <div class="bug-item-meta">
+                  <span class="bug-status-badge ${isResolved ? "done" : "open"}">
+                    ${isResolved ? "✓ Đã xử lý" : "Chờ xử lý"}
+                  </span>
+                  <strong>${escapeHtml(b.targetContext || "Báo lỗi chung")}</strong>
+                  <span class="bug-cat-badge">${escapeHtml(b.category || "Báo lỗi")}</span>
+                </div>
+                <span class="bug-reporter-time">
+                  Người gửi: <strong>${escapeHtml(b.reporterName || "")}</strong> (${roleLabel}) · ${escapeHtml(createdStr)}
+                </span>
+              </div>
+
+              <div class="bug-desc-box">${escapeHtml(b.description || "")}</div>
+
+              ${b.screenshotDataUrl ? `
+                <div>
+                  <img src="${escapeHtml(b.screenshotDataUrl)}" alt="Ảnh chụp màn hình báo lỗi" class="bug-thumb-img" data-zoom-bug-img="${escapeHtml(b.id)}" title="Bấm vào ảnh để phóng to">
+                </div>
+              ` : ""}
+
+              ${isResolved && b.resolvedBy ? `
+                <div class="bug-resolved-banner">
+                  ✓ Đã được xử lý bởi <strong>${escapeHtml(b.resolvedBy)}</strong> lúc ${b.resolvedAt ? escapeHtml(new Date(b.resolvedAt).toLocaleString("vi-VN")) : ""}
+                </div>
+              ` : ""}
+
+              ${Array.isArray(b.replies) && b.replies.length > 0 ? `
+                <div class="bug-replies-box">
+                  <div style="font-size:11.5px;font-weight:700;color:#475569;">Trao đổi / Phản hồi (${b.replies.length}):</div>
+                  ${b.replies.map(rp => {
+                    const rpTime = rp.createdAt ? new Date(rp.createdAt).toLocaleString("vi-VN") : "";
+                    const rpRole = rp.authorRole === "admin" ? "Ban Quản lý" : "Giáo viên";
+                    return `
+                      <div class="bug-reply-item">
+                        <div style="font-size:11.5px;color:#64748B;margin-bottom:2px;">
+                          <strong style="color:#DB2777;">${escapeHtml(rp.authorName || "")}</strong> (${rpRole}) · ${escapeHtml(rpTime)}
+                        </div>
+                        <div style="white-space:pre-line;">${escapeHtml(rp.text || "")}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : ""}
+
+              ${canReply ? `
+                <div class="bug-reply-row">
+                  <input type="text" class="input-control" data-bug-reply-input="${escapeHtml(b.id)}" placeholder="${isAdmin ? "Nhập phản hồi cho Giáo viên tại đây..." : "Bổ sung thông tin hoặc phản hồi cho Quản lý..."}" style="flex:1;padding:7px 10px;font-size:13px;">
+                  <button type="button" class="btn-row-act save" data-bug-reply-send="${escapeHtml(b.id)}">Gửi phản hồi</button>
+                </div>
+              ` : ""}
+
+              ${isAdmin ? `
+                <div class="bug-actions-row">
+                  ${b.lessonId ? `
+                    <button type="button" class="btn-row-act" data-bug-goto-lesson="${escapeHtml(b.id)}">
+                      📚 Mở bài giảng này
+                    </button>
+                  ` : ""}
+                  <button type="button" class="btn-row-act ${isResolved ? "" : "save"}" data-bug-toggle-resolve="${escapeHtml(b.id)}">
+                    ${isResolved ? "↺ Mở lại báo lỗi" : "✓ Đánh dấu Đã xử lý"}
+                  </button>
+                  <button type="button" class="btn-row-act danger" data-bug-delete="${escapeHtml(b.id)}">
+                    🗑️ Xóa
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+    const isInsideModal = containerId === "bugModalListView";
+    container.innerHTML = `
+      <div class="admin-card" style="${isInsideModal ? "border:none;padding:2px;box-shadow:none;" : ""}">
+        <div class="admin-card-head" style="${isInsideModal ? "padding-bottom:10px;margin-bottom:10px;" : "margin-bottom:12px;flex-wrap:wrap;gap:10px;"}">
+          <div>
+            <h2 class="admin-title" style="${isInsideModal ? "font-size:15.5px;margin:0;" : "margin:0;"}">
+              🐞 Danh sách Báo lỗi &amp; Phản hồi (${openCount} chờ xử lý / Tổng ${allBugs.length})
+            </h2>
+            <p style="margin:3px 0 0 0;font-size:12.5px;color:var(--ink-muted);">
+              Giáo viên có thể báo lỗi trực tiếp kèm ảnh chụp màn hình để Quản lý xử lý ngay.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="bug-filter-pills">
+              <button type="button" class="bug-filter-pill ${bugStatusFilter === "ALL" ? "active" : ""}" data-bug-filter="ALL">Tất cả (${allBugs.length})</button>
+              <button type="button" class="bug-filter-pill ${bugStatusFilter === "OPEN" ? "active" : ""}" data-bug-filter="OPEN">Chờ xử lý (${openCount})</button>
+              <button type="button" class="bug-filter-pill ${bugStatusFilter === "RESOLVED" ? "active" : ""}" data-bug-filter="RESOLVED">Đã xử lý (${allBugs.length - openCount})</button>
+            </div>
+            <button type="button" class="btn-primary" id="btnNewBugFromList_${escapeHtml(containerId)}">+ Gửi báo lỗi mới</button>
+          </div>
+        </div>
+        <div class="bug-card-list">${cardsHtml}</div>
+      </div>
+    `;
+
+    const btnNew = container.querySelector(`#btnNewBugFromList_${containerId}`);
+    if (btnNew) {
+      btnNew.onclick = () => {
+        if (isInsideModal) {
+          switchBugModalTab("form");
+        } else {
+          openBugReportModal({ initialTab: "form" });
+        }
+      };
+    }
+
+    container.querySelectorAll("[data-bug-filter]").forEach(btn => {
+      btn.onclick = () => {
+        bugStatusFilter = btn.dataset.bugFilter;
+        renderBugReportsPanelInto(containerId);
+      };
+    });
+
+    container.querySelectorAll("[data-zoom-bug-img]").forEach(img => {
+      img.onclick = () => {
+        const bug = (db.bugReports || []).find(item => item.id === img.dataset.zoomBugImg);
+        if (!bug || !bug.screenshotDataUrl) return;
+        openImageLightbox(bug.screenshotDataUrl, bug.targetContext || "Ảnh chụp màn hình Báo lỗi");
+      };
+    });
+
+    container.querySelectorAll("[data-bug-goto-lesson]").forEach(btn => {
+      btn.onclick = () => {
+        if (!isAdmin) return;
+        const bug = (db.bugReports || []).find(item => item.id === btn.dataset.bugGotoLesson);
+        if (!bug || !bug.lessonId) return;
+        const dlg = document.getElementById("bugReportDialog");
+        if (dlg && dlg.open) dlg.close();
+        const targetLesson = (db.lessons || []).find(l => l.id === bug.lessonId);
+        if (targetLesson) {
+          const r = getLessonRound(targetLesson);
+          if (r !== activeRound) switchActiveRound(r);
+          currentLessonId = targetLesson.id;
+          adminSelectedLessonId = targetLesson.id;
+          activeAdminTab = "comparison";
+          renderAll();
+        }
+      };
+    });
+
+    container.querySelectorAll("[data-bug-toggle-resolve]").forEach(btn => {
+      btn.onclick = async () => {
+        const bug = (db.bugReports || []).find(item => item.id === btn.dataset.bugToggleResolve);
+        if (!bug) return;
+        if (bug.status === "resolved") {
+          bug.status = "open";
+          bug.resolvedBy = "";
+          bug.resolvedAt = null;
+        } else {
+          bug.status = "resolved";
+          bug.resolvedBy = currentUser ? currentUser.name : "Ban Quản lý";
+          bug.resolvedAt = new Date().toISOString();
+        }
+        bug.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderTopBar();
+        renderBugReportsPanelInto(containerId);
+        if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
+        if (isAdminView) renderAdminDashboard();
+        await saveBugRowToCloud(bug);
+      };
+    });
+
+    container.querySelectorAll("[data-bug-reply-send]").forEach(btn => {
+      const submitReply = async () => {
+        const bugId = btn.dataset.bugReplySend;
+        const bug = (db.bugReports || []).find(item => item.id === bugId);
+        const inp = container.querySelector(`[data-bug-reply-input="${bugId}"]`);
+        const text = inp ? inp.value.trim() : "";
+        if (!bug || !text) return;
+        if (!Array.isArray(bug.replies)) bug.replies = [];
+        bug.replies.push({
+          id: "rep-" + Date.now().toString(36),
+          authorId: currentUser ? currentUser.id : "admin",
+          authorName: currentUser ? currentUser.name : "Ban Quản lý",
+          authorRole: currentUser ? currentUser.role : "admin",
+          text,
+          createdAt: new Date().toISOString()
+        });
+        bug.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderBugReportsPanelInto(containerId);
+        if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
+        await saveBugRowToCloud(bug);
+      };
+      btn.onclick = submitReply;
+      const inpEl = container.querySelector(`[data-bug-reply-input="${btn.dataset.bugReplySend}"]`);
+      if (inpEl) {
+        inpEl.onkeydown = e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitReply();
+          }
+        };
+      }
+    });
+
+    container.querySelectorAll("[data-bug-delete]").forEach(btn => {
+      btn.onclick = async () => {
+        const bug = (db.bugReports || []).find(item => item.id === btn.dataset.bugDelete);
+        if (!bug) return;
+        if (!confirm("Xóa báo lỗi này?")) return;
+        db.bugReports = (db.bugReports || []).filter(item => item.id !== bug.id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderTopBar();
+        renderBugReportsPanelInto(containerId);
+        if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
+        if (isAdminView) renderAdminDashboard();
+        await deleteBugRowFromCloud(bug.id);
+      };
+    });
+  }
+
+  function openBugReportModal(prefill = {}) {
+    const lesson = getCurrentLesson();
+    const slidePart = (!isAdminView && activeSlideNumber && activeSlideNumber !== "chung")
+      ? ` — Slide ${activeSlideNumber}`
+      : "";
+    const defaultTarget = prefill.targetContext || (lesson ? `${lesson.code}${slidePart} (${lesson.title})` : "Hệ thống Nhận xét Bài giảng");
+    pendingBugContextMeta = {
+      lessonId: prefill.lessonId !== undefined ? prefill.lessonId : (lesson ? lesson.id : ""),
+      lessonCode: prefill.lessonCode !== undefined ? prefill.lessonCode : (lesson ? lesson.code : ""),
+      lessonTitle: prefill.lessonTitle !== undefined ? prefill.lessonTitle : (lesson ? lesson.title : "")
+    };
+
+    const targetInp = document.getElementById("bugTargetContext");
+    const catSel = document.getElementById("bugCategorySelect");
+    const descInp = document.getElementById("bugDescriptionInput");
+    if (targetInp) targetInp.value = defaultTarget;
+    if (catSel && prefill.category) catSel.value = prefill.category;
+    if (descInp) descInp.value = "";
+    setBugPreviewImage("");
+    showBugSubmitStatus("");
+
+    const initialTab = prefill.initialTab || "form";
+    switchBugModalTab(initialTab);
+
+    const dlg = document.getElementById("bugReportDialog");
+    if (dlg) {
+      if (!dlg.open) dlg.showModal();
+      if (initialTab === "form" && descInp) descInp.focus();
+    }
+
+    fetchCloudDb(false).then(() => {
+      renderTopBar();
+      updateBugModalTabCounters();
+      if (activeBugModalTab === "list") {
+        renderBugReportsPanelInto("bugModalListView");
+      }
+    }).catch(() => {});
+  }
+
+  function setupBugReportDialog() {
+    const btnTabList = document.getElementById("btnBugModalTabList");
+    const btnTabForm = document.getElementById("btnBugModalTabForm");
+    if (btnTabList) btnTabList.addEventListener("click", () => switchBugModalTab("list"));
+    if (btnTabForm) btnTabForm.addEventListener("click", () => switchBugModalTab("form"));
+
+    const btnTopBug = document.getElementById("btnTopOpenBugReport");
+    if (btnTopBug) {
+      btnTopBug.addEventListener("click", () => {
+        const hasOpenBugs = (db.bugReports || []).some(b => b && b.status !== "resolved");
+        const isAdmin = currentUser && currentUser.role === "admin";
+        openBugReportModal({
+          initialTab: (isAdmin && hasOpenBugs) ? "list" : "form"
+        });
+      });
+    }
+
+    const fileInp = document.getElementById("bugImageFileInput");
+    if (fileInp) {
+      fileInp.addEventListener("change", async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressBugImageBlobToDataUrl(file);
+          setBugPreviewImage(dataUrl);
+        } catch (err) {}
+        fileInp.value = "";
+      });
+    }
+
+    const pasteZone = document.getElementById("bugPasteZone");
+    const bugDlgEl = document.getElementById("bugReportDialog");
+    async function handleDroppedImageEvent(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (pasteZone) pasteZone.classList.remove("drag-over");
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      let imgFile = null;
+      if (dt.files && dt.files.length > 0) {
+        imgFile = Array.from(dt.files).find(f => !f.type || f.type.startsWith("image/")) || dt.files[0];
+      } else if (dt.items && dt.items.length > 0) {
+        const item = Array.from(dt.items).find(it => it.kind === "file");
+        if (item) imgFile = item.getAsFile();
+      }
+      if (!imgFile) return;
+      try {
+        if (activeBugModalTab !== "form") switchBugModalTab("form");
+        const dataUrl = await compressBugImageBlobToDataUrl(imgFile);
+        setBugPreviewImage(dataUrl);
+      } catch (err) {}
+    }
+
+    [pasteZone, bugDlgEl].forEach(targetEl => {
+      if (!targetEl) return;
+      ["dragenter", "dragover"].forEach(evName => {
+        targetEl.addEventListener(evName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+          if (pasteZone) pasteZone.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "dragend"].forEach(evName => {
+        targetEl.addEventListener(evName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (targetEl === pasteZone && pasteZone) pasteZone.classList.remove("drag-over");
+        });
+      });
+      targetEl.addEventListener("drop", handleDroppedImageEvent);
+    });
+
+    const btnRemoveImg = document.getElementById("btnRemoveBugImage");
+    if (btnRemoveImg) {
+      btnRemoveImg.addEventListener("click", e => {
+        e.stopPropagation();
+        setBugPreviewImage("");
+      });
+    }
+
+    document.addEventListener("paste", async e => {
+      const dlg = document.getElementById("bugReportDialog");
+      if (!dlg || !dlg.open) return;
+      const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : [];
+      const imgItem = items.find(it => it.type && it.type.startsWith("image/"));
+      if (!imgItem) return;
+      e.preventDefault();
+      const blob = imgItem.getAsFile();
+      if (!blob) return;
+      try {
+        if (activeBugModalTab !== "form") switchBugModalTab("form");
+        const dataUrl = await compressBugImageBlobToDataUrl(blob);
+        setBugPreviewImage(dataUrl);
+      } catch (err) {}
+    });
+
+    const form = document.getElementById("formBugReport");
+    if (form) {
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const targetContext = document.getElementById("bugTargetContext").value.trim() || "Báo lỗi chung";
+        const category = document.getElementById("bugCategorySelect").value;
+        const description = document.getElementById("bugDescriptionInput").value.trim();
+        if (!description) return;
+
+        const submitBtn = document.getElementById("btnSubmitBugReport");
+        const origSubmitText = submitBtn ? submitBtn.textContent : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ Đang gửi báo lỗi...";
+        }
+        showBugSubmitStatus("⏳ Đang gửi báo lỗi trực tiếp cho Quản lý...", "saving");
+
+        if (!Array.isArray(db.bugReports)) db.bugReports = [];
+        const newBug = {
+          id: "bug-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+          reporterId: currentUser ? currentUser.id : "guest",
+          reporterName: currentUser ? currentUser.name : "Giáo viên",
+          reporterRole: currentUser ? currentUser.role : "teacher",
+          targetContext,
+          category,
+          description,
+          screenshotDataUrl: pendingBugImageDataUrl || "",
+          lessonId: pendingBugContextMeta.lessonId || "",
+          lessonCode: pendingBugContextMeta.lessonCode || "",
+          lessonTitle: pendingBugContextMeta.lessonTitle || "",
+          status: "open",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          resolvedBy: "",
+          resolvedAt: null
+        };
+
+        db.bugReports.unshift(newBug);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+        const savedCloud = await saveBugRowToCloud(newBug);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origSubmitText;
+        }
+
+        document.getElementById("bugDescriptionInput").value = "";
+        setBugPreviewImage("");
+        showBugSubmitStatus(savedCloud ? "✓ Đã gửi báo lỗi thành công!" : "⚠️ Đã lưu tạm trên máy, hệ thống sẽ tự đồng bộ lại.", savedCloud ? "ok" : "err");
+        switchBugModalTab("list");
+        renderTopBar();
+        if (isAdminView) renderAdminDashboard();
+      });
+    }
+  }
+
   function renderAll() {
     const authPortal = document.getElementById("authPortal");
     const mainTopBar = document.getElementById("mainTopBar");
@@ -5078,6 +5717,7 @@
   setupRoundSwitchers();
   setupModeControls();
   setupDialogs();
+  setupBugReportDialog();
   setupAuthPortal();
   populateAuthTeacherSelect();
   renderAll();

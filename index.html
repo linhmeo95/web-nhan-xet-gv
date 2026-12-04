@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <!-- AUTHENTICATION SCREEN (LOGIN PORTAL) -->
@@ -83,6 +83,11 @@
     </div>
 
     <div class="topbar-right">
+      <button type="button" class="btn-top-bug hidden" id="btnTopOpenBugReport" title="Báo lỗi kỹ thuật, sai slide hoặc góp ý (hỗ trợ dán ảnh Ctrl+V)">
+        <span>🐞 Báo lỗi</span>
+        <span class="top-bug-badge hidden" id="badgeTopBugCount">0</span>
+      </button>
+
       <button type="button" class="btn-top-save" id="btnTopSave" title="Bấm để chủ động lưu dữ liệu ngay lập tức">
         💾 <span class="save-badge" id="saveText">Tự động lưu</span>
       </button>
@@ -359,6 +364,9 @@
                 </div>
               </div>
             </div>
+
+            <!-- VIEW 5: BUG REPORTS & FEEDBACK FROM TEACHERS -->
+            <div class="admin-view-panel hidden" id="adminPanelBugs"></div>
           </div>
         </div>
       </section>
@@ -625,7 +633,73 @@
     </div>
   </dialog>
 
-  <script src="data/initial_data.js?v=40"></script>
-  <script src="app.js?v=40"></script>
+  <!-- MODAL 5: BÁO LỖI & PHẢN HỒI TRỰC TIẾP TỚI QUẢN LÝ -->
+  <dialog id="bugReportDialog" closedby="any" aria-labelledby="bugReportDialogTitle">
+    <div class="dialog-inner dialog-manage dialog-bug-report">
+      <div class="dialog-header">
+        <h2 id="bugReportDialogTitle">🐞 Báo lỗi &amp; Phản hồi hệ thống</h2>
+        <button type="button" class="btn-close-dialog" data-close-dialog="bugReportDialog" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-tab-bar" role="tablist">
+        <button type="button" class="modal-tab-btn" id="btnBugModalTabList" role="tab">
+          📋 Danh sách Báo lỗi đã gửi (<span id="lblBugModalListCount">0</span>)
+        </button>
+        <button type="button" class="modal-tab-btn active" id="btnBugModalTabForm" role="tab">
+          ➕ Gửi Báo lỗi mới
+        </button>
+      </div>
+
+      <div id="bugSubmitStatus" class="manage-save-status hidden" role="status"></div>
+
+      <div id="bugModalListView" class="bug-modal-list-view hidden"></div>
+
+      <form id="formBugReport" class="bug-report-form">
+        <div class="bug-form-grid">
+          <div class="form-group">
+            <label for="bugTargetContext">Vị trí / Bài giảng gặp lỗi:</label>
+            <input type="text" id="bugTargetContext" class="input-control" placeholder="VD: 1.02.CL (v2) — Slide 5 hoặc Quản lý GV">
+          </div>
+          <div class="form-group">
+            <label for="bugCategorySelect">Phân loại lỗi:</label>
+            <select id="bugCategorySelect" class="input-control">
+              <option value="Lỗi kỹ thuật / Giao diện">Lỗi kỹ thuật / Giao diện</option>
+              <option value="Không lưu được dữ liệu / Mất thông tin">Không lưu được dữ liệu / Mất thông tin</option>
+              <option value="Sai số Slide / Tên Slide">Sai số Slide / Tên Slide</option>
+              <option value="Lỗi nội dung / Link HD Tương tác">Lỗi nội dung / Link HD Tương tác</option>
+              <option value="Góp ý cải tiến hệ thống">Góp ý cải tiến hệ thống</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bugDescriptionInput">Mô tả chi tiết lỗi hoặc đề xuất cần hỗ trợ:</label>
+          <textarea id="bugDescriptionInput" class="input-control" rows="4" placeholder="Mô tả ngắn gọn điều cô gặp phải (VD: Bấm lưu không lên hoặc Slide 12 chưa hiện...)..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Ảnh chụp màn hình minh họa (tùy chọn — kéo thả ảnh, nhấn <code>Ctrl+V</code> / <code>Cmd+V</code> để dán trực tiếp, hoặc chọn file):</label>
+          <div class="bug-paste-zone" id="bugPasteZone" tabindex="0">
+            <div id="bugPastePromptText" class="bug-paste-prompt">
+              <strong>📥 Kéo &amp; thả ảnh vào khung này, hoặc bấm vào đây rồi nhấn Ctrl+V (Cmd+V)</strong>
+              <span>Hoặc <label class="bug-browse-link">chọn file ảnh từ máy<input type="file" id="bugImageFileInput" accept="image/*" hidden></label></span>
+            </div>
+            <div id="bugImagePreviewWrap" class="bug-img-preview-wrap hidden">
+              <img id="bugImagePreview" src="" alt="Ảnh đính kèm báo lỗi">
+              <button type="button" class="btn-row-act danger" id="btnRemoveBugImage">🗑️ Xóa ảnh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-footer" style="margin-top:4px;">
+          <button type="button" class="btn-secondary" data-close-dialog="bugReportDialog">Đóng</button>
+          <button type="submit" class="btn-primary" id="btnSubmitBugReport">📨 Gửi Báo lỗi cho Quản lý</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="data/initial_data.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>
