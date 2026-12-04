@@ -3495,7 +3495,7 @@
             </table>
           </div>
           <div class="btv-compare-note-bar">
-            <span>Tổng hợp các mục đã sửa và chưa sửa (chế độ chỉ xem).</span>
+            <span>Đây là bảng so sánh do AI làm để BTV đối chiếu nhanh giữa các phiên bản. Thông tin trong bảng này không phải ý kiến chuyên môn từ GV.</span>
             <span>${escapeHtml(compData.grade || "")} · Bài ${escapeHtml(cleanCode)}</span>
           </div>
         </div>
@@ -3551,7 +3551,7 @@
         mainTitleEl.textContent = `SO SÁNH CÁC PHIÊN BẢN — BÀI ${activeGroup.cleanCode}: ${String((compMeta && compMeta.lessonTitle) || "").toUpperCase()}`;
       }
       if (subTitleEl) {
-        subTitleEl.textContent = "Tổng hợp các mục đã sửa và chưa sửa giữa các phiên bản (Chế độ chỉ xem)";
+        subTitleEl.textContent = "Đây là bảng so sánh do AI làm để BTV đối chiếu nhanh giữa các phiên bản. Thông tin trong bảng này không phải ý kiến chuyên môn từ GV.";
       }
     } else {
       if (mainTitleEl) mainTitleEl.textContent = currentSheet.title || "Báo cáo tổng hợp";

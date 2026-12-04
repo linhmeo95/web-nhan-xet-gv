@@ -4866,7 +4866,7 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Bài 1.02.CL (Tháng 11/2026)",
           "toVersionLabel": "Bài 1.02.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "V1 (25 slide) → V2 (33 slide)",
+          "scaleSummary": "Đã sửa: 5 nhóm điểm · Chưa sửa: 5 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -4889,6 +4889,11 @@ window.INITIAL_APP_DATA = {
               "v2State": "Slide 33 đã bổ sung cột Dấu hiệu đối chiếu trong bài (\"Nam và Mai tự kể rằng mình vui...\")."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Nền vàng chói ở cụm Slide 12–18 (V1) và nhiều slide bị ẩn (cụm #7, #9, #10, #23, #25–#27 bản V1).",
+              "v2State": "Đã chuyển tông kem vàng dịu nhẹ (#fdf8ec) ở Slide 14–19 và mở hiển thị đầy đủ 33/33 slide (không còn slide ẩn). Slide 6 dùng khối tương tác tu-do \"Cùng mở\", Slide 23 đã gắn đồng hồ đếm ngược 2 phút đặt chính giữa (y: 810)."
+            },
+            {
               "status": "pending",
               "v1Point": "Lẫn ghi chú nội bộ GV / kỹ thuật (\"tranh không chạy AI\"...) lên mặt slide học sinh nhìn.",
               "v2State": "Vẫn còn ghi chú ở Slide 5 (\"tranh không chạy AI\"), Slide 18 (\"đây không phải AI đang hoạt động\"), Slide 21 (\"Chuyện giả định...\")."
@@ -4902,6 +4907,16 @@ window.INITIAL_APP_DATA = {
               "status": "pending",
               "v1Point": "Câu hỏi phụ dễ kéo HS lớp 1 lệch hướng.",
               "v2State": "Câu \"Loa có thể phát tiếng gì?\" (Slide 25, 31) đứng cạnh câu hỏi về cảm xúc khiến trẻ dễ kể lan man các âm thanh khác."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Vị trí 2 nút loa tương tác đặt thấp sát mép dưới ở Slide 4 và Slide 22 (V1) dễ bị thanh công cụ che.",
+              "v2State": "Vẫn đặt sát đáy ở Slide 5 (y: 940..1004 cho Nghe Nam / Nghe robot) và Slide 23 (y: 960..1024 cho Nghe Mai / Nghe loa) trên khung 1920×1080, chưa được nâng lên cao."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Thẻ úp chờ mở (Slide 5 V1) thiếu ảnh nhân vật; bố cục khung chữ và ảnh minh họa còn đè hoặc co nhỏ cho HS lớp 1.",
+              "v2State": "Slide 5–6 vẫn chưa có ảnh nhân vật trên cặp thẻ đối chiếu; toàn bài vẫn còn 19/33 slide báo lỗi bố cục trên máy đo (Slide 5, 8–10, 12, 14–19, 21–27, 30) do tiêu đề bị co còn 36px, riêng Slide 14 dính 3 lỗi (ảnh đè lên 2 khung chữ); Slide 2 vẫn giữ tiêu đề mặc định \"Slide mới mẫu MucTieu\"."
             }
           ]
         }
@@ -4918,7 +4933,7 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Bài 2.22.CL (Tháng 11/2026)",
           "toVersionLabel": "Bài 2.22.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "V1 (15 slide) → V2 (16 slide)",
+          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 4 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -4936,6 +4951,11 @@ window.INITIAL_APP_DATA = {
               "v2State": "Slide 9 và Slide 15 đã nhấn mạnh \"chưa biết chắc nguyên nhân\" và \"máy không phải lúc nào cũng sai\"."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Cần giữ hiệu ứng bấm chuột hiện dần từng nhãn (Slide 3 V1) và ảnh tách thẻ rõ nét theo cặp vật – nhãn.",
+              "v2State": "Đã giữ hiệu ứng xuất hiện nối tiếp trên Slide 4 (4 khung hiệu ứng), Slide 6 và Slide 9; đồng bộ bộ thẻ minh họa tách rời Thẻ A–D, AE1–AE2 ở Slide 3–9, 13, 16."
+            },
+            {
               "status": "pending",
               "v1Point": "Vênh giữa tên bài \"chia nhóm\" với ví dụ gọi tên từng đồ vật (BÚT CHÌ, THƯỚC KẺ).",
               "v2State": "Slide 4–6 (BÚT CHÌ/THƯỚC KẺ) và Slide 12–15 (CHAI/CỐC) vẫn mang tính gọi tên đồ vật đơn lẻ."
@@ -4949,6 +4969,11 @@ window.INITIAL_APP_DATA = {
               "status": "pending",
               "v1Point": "Thiếu trò chơi tương tác cho học sinh lớp 2.",
               "v2State": "Cả 16 slide V2 vẫn chưa bổ sung Game tương tác nào."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Ảnh minh họa ví dụ khế chưa đồng bộ (Slide 7–8 V1); kích thước tiêu đề và khung nội dung trên máy đo.",
+              "v2State": "Slide 8 (Nói rồi đổi lượt) vẫn có 1 khung ảnh khuyết mô tả bên cạnh hình minh họa 3D trong khi chữ vẫn ghi \"Quan sát khế: 2 phút\"; 12/16 slide (Slide 4–15) vẫn đồng loạt báo 1 lỗi bố cục trên máy đo; Slide 2 vẫn giữ tiêu đề mặc định \"Slide mới mẫu TaiLieu\"."
             }
           ]
         }
@@ -4965,7 +4990,7 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Bài 3.28.CL (Tháng 11/2026)",
           "toVersionLabel": "Bài 3.28.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "V1 (23 slide) → V2 (23 slide chính + 7 lớp phụ)",
+          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 4 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -4983,6 +5008,11 @@ window.INITIAL_APP_DATA = {
               "v2State": "Đã tăng lên 5 phút tự viết (Slide 23), 2 phút tự sửa (Slide 27), 90 giây đối chiếu (Slide 25); thêm Slide 18 & 29 về màu lông trùng và giới hạn của máy."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Slide 16 V1 bị tràn chữ xuống đáy khung màu hồng; Slide 11 V1 cỡ chữ nhỏ hẹp; Slide 1 bìa dày chữ.",
+              "v2State": "Đã khắc phục lỗi tràn đáy ở cụm Slide 15–18 bản editor (trên Slide 16 V2 khung chữ mở rộng h: 600px, cỡ 48–56px, máy đo báo ổn 0 lỗi); Slide 1 bìa đã thay bảng chữ bằng minh họa thẻ #02 gọn mắt."
+            },
+            {
               "status": "pending",
               "v1Point": "Slide 5 bỏ ngỏ giải thích ý nghĩa 3 vùng A / B / C trên phiếu.",
               "v2State": "Slide 5 vẫn chỉ hiện #03, #04 với lệnh chọn vùng mà chưa giải thích ý nghĩa A, B, C ngay trên mặt slide."
@@ -4991,6 +5021,16 @@ window.INITIAL_APP_DATA = {
               "status": "pending",
               "v1Point": "Ghi chú kỹ thuật lộ trên slide học sinh; câu hỏi Slide 3 thiếu ảnh dẫn nhập.",
               "v2State": "Vẫn còn chữ \"chúng ta chưa chạy AI thật\" / \"chưa chạy AI thật\" trên Slide 14, 20; Slide 3 chưa có tình huống minh họa."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Game kéo thả (Slide 7 V1) thiếu ảnh thú bông thu nhỏ gắn trên các thẻ kéo thả.",
+              "v2State": "Tại Slide 8 bản editor (Slide 7 bản GV — Game Xếp thẻ theo ảnh và nhãn), cấu hình 5 thẻ kéo thả (#01 · MÈO, #02 · CHÓ, #03 · CHÓ, #04 · CHÓ, #05 · CHÓ) vẫn chỉ hiển thị chữ, chưa gắn ảnh minh họa thú bông lên thẻ."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Khung đồng hồ đếm giờ ở Slide 5, 17 (V1) khó nhìn; căn lề khung chữ sơ đồ tránh đè chữ.",
+              "v2State": "Đồng hồ ia-timer tại Slide 5 (90 giây, kích thước đứng 210×270) và Slide 23 (300 giây, 360×480) vẫn giữ kiểu khối đứng chưa chuyển sang thanh ngang gọn; Slide 19 (Nhãn sai nằm ở đâu?) vẫn dính 1 lỗi bố cục (tiêu đề \"Ảnh và nhãn\" đè lên khung chữ nội dung, lệch 11px)."
             }
           ]
         }
@@ -5007,7 +5047,7 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Bài 4.23.CL (Tháng 11/2026)",
           "toVersionLabel": "Bài 4.23.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "V1 (18 slide) → V2 (23 slide)",
+          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 3 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -5025,9 +5065,24 @@ window.INITIAL_APP_DATA = {
               "v2State": "Đã tăng HĐ 4 lên 8 phút (Slide 17) và bổ sung Slide 22 (Đối chiếu hai ý tưởng mẫu)."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Có 2 slide tiêu chí/hướng dẫn từng bị ẩn ở V1; cần mở hiển thị và bổ sung bảng mẫu chia ô trực quan.",
+              "v2State": "Đã mở hiển thị toàn bộ 23/23 slide (không còn slide ẩn), bổ sung đầy đủ bảng mẫu chia ô 4 hàng (Slide 11) và hiển thị đủ 4 Game tương tác (Slide 4, 12, 14, 18)."
+            },
+            {
               "status": "pending",
               "v1Point": "Áp lực thời lượng 1 tiết khi vừa nhiều Game (4 Game) vừa nhiều vòng góp ý.",
               "v2State": "V2 giữ nguyên 4 Game và tăng lên 23 slide (Slide 13 góp ý nhóm 2p, Slide 21 tự sửa 2p rất dễ thiếu giờ)."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Kiểm soát hiển thị sạch danh sách slide, tránh lặp trang hoặc đảo thứ tự trình chiếu.",
+              "v2State": "V2 đang hiển thị đồng thời 4 cặp slide trùng lặp có đuôi \"(Bản sao)\" chưa ẩn/xóa (Slide 1 & 2, Slide 7 & 8, Slide 9 & 10, Slide 20 & 21), đồng thời Slide 6 (Hoạt động 3) vẫn xếp đứng trước Slide 11 (Hoạt động 2)."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Cỡ chữ và độ vừa khung chữ trên các slide bảng/thẻ hướng dẫn tránh cắt mất nội dung.",
+              "v2State": "Vẫn còn 6/23 slide báo 1 lỗi bố cục trên máy đo (Slide 6, 7, 9, 13, 16, 20), trong đó Slide 13 (Góp ý cho nhóm bên) bị lỗi chữ vượt khung (lệch 73px, làm khuất khoảng 18% nội dung khung chữ)."
             }
           ]
         }
@@ -5044,7 +5099,7 @@ window.INITIAL_APP_DATA = {
           "fromVersionLabel": "Bài 5.24.CL (Tháng 11/2026)",
           "toVersionLabel": "Bài 5.24.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
-          "scaleSummary": "V1 (16 slide) → V2 (22 slide chính + 1 lớp phụ)",
+          "scaleSummary": "Đã sửa: 4 nhóm điểm · Chưa sửa: 3 nhóm điểm (gồm cả nội dung sư phạm & kĩ thuật hiển thị)",
           "items": [
             {
               "status": "done",
@@ -5062,6 +5117,11 @@ window.INITIAL_APP_DATA = {
               "v2State": "Đã thêm Slide 15–17 (câu giải thích tham khảo & phản tư tách bộ ảnh kiểm E1–E4) và bổ sung Bộ mẫu ban đầu Chai–Cốc ở Slide 18–20."
             },
             {
+              "status": "done",
+              "v1Point": "Kĩ thuật hiển thị — Thiếu bộ ảnh mẫu ban đầu CHAI – CỐC ở HĐ 4 (Slide 14–15 V1) và cần tách rõ cụm ảnh kiểm E1–E4 + Game.",
+              "v2State": "Slide 18–20 bản editor (Slide 17–19 bản GV) đã dựng đủ bộ ảnh minh họa gồm ảnh AE chai bóp méo, nhãn đáp án CỐC và cặp Mẫu CHAI / Mẫu CỐC; Slide 4–5, 8, 10–11 có đủ 4 ảnh E1–E4 (Slide 10 có hiệu ứng bật đáp án) và Game 2 câu ở Slide 12."
+            },
+            {
               "status": "pending",
               "v1Point": "Chưa giải thích nguyên nhân chuyên môn vì sao E3 (Táo xanh) đúng còn E4 (Táo bị che) vẫn sai.",
               "v2State": "Slide 16 mới dừng ở mô tả kết quả (\"E3: từ nhãn LÊ sang đúng nhãn TÁO. E4: vẫn nhầm là LÊ\"), vẫn thiếu câu giải thích cốt lõi về sự thiếu mẫu táo bị che khuất."
@@ -5070,6 +5130,11 @@ window.INITIAL_APP_DATA = {
               "status": "pending",
               "v1Point": "Ký hiệu T1–T2, L1–L2 song song E1–E4 dễ gây thắc mắc; mục tiêu hơi khô.",
               "v2State": "Slide 3–8 vẫn giữ T/L và E chưa có chú thích ngắn vì sao ảnh kiểm dùng chữ E; Slide 2 vẫn giữ cụm \"So sánh trung thực\", \"Giải thích cải tiến\"."
+            },
+            {
+              "status": "pending",
+              "v1Point": "Kĩ thuật hiển thị — Cần đảm bảo ảnh minh họa không đè lên khung chữ nội dung và đồng bộ danh sách slide trình chiếu.",
+              "v2State": "Slide 22 bản editor (Slide 21 bản GV — Em tự đối chiếu) vẫn dính 1 lỗi bố cục do ảnh \"Tranh E3 nhắc lại ví dụ đã đối chiếu\" (y: 682) đè lên khung chữ nội dung; còn 3 cặp slide \"(Bản sao)\" hiển thị song song (Slide 6 & 7, 10 & 11, 19 & 20 bản editor) và Slide 17 (Slide 16 bản GV) vẫn giữ tiêu đề mặc định \"Slide mới mẫu CauHoi\"."
             }
           ]
         }
