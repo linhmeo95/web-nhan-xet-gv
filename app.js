@@ -759,10 +759,10 @@
         const canonComparisons = (window.INITIAL_APP_DATA && window.INITIAL_APP_DATA.version_comparisons)
           ? JSON.parse(JSON.stringify(window.INITIAL_APP_DATA.version_comparisons))
           : {};
-        if (cloudConfig.version_comparisons && typeof cloudConfig.version_comparisons === "object") {
-          db.version_comparisons = Object.assign({}, canonComparisons, cloudConfig.version_comparisons);
-        } else if (Object.keys(canonComparisons).length > 0) {
-          db.version_comparisons = Object.assign({}, canonComparisons, db.version_comparisons || {});
+        if (Object.keys(canonComparisons).length > 0) {
+          db.version_comparisons = Object.assign({}, cloudConfig.version_comparisons || {}, canonComparisons);
+        } else if (cloudConfig.version_comparisons && typeof cloudConfig.version_comparisons === "object") {
+          db.version_comparisons = cloudConfig.version_comparisons;
         }
         sortLessonsAndReports(db);
       }
@@ -3430,73 +3430,46 @@
       return;
     }
 
-    const statusMeta = {
-      done: { badge: "Đã sửa", label: "Đã tiếp thu" },
-      pending: { badge: "Chưa xử lý", label: "Còn tồn đọng" },
-      new_issue: { badge: "Mới phát sinh", label: "Lỗi mới ở V2" }
-    };
-
     const blocksHtml = compData.transitions.map(tr => {
-      const items = Array.isArray(tr.items) ? tr.items : [];
-      const doneCnt = items.filter(i => i.status === "done").length;
-      const pendingCnt = items.filter(i => i.status === "pending").length;
-      const newCnt = items.filter(i => i.status === "new_issue").length;
+      const items = (Array.isArray(tr.items) ? tr.items : []).filter(i => !i.status || i.status === "pending");
+      const fromColLabel = tr.fromVersionLabel || `Bài ${cleanCode} (Phiên bản trước)`;
+      const toColLabel = tr.toVersionLabel || `Bài ${cleanCode} (${tr.dateLabel || "Phiên bản mới"})`;
 
-      const visibleItems = versionCompareFilter === "OPEN_ONLY"
-        ? items.filter(i => i.status !== "done")
-        : items;
-
-      const rowsHtml = visibleItems.length === 0
-        ? `<tr><td colspan="4" style="text-align:center;color:#059669;font-weight:700;padding:18px;">Tất cả các mục ở chặng này đã được xử lý xong!</td></tr>`
-        : visibleItems.map(item => {
-            const st = statusMeta[item.status] || statusMeta.pending;
-            return `
-              <tr class="compare-row-${escapeHtml(item.status || "pending")}">
-                <td style="width:145px;">
-                  <span class="compare-status-badge ${escapeHtml(item.status || "pending")}">${st.badge}</span>
-                </td>
-                <td>${escapeHtml(item.v1Point || "")}</td>
-                <td>${escapeHtml(item.v2State || "")}</td>
-                <td style="color:${item.status === "done" ? "#94A3B8" : "#9F1239"};font-weight:${item.status === "done" ? "400" : "600"};">
-                  ${escapeHtml(item.nextAction || "—")}
-                </td>
-              </tr>
-            `;
-          }).join("");
+      const rowsHtml = items.length === 0
+        ? `<tr><td colspan="3" style="text-align:center;color:#059669;font-weight:700;padding:18px;">Tất cả các điểm góp ý ở phiên bản trước đã được xử lý!</td></tr>`
+        : items.map((item, idx) => `
+            <tr class="compare-row-pending">
+              <td style="text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
+              <td>${escapeHtml(item.v1Point || "")}</td>
+              <td>${escapeHtml(item.v2State || "")}</td>
+            </tr>
+          `).join("");
 
       return `
         <div class="btv-compare-block">
           <div class="btv-compare-head">
             <div class="btv-compare-title-wrap">
-              <h3 class="btv-compare-title">${escapeHtml(tr.title || "So sánh phiên bản")}</h3>
+              <h3 class="btv-compare-title">${escapeHtml(tr.title || `${fromColLabel} → ${toColLabel}`)}</h3>
               ${tr.scaleSummary ? `<span class="btv-compare-scale">${escapeHtml(tr.scaleSummary)}</span>` : ""}
-              ${tr.dateLabel ? `<span style="font-size:12px;color:#64748B;font-weight:600;">Cập nhật: ${escapeHtml(tr.dateLabel)}</span>` : ""}
             </div>
             <div class="btv-compare-stats">
-              <span class="compare-stat-chip done">Đã sửa: ${doneCnt}</span>
-              <span class="compare-stat-chip pending">Chưa xử lý: ${pendingCnt}</span>
-              <span class="compare-stat-chip new_issue">Mới phát sinh: ${newCnt}</span>
-              <div class="bug-filter-pills" style="margin-left:6px;">
-                <button type="button" class="bug-filter-pill ${versionCompareFilter === "ALL" ? "active" : ""}" data-comp-filter="ALL">Tất cả (${items.length})</button>
-                <button type="button" class="bug-filter-pill ${versionCompareFilter === "OPEN_ONLY" ? "active" : ""}" data-comp-filter="OPEN_ONLY">Cần sửa (${pendingCnt + newCnt})</button>
-              </div>
+              <span class="compare-stat-chip pending">Chưa thay đổi: ${items.length} điểm</span>
             </div>
           </div>
           <div class="table-responsive">
             <table class="btv-compare-table">
               <thead>
                 <tr>
-                  <th style="width:145px;">Trạng thái</th>
-                  <th style="width:28%;">Góp ý từ phiên bản trước</th>
-                  <th style="width:36%;">Thực tế ở phiên bản mới</th>
-                  <th>Cần xử lý tiếp</th>
+                  <th style="width:60px;text-align:center;">STT</th>
+                  <th style="width:46%;">${escapeHtml(fromColLabel)}</th>
+                  <th style="width:48%;">${escapeHtml(toColLabel)}</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
           <div class="btv-compare-note-bar">
-            <span>Bảng tổng hợp chuyên môn chỉ đọc — cập nhật đồng bộ theo từng đợt chỉnh sửa bài giảng.</span>
+            <span>Tổng hợp các điểm chưa thay đổi (chế độ chỉ xem).</span>
             <span>${escapeHtml(compData.grade || "")} · Bài ${escapeHtml(cleanCode)}</span>
           </div>
         </div>
@@ -3504,12 +3477,6 @@
     }).join("");
 
     containerEl.innerHTML = blocksHtml;
-    containerEl.querySelectorAll("[data-comp-filter]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        versionCompareFilter = btn.dataset.compFilter === "OPEN_ONLY" ? "OPEN_ONLY" : "ALL";
-        renderVersionComparisonInto(containerEl, rawLessonCode);
-      });
-    });
   }
 
   function renderBtvSpreadsheet() {
@@ -3558,7 +3525,7 @@
         mainTitleEl.textContent = `SO SÁNH CÁC PHIÊN BẢN — BÀI ${activeGroup.cleanCode}: ${String((compMeta && compMeta.lessonTitle) || "").toUpperCase()}`;
       }
       if (subTitleEl) {
-        subTitleEl.textContent = "Bảng Checklist đối chiếu nội dung chuyên môn qua từng phiên bản chỉnh sửa (Chế độ chỉ xem)";
+        subTitleEl.textContent = "Tổng hợp các điểm chưa được thay đổi giữa các phiên bản (Chế độ chỉ xem)";
       }
     } else {
       if (mainTitleEl) mainTitleEl.textContent = currentSheet.title || "Báo cáo tổng hợp";

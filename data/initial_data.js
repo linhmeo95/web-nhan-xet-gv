@@ -4862,57 +4862,23 @@ window.INITIAL_APP_DATA = {
       "transitions": [
         {
           "id": "v1-to-v2",
-          "title": "Phiên bản 1 → Phiên bản 2",
+          "title": "Bài 1.02.CL (Tháng 11/2026) → Bài 1.02.CL (04/12/2026)",
+          "fromVersionLabel": "Bài 1.02.CL (Tháng 11/2026)",
+          "toVersionLabel": "Bài 1.02.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
           "scaleSummary": "V1 (25 slide) → V2 (33 slide)",
           "items": [
             {
-              "status": "done",
-              "v1Point": "Slide 1 bìa chứa khung tiêu chí GV dày chữ; mục tiêu chưa viết theo ngôn ngữ lớp 1.",
-              "v2State": "Đã tách Slide 1 bìa sạch và đưa Mục tiêu bài học về đúng năng lực lớp 1 tại Slide 2.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "HĐ 1 vênh câu hỏi Có/Không (\"Cả hai đều thấy vui?\") với đồ dùng chọn thẻ Nam / Tranh robot.",
-              "v2State": "Slide 6 (\"Ai tự kể mình vui vì được cô khen?\") và Slide 7 (\"Ai phát tiếng cười nhưng không cảm thấy vui như Nam?\") đã khớp 100% thẻ Nam / Tranh robot.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Thiếu phân vai A–B ở HĐ 2 và thiếu câu hỏi chốt ai quyết định nét mặt robot.",
-              "v2State": "Đã phân vai A–B rõ ở Slide 13–18 (A chọn mẫu → B đặt → A kiểm tra → Đổi vai), thêm câu hỏi chốt tại Slide 17–18 và Slide 19.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Cần chốt dấu hiệu đối chiếu cảm xúc thật qua lời chia sẻ.",
-              "v2State": "Slide 33 đã bổ sung cột Dấu hiệu đối chiếu trong bài (\"Nam và Mai tự kể rằng mình vui...\").",
-              "nextAction": "—"
-            },
-            {
-              "status": "pending",
               "v1Point": "Lẫn ghi chú nội bộ GV / kỹ thuật (\"tranh không chạy AI\"...) lên mặt slide học sinh nhìn.",
-              "v2State": "Vẫn còn ghi chú ở Slide 5 (\"tranh không chạy AI\"), Slide 18 (\"đây không phải AI đang hoạt động\"), Slide 21 (\"Chuyện giả định...\").",
-              "nextAction": "Chuyển các ghi chú này sang Tài liệu hướng dẫn GV."
+              "v2State": "Vẫn còn ghi chú ở Slide 5 (\"tranh không chạy AI\"), Slide 18 (\"đây không phải AI đang hoạt động\"), Slide 21 (\"Chuyện giả định...\")."
             },
             {
-              "status": "pending",
               "v1Point": "Từ ngữ trừu tượng với trẻ lớp 1 (\"thiết kế hoặc lập trình\", \"mô phỏng biểu hiện\").",
-              "v2State": "Các cụm này vẫn giữ nguyên tại Slide 19, 23, 31, 33.",
-              "nextAction": "Đổi sang ngôn ngữ đời thường (VD: \"cô chú kỹ sư cài sẵn\")."
+              "v2State": "Các cụm này vẫn giữ nguyên tại Slide 19, 23, 31, 33."
             },
             {
-              "status": "pending",
               "v1Point": "Câu hỏi phụ dễ kéo HS lớp 1 lệch hướng.",
-              "v2State": "Câu \"Loa có thể phát tiếng gì?\" (Slide 25, 31) đứng cạnh câu hỏi về cảm xúc khiến trẻ dễ kể lan man các âm thanh khác.",
-              "nextAction": "Lược bỏ hoặc tách riêng câu hỏi phụ để giữ trọng tâm."
-            },
-            {
-              "status": "new_issue",
-              "v1Point": "Quy mô bài V1 (25 slide).",
-              "v2State": "V2 tăng lên 33 slide (+8 slide): HĐ 1 kéo dài 9 slide (4–12) lặp thao tác nghĩ–nói–đổi lượt; HĐ 3 kéo dài 11 slide (20–30), Slide 23–24 trùng khung ghép Mai–Loa và Slide 25–26 lặp nguyên 2 câu hỏi.",
-              "nextAction": "Tinh gọn các slide lặp nhịp trong HĐ 1 và HĐ 3 cho vừa sức lớp 1."
+              "v2State": "Câu \"Loa có thể phát tiếng gì?\" (Slide 25, 31) đứng cạnh câu hỏi về cảm xúc khiến trẻ dễ kể lan man các âm thanh khác."
             }
           ]
         }
@@ -4925,51 +4891,23 @@ window.INITIAL_APP_DATA = {
       "transitions": [
         {
           "id": "v1-to-v2",
-          "title": "Phiên bản 1 → Phiên bản 2",
+          "title": "Bài 2.22.CL (Tháng 11/2026) → Bài 2.22.CL (04/12/2026)",
+          "fromVersionLabel": "Bài 2.22.CL (Tháng 11/2026)",
+          "toVersionLabel": "Bài 2.22.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
           "scaleSummary": "V1 (15 slide) → V2 (16 slide)",
           "items": [
             {
-              "status": "done",
-              "v1Point": "Chưa rõ mục tiêu bài học và thiếu hoạt động khởi động thu hút lớp 2.",
-              "v2State": "Đã thêm Slide 2 (Mục tiêu bài học 3 ý) và Slide 3 khởi động cả lớp \"Nhìn nhanh – Nói đúng\".",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Ký hiệu ô CE, AE gây rối; thời lượng 2 phút ở HĐ 1 quá gấp.",
-              "v2State": "Đã bỏ ký hiệu CE/AE và nâng thời lượng HĐ 1 lên 4 phút tại Slide 4.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Cần làm rõ thái độ khoa học: phân biệt nguyên nhân ảnh che/mờ/tối, tránh quy kết \"máy luôn sai\".",
-              "v2State": "Slide 9 và Slide 15 đã nhấn mạnh \"chưa biết chắc nguyên nhân\" và \"máy không phải lúc nào cũng sai\".",
-              "nextAction": "—"
-            },
-            {
-              "status": "pending",
               "v1Point": "Vênh giữa tên bài \"chia nhóm\" với ví dụ gọi tên từng đồ vật (BÚT CHÌ, THƯỚC KẺ).",
-              "v2State": "Slide 4–6 (BÚT CHÌ/THƯỚC KẺ) và Slide 12–15 (CHAI/CỐC) vẫn mang tính gọi tên đồ vật đơn lẻ.",
-              "nextAction": "Thể hiện rõ cơ chế gom/phân loại nhiều ảnh vào 2 nhóm hoặc chỉnh lại cách diễn đạt."
+              "v2State": "Slide 4–6 (BÚT CHÌ/THƯỚC KẺ) và Slide 12–15 (CHAI/CỐC) vẫn mang tính gọi tên đồ vật đơn lẻ."
             },
             {
-              "status": "pending",
               "v1Point": "Ví dụ \"lát khế\" lạc mạch đồ dùng học tập; Slide 4 và 5 trùng nhịp.",
-              "v2State": "Ví dụ \"lát khế\" vẫn nằm ở Slide 8–9 chen giữa Bút chì–Thước kẻ và Chai–Cốc; Slide 4 và 5 vẫn gần như trùng nhau.",
-              "nextAction": "Đồng bộ về cùng bối cảnh đồ dùng và gộp Slide 4–5."
+              "v2State": "Ví dụ \"lát khế\" vẫn nằm ở Slide 8–9 chen giữa Bút chì–Thước kẻ và Chai–Cốc; Slide 4 và 5 vẫn gần như trùng nhau."
             },
             {
-              "status": "pending",
               "v1Point": "Thiếu trò chơi tương tác cho học sinh lớp 2.",
-              "v2State": "Cả 16 slide V2 vẫn chưa bổ sung Game tương tác nào.",
-              "nextAction": "Bổ sung 1 Game phân loại hoặc đoán nguyên nhân ảnh nhầm."
-            },
-            {
-              "status": "new_issue",
-              "v1Point": "Nhịp thực hành phiếu ở cuối bài.",
-              "v2State": "Slide 13 (Tự làm trên phiếu) dồn quá nhiều yêu cầu trong 5 phút: vừa khoanh nhãn sai, chọn cách làm ảnh khó nhìn, diễn đạt nhân–quả và nêu cách kiểm lại.",
-              "nextAction": "Giảm bớt yêu cầu trong Slide 13 hoặc tách làm 2 chặng."
+              "v2State": "Cả 16 slide V2 vẫn chưa bổ sung Game tương tác nào."
             }
           ]
         }
@@ -4982,45 +4920,19 @@ window.INITIAL_APP_DATA = {
       "transitions": [
         {
           "id": "v1-to-v2",
-          "title": "Phiên bản 1 → Phiên bản 2",
+          "title": "Bài 3.28.CL (Tháng 11/2026) → Bài 3.28.CL (04/12/2026)",
+          "fromVersionLabel": "Bài 3.28.CL (Tháng 11/2026)",
+          "toVersionLabel": "Bài 3.28.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
           "scaleSummary": "V1 (23 slide) → V2 (23 slide chính + 7 lớp phụ)",
           "items": [
             {
-              "status": "done",
-              "v1Point": "Bìa chứa tiêu chí GV; lẫn mã giáo án nội bộ (RO1, RO2, AE1, AE2) và \"dùng B1 nguyên trạng\".",
-              "v2State": "Đã tách Slide 2 Mục tiêu bài học và xóa sạch toàn bộ mã nội bộ (Slide 10, 23).",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Slide tự nhắc lại in sẵn đáp án ở đầu khung; thiếu đáp án chuẩn để HS đối chiếu tự sửa.",
-              "v2State": "Slide 21 (Phản tư) không còn lộ đáp án; đã thêm Slide 26 (Những ý hợp lý) làm chuẩn đối chiếu cho Slide 27 và Slide 11 gợi ý mẫu câu.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Thời lượng viết và đối chiếu ở lớp 3 quá gấp (1 phút / 90 giây nhóm 5).",
-              "v2State": "Đã tăng lên 5 phút tự viết (Slide 23), 2 phút tự sửa (Slide 27), 90 giây đối chiếu (Slide 25); thêm Slide 18 & 29 về màu lông trùng và giới hạn của máy.",
-              "nextAction": "—"
-            },
-            {
-              "status": "pending",
               "v1Point": "Slide 5 bỏ ngỏ giải thích ý nghĩa 3 vùng A / B / C trên phiếu.",
-              "v2State": "Slide 5 vẫn chỉ hiện #03, #04 với lệnh chọn vùng mà chưa giải thích ý nghĩa A, B, C ngay trên mặt slide.",
-              "nextAction": "Ghi chú ngắn 3 vùng A/B/C để HS không phải đoán."
+              "v2State": "Slide 5 vẫn chỉ hiện #03, #04 với lệnh chọn vùng mà chưa giải thích ý nghĩa A, B, C ngay trên mặt slide."
             },
             {
-              "status": "pending",
               "v1Point": "Ghi chú kỹ thuật lộ trên slide học sinh; câu hỏi Slide 3 thiếu ảnh dẫn nhập.",
-              "v2State": "Vẫn còn chữ \"chúng ta chưa chạy AI thật\" / \"chưa chạy AI thật\" trên Slide 14, 20; Slide 3 chưa có tình huống minh họa.",
-              "nextAction": "Ẩn ghi chú kỹ thuật vào tài liệu GV và bổ sung ảnh tình huống cho Slide 3."
-            },
-            {
-              "status": "new_issue",
-              "v1Point": "Thứ tự các bước trong HĐ 1.",
-              "v2State": "Nhảy cóc số thứ tự bước: Slide 4 ghi Bước 1, Bước 2 rồi Slide 6 nhảy luôn sang Bước 4, Bước 5 (mất Bước 3 trên luồng chính).",
-              "nextAction": "Đánh số lại liền mạch Bước 1 → Bước 2 → Bước 3 → Bước 4."
+              "v2State": "Vẫn còn chữ \"chúng ta chưa chạy AI thật\" / \"chưa chạy AI thật\" trên Slide 14, 20; Slide 3 chưa có tình huống minh họa."
             }
           ]
         }
@@ -5033,45 +4945,15 @@ window.INITIAL_APP_DATA = {
       "transitions": [
         {
           "id": "v1-to-v2",
-          "title": "Phiên bản 1 → Phiên bản 2",
+          "title": "Bài 4.23.CL (Tháng 11/2026) → Bài 4.23.CL (04/12/2026)",
+          "fromVersionLabel": "Bài 4.23.CL (Tháng 11/2026)",
+          "toVersionLabel": "Bài 4.23.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
           "scaleSummary": "V1 (18 slide) → V2 (23 slide)",
           "items": [
             {
-              "status": "done",
-              "v1Point": "Lẫn ranh giới AI vs thiết bị cố định; cần đưa phần phân biệt AI lên trước khi HS phác thảo.",
-              "v2State": "Đã đảo HĐ Phân biệt hai cách giúp lên Slide 6–10 (kèm Thẻ E phản biện nút bấm/màn hình chưa phải AI ở Slide 9–10) trước khi phác thảo ở Slide 11.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Thiếu bảng mẫu chia ô và mẫu phiếu góp ý chéo 2 mục; 2 slide tiêu chí từng bị ẩn.",
-              "v2State": "Đã mở lại slide ẩn, chiếu Bảng mẫu chia ô 4 hàng ở Slide 11 và cụ thể hóa mẫu câu góp ý (Điểm tốt / Cần sửa) ở Slide 13, quy trình phản biện ở Slide 20–21.",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Thời lượng viết cá nhân HĐ 4 (7 phút) hơi gấp; thiếu ý tưởng mẫu đối chiếu.",
-              "v2State": "Đã tăng HĐ 4 lên 8 phút (Slide 17) và bổ sung Slide 22 (Đối chiếu hai ý tưởng mẫu).",
-              "nextAction": "—"
-            },
-            {
-              "status": "pending",
               "v1Point": "Áp lực thời lượng 1 tiết khi vừa nhiều Game (4 Game) vừa nhiều vòng góp ý.",
-              "v2State": "V2 giữ nguyên 4 Game và tăng lên 23 slide (Slide 13 góp ý nhóm 2p, Slide 21 tự sửa 2p rất dễ thiếu giờ).",
-              "nextAction": "Cân nhắc rút bớt 1 Game hoặc nới thời lượng chia sẻ chéo."
-            },
-            {
-              "status": "new_issue",
-              "v1Point": "Nhất quán đánh số Hoạt động 2 và Hoạt động 3 sau khi đảo thứ tự.",
-              "v2State": "Lỗi ngược tên HĐ 2 ↔ HĐ 3: Slide 6 tên slide là \"Hoạt động 3: Nói rõ máy giúp thế nào\" nhưng tiêu đề trong slide ghi \"Hoạt động 2\"; Slide 11 tên slide là \"Hoạt động 2: Phác hai cách giúp\" nhưng trong slide ghi \"Hoạt động 3\".",
-              "nextAction": "Đổi thống nhất Slide 6–10 là HĐ 2 và Slide 11–13 là HĐ 3."
-            },
-            {
-              "status": "new_issue",
-              "v1Point": "Đủ 4 tiêu chí trọng tâm trong Phiếu cá nhân.",
-              "v2State": "Bảng Phiếu cá nhân Slide 17 chỉ có 3 hàng, bị thiếu mất hàng \"Người kiểm hoặc làm gì?\" (đẩy ra dòng ghi chú nhỏ ngoài bảng dù đây là ý trọng tâm).",
-              "nextAction": "Thêm lại hàng \"Người kiểm hoặc làm gì?\" vào bảng Slide 17 cho đồng bộ Slide 11."
+              "v2State": "V2 giữ nguyên 4 Game và tăng lên 23 slide (Slide 13 góp ý nhóm 2p, Slide 21 tự sửa 2p rất dễ thiếu giờ)."
             }
           ]
         }
@@ -5084,39 +4966,19 @@ window.INITIAL_APP_DATA = {
       "transitions": [
         {
           "id": "v1-to-v2",
-          "title": "Phiên bản 1 → Phiên bản 2",
+          "title": "Bài 5.24.CL (Tháng 11/2026) → Bài 5.24.CL (04/12/2026)",
+          "fromVersionLabel": "Bài 5.24.CL (Tháng 11/2026)",
+          "toVersionLabel": "Bài 5.24.CL (04/12/2026)",
           "dateLabel": "04/12/2026",
           "scaleSummary": "V1 (16 slide) → V2 (22 slide chính + 1 lớp phụ)",
           "items": [
             {
-              "status": "done",
-              "v1Point": "Bài học nặng phiếu cá nhân, lặp bộ ảnh E1–E4 nhàm chán.",
-              "v2State": "Đã tăng hợp tác rõ rệt: cặp đôi ở HĐ 2 (Slide 7), kỹ thuật Mảnh ghép Jigsaw nhóm 4 ở HĐ 3 (Slide 9–11), cặp đôi 1–3, 2–4 phản biện Chai–Cốc ở HĐ 4 (Slide 20).",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Mâu thuẫn logic Slide 5–6: cho HS tự chọn T3/T4 nhưng slide sau mặc định thêm cả hai.",
-              "v2State": "Đã nối bước trung gian ở Slide 6–8: tự chọn có lý do → đổi vai kiểm nhãn → đóng khung \"Ví dụ chung: Cùng theo dõi ví dụ thêm cả T3 và T4\".",
-              "nextAction": "—"
-            },
-            {
-              "status": "done",
-              "v1Point": "Thiếu khung câu mẫu giải thích nhân–quả và thiếu bộ mẫu ban đầu Chai – Cốc ở HĐ 4.",
-              "v2State": "Đã thêm Slide 15–17 (câu giải thích tham khảo & phản tư tách bộ ảnh kiểm E1–E4) và bổ sung Bộ mẫu ban đầu Chai–Cốc ở Slide 18–20.",
-              "nextAction": "—"
-            },
-            {
-              "status": "pending",
               "v1Point": "Chưa giải thích nguyên nhân chuyên môn vì sao E3 (Táo xanh) đúng còn E4 (Táo bị che) vẫn sai.",
-              "v2State": "Slide 16 mới dừng ở mô tả kết quả (\"E3: từ nhãn LÊ sang đúng nhãn TÁO. E4: vẫn nhầm là LÊ\"), vẫn thiếu câu giải thích cốt lõi về sự thiếu mẫu táo bị che khuất.",
-              "nextAction": "Thêm 1–2 câu chốt tại Slide 16: T3–T4 bổ sung mẫu táo xanh (E3), nhưng bộ mẫu vẫn chưa có ảnh táo bị che (E4)."
+              "v2State": "Slide 16 mới dừng ở mô tả kết quả (\"E3: từ nhãn LÊ sang đúng nhãn TÁO. E4: vẫn nhầm là LÊ\"), vẫn thiếu câu giải thích cốt lõi về sự thiếu mẫu táo bị che khuất."
             },
             {
-              "status": "pending",
               "v1Point": "Ký hiệu T1–T2, L1–L2 song song E1–E4 dễ gây thắc mắc; mục tiêu hơi khô.",
-              "v2State": "Slide 3–8 vẫn giữ T/L và E chưa có chú thích ngắn vì sao ảnh kiểm dùng chữ E; Slide 2 vẫn giữ cụm \"So sánh trung thực\", \"Giải thích cải tiến\".",
-              "nextAction": "Thêm 1 dòng chú thích nhỏ quy ước chữ E (ảnh kiểm) và làm mềm câu mục tiêu."
+              "v2State": "Slide 3–8 vẫn giữ T/L và E chưa có chú thích ngắn vì sao ảnh kiểm dùng chữ E; Slide 2 vẫn giữ cụm \"So sánh trung thực\", \"Giải thích cải tiến\"."
             }
           ]
         }
