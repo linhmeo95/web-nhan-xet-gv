@@ -3564,11 +3564,8 @@
       };
     }
 
-    const allReports = db.synthesis_reports || [];
-    if (!allReports.length) return;
-    // Chỉ hiển thị báo cáo đợt 2 (04/12/2026) đã biên tập cho BTV; ẩn các báo cáo tổng hợp ý kiến GV ở giao diện BTV
-    const curRoundReports = allReports.filter(s => getSynthesisSheetRound(s) === 2);
-    const reports = curRoundReports.length ? curRoundReports : allReports;
+    const reports = db.synthesis_reports || [];
+    if (!reports.length) return;
 
     if (activeBtvSheetIdx < 0 || activeBtvSheetIdx >= reports.length) {
       activeBtvSheetIdx = 0;
@@ -7185,9 +7182,7 @@
   if (btnBtvDownloadExcel) {
     btnBtvDownloadExcel.addEventListener("click", () => {
       if (currentUser && currentUser.role === "btv") {
-        const r2Reports = (db.synthesis_reports || []).filter(s => getSynthesisSheetRound(s) === 2);
-        const list = r2Reports.length ? r2Reports : (db.synthesis_reports || []);
-        const curSheet = list[activeBtvSheetIdx];
+        const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx];
         const code = curSheet ? cleanDisplayLessonCode(curSheet.lessonCode || curSheet.lesson_code || "") : "";
         const dlName = btnBtvDownloadExcel.getAttribute("download") || "TONG_HOP_NHAN_XET.xlsx";
         updateCurrentBtvSession({ downloadFile: dlName });
