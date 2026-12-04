@@ -3434,8 +3434,8 @@
       const allItems = (Array.isArray(tr.items) ? tr.items : []).filter(i => i.status === "done" || i.status === "pending");
       const doneItems = allItems.filter(i => i.status === "done");
       const pendingItems = allItems.filter(i => i.status === "pending");
-      const fromColLabel = tr.fromVersionLabel || `Bài ${cleanCode} (Tháng 11/2026)`;
-      const toColLabel = tr.toVersionLabel || `Bài ${cleanCode} (${tr.dateLabel || "04/12/2026"})`;
+      const fromColLabel = tr.fromVersionLabel || "Tháng 11/2026";
+      const toColLabel = tr.toVersionLabel || tr.dateLabel || "04/12/2026";
 
       const buildGroupRows = (groupList, statusKey, statusLabel) => {
         if (groupList.length === 0) {
