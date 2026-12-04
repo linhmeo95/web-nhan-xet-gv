@@ -4263,32 +4263,60 @@
           "stt": "1",
           "tieu_chi": "1. Điểm ưng ý",
           "style_idx": 5,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         },
         {
           "stt": "2",
           "tieu_chi": "2. Điểm chưa hiểu\n(Cần làm rõ)",
           "style_idx": 6,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.\n• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+          "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)\n• Chung cả bài (tiến trình hoạt động)",
+          "img": "b102_v2_sl2_muctieu.jpg",
+          "items": [
+            {
+              "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.",
+              "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)",
+              "img": "b102_v2_sl2_muctieu.jpg",
+              "caption": "Slide 2: Mục tiêu bài học"
+            },
+            {
+              "nhan_xet": "• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+              "dan_chung": "• Chung cả bài (tiến trình hoạt động)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "3",
           "tieu_chi": "3. Đề xuất bổ sung,\ncải tiến",
           "style_idx": 7,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.\n• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+          "dan_chung": "• Chung cả bài (bố cục slide)\n• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.",
+              "dan_chung": "• Chung cả bài (bố cục slide)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+              "dan_chung": "• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "4",
           "tieu_chi": "4. Khó khăn\nkhi giảng dạy",
           "style_idx": 8,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         }
       ]
@@ -4307,32 +4335,60 @@
           "stt": "1",
           "tieu_chi": "1. Điểm ưng ý",
           "style_idx": 5,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         },
         {
           "stt": "2",
           "tieu_chi": "2. Điểm chưa hiểu\n(Cần làm rõ)",
           "style_idx": 6,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.\n• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+          "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)\n• Chung cả bài (tiến trình hoạt động)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.",
+              "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+              "dan_chung": "• Chung cả bài (tiến trình hoạt động)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "3",
           "tieu_chi": "3. Đề xuất bổ sung,\ncải tiến",
           "style_idx": 7,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.\n• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+          "dan_chung": "• Chung cả bài (bố cục slide)\n• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.",
+              "dan_chung": "• Chung cả bài (bố cục slide)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+              "dan_chung": "• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "4",
           "tieu_chi": "4. Khó khăn\nkhi giảng dạy",
           "style_idx": 8,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         }
       ]
@@ -4351,32 +4407,60 @@
           "stt": "1",
           "tieu_chi": "1. Điểm ưng ý",
           "style_idx": 5,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         },
         {
           "stt": "2",
           "tieu_chi": "2. Điểm chưa hiểu\n(Cần làm rõ)",
           "style_idx": 6,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.\n• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+          "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)\n• Chung cả bài (tiến trình hoạt động)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.",
+              "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+              "dan_chung": "• Chung cả bài (tiến trình hoạt động)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "3",
           "tieu_chi": "3. Đề xuất bổ sung,\ncải tiến",
           "style_idx": 7,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.\n• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+          "dan_chung": "• Chung cả bài (bố cục slide)\n• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.",
+              "dan_chung": "• Chung cả bài (bố cục slide)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+              "dan_chung": "• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "4",
           "tieu_chi": "4. Khó khăn\nkhi giảng dạy",
           "style_idx": 8,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         }
       ]
@@ -4395,32 +4479,60 @@
           "stt": "1",
           "tieu_chi": "1. Điểm ưng ý",
           "style_idx": 5,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         },
         {
           "stt": "2",
           "tieu_chi": "2. Điểm chưa hiểu\n(Cần làm rõ)",
           "style_idx": 6,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.\n• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+          "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)\n• Chung cả bài (tiến trình hoạt động)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.",
+              "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+              "dan_chung": "• Chung cả bài (tiến trình hoạt động)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "3",
           "tieu_chi": "3. Đề xuất bổ sung,\ncải tiến",
           "style_idx": 7,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.\n• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+          "dan_chung": "• Chung cả bài (bố cục slide)\n• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.",
+              "dan_chung": "• Chung cả bài (bố cục slide)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+              "dan_chung": "• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "4",
           "tieu_chi": "4. Khó khăn\nkhi giảng dạy",
           "style_idx": 8,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         }
       ]
@@ -4439,32 +4551,60 @@
           "stt": "1",
           "tieu_chi": "1. Điểm ưng ý",
           "style_idx": 5,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         },
         {
           "stt": "2",
           "tieu_chi": "2. Điểm chưa hiểu\n(Cần làm rõ)",
           "style_idx": 6,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.\n• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+          "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)\n• Chung cả bài (tiến trình hoạt động)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Do không có tài liệu nào khác ngoài slide nên GV không hiểu mục tiêu bài học nhằm phát triển năng lực hay kĩ năng gì cho học sinh lớp 1.  Điều này tương đồng với tình huống thực tiễn khi GV tiểu học triển khai dạy KNS chuyển giao sẽ không thể đảm bảo được tiến trình dạy hay người dạy ổn định cả năm học như mô hình liên kết. GVTH sẽ không thể nắm vững được giá trị cũng như lộ trình của toàn bộ chương trình để tự hiểu và giảng dạy hiệu quả.",
+              "dan_chung": "• Chung cả bài / Slide 2 (Mục tiêu bài học)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Về tiến trình hoạt động: trong tất cả hoạt động đang có quá nhiều hoạt động nhỏ trong cùng 1 hoạt động lớn. Các hoạt động nhỏ thay đổi liên tục mà không có phần tổng quan, hướng dẫn hay mục đích hoạt động rõ ràng từ đầu. Cùng với việc GV không hiểu mục đích của hoạt động lớn khiến GV cảm thấy tiến trình bài lộn xộn, logic đứt gãy.",
+              "dan_chung": "• Chung cả bài (tiến trình hoạt động)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "3",
           "tieu_chi": "3. Đề xuất bổ sung,\ncải tiến",
           "style_idx": 7,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
-          "img": ""
+          "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.\n• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+          "dan_chung": "• Chung cả bài (bố cục slide)\n• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+          "img": "",
+          "items": [
+            {
+              "nhan_xet": "• Về bố cục slide: Mặc dù đã có sửa một số tiêu đề nhất định nhưng chỉ ở một số slide được nhận xét cụ thể ở phiên bản trước. Còn lại các slide không được nhận xét vẫn chưa có bố cục khoa học. Có những slide nửa giống silde hướng dẫn học sinh, nửa giống giáo án cho GV.",
+              "dan_chung": "• Chung cả bài (bố cục slide)",
+              "img": "",
+              "caption": ""
+            },
+            {
+              "nhan_xet": "• Slide cần cải tiến về mặt thẩm mỹ: hình nền gây rối mắt, nhiều chữ, ít hình ảnh (độ tuổi này vẫn cần sự hấp dẫn nhất định), hiệu ứng hoặc tương tác có chủ đích.",
+              "dan_chung": "• Chung cả bài (thẩm mỹ, hình nền, chữ, hình ảnh, hiệu ứng)",
+              "img": "",
+              "caption": ""
+            }
+          ]
         },
         {
           "stt": "4",
           "tieu_chi": "4. Khó khăn\nkhi giảng dạy",
           "style_idx": 8,
-          "nhan_xet": "• Đang chờ Giáo viên hoàn thành nhận xét đợt này.",
-          "dan_chung": "• Chưa có dẫn chứng slide.",
+          "nhan_xet": "",
+          "dan_chung": "",
           "img": ""
         }
       ]

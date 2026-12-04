@@ -3564,8 +3564,11 @@
       };
     }
 
-    const reports = db.synthesis_reports || [];
-    if (!reports.length) return;
+    const allReports = db.synthesis_reports || [];
+    if (!allReports.length) return;
+    // Chỉ hiển thị báo cáo đợt 2 (04/12/2026) đã biên tập cho BTV; ẩn các báo cáo tổng hợp ý kiến GV ở giao diện BTV
+    const curRoundReports = allReports.filter(s => getSynthesisSheetRound(s) === 2);
+    const reports = curRoundReports.length ? curRoundReports : allReports;
 
     if (activeBtvSheetIdx < 0 || activeBtvSheetIdx >= reports.length) {
       activeBtvSheetIdx = 0;
@@ -3709,6 +3712,13 @@
     if (tbody) {
       tbody.innerHTML = "";
       (currentSheet.rows || []).forEach((row, rowIdx) => {
+        const items = (Array.isArray(row.items) && row.items.length > 0)
+          ? row.items.filter(it => String((it && it.nhan_xet) || "").trim().length > 0 || String((it && it.img) || "").trim().length > 0)
+          : null;
+        const hasFlatText = String(row.nhan_xet || "").trim().length > 0;
+        if ((!items || items.length === 0) && !hasFlatText) {
+          return;
+        }
         const critClass = `c${row.stt}`;
 
         const resolveImgUrl = (raw) => {
@@ -3731,8 +3741,7 @@
           `;
         };
 
-        const items = (Array.isArray(row.items) && row.items.length > 0) ? row.items : null;
-        if (items) {
+        if (items && items.length > 0) {
           const span = items.length;
           items.forEach((item, idx) => {
             const tr = document.createElement("tr");
@@ -7176,7 +7185,9 @@
   if (btnBtvDownloadExcel) {
     btnBtvDownloadExcel.addEventListener("click", () => {
       if (currentUser && currentUser.role === "btv") {
-        const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx];
+        const r2Reports = (db.synthesis_reports || []).filter(s => getSynthesisSheetRound(s) === 2);
+        const list = r2Reports.length ? r2Reports : (db.synthesis_reports || []);
+        const curSheet = list[activeBtvSheetIdx];
         const code = curSheet ? cleanDisplayLessonCode(curSheet.lessonCode || curSheet.lesson_code || "") : "";
         const dlName = btnBtvDownloadExcel.getAttribute("download") || "TONG_HOP_NHAN_XET.xlsx";
         updateCurrentBtvSession({ downloadFile: dlName });
