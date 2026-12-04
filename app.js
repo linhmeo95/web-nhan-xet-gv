@@ -5,9 +5,14 @@
   const SESSION_KEY = "NOVASTARS_CURRENT_USER_V12";
   const BTV_VIEWER_STORAGE_KEY = "NOVASTARS_BTV_VIEWER_PROFILE_V1";
   const BTV_PRESENCE_PREFIX = "btv_presence__";
+  const ROW_PRESENCE_PREFIX = "presence__";
+  const ROW_ACTIVITY_ID = "activity_log";
   const BUG_ROW_PREFIX = "bug__";
   const BTV_HEARTBEAT_INTERVAL_MS = 15000;
-  const BTV_ONLINE_TTL_MS = 45000;
+  const BTV_ONLINE_TTL_MS = 60000;
+  const USER_HEARTBEAT_INTERVAL_MS = 30000;
+  const USER_ONLINE_TTL_MS = 90000;
+  const MAX_ACTIVITY_LOG_ITEMS = 200;
   const NEON_AUTH_URL = "https://ep-cold-sound-bimcjasi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth";
   const NEON_DATA_API_URL = "https://ep-cold-sound-bimcjasi.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1";
   const CLOUD_TABLE = "novastars_app_state";
@@ -111,7 +116,14 @@
   let btvPresenceRecords = [];
   let btvHeartbeatTimer = null;
   let isBtvVisitCountedThisLoad = false;
+  let isBtvSessionEnterLogged = false;
   let isBtvPresenceExpanded = false;
+  let userHeartbeatTimer = null;
+  let lastPresenceSentAt = 0;
+  let lastPresenceSentText = "";
+  let activityRoleFilter = "ALL";
+  let lastEditActivityAtByLesson = {};
+  let activitySyncPromise = Promise.resolve();
 
   // SMART SLIDE FLOW STATE (v15 OPT-IN UPDATE)
   let currentViewMode = localStorage.getItem("novastars_ui_view_mode") || "classic";
@@ -495,6 +507,8 @@
     });
 
     if (!Array.isArray(resultDb.bugReports)) resultDb.bugReports = [];
+    if (!resultDb.presence || typeof resultDb.presence !== "object") resultDb.presence = {};
+    if (!Array.isArray(resultDb.activityLogs)) resultDb.activityLogs = [];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resultDb));
     return resultDb;
   }
@@ -579,6 +593,8 @@
       let cloudConfig = null;
       const cloudReviews = [];
       const cloudPresence = [];
+      const cloudUserPresence = {};
+      let cloudActivityLogs = null;
       const cloudBugs = [];
       const cloudDeletedBugIds = new Set();
 
@@ -592,6 +608,14 @@
             ...row.payload,
             updatedAt: row.updated_at || row.payload.lastSeenAt
           });
+        } else if (row.id && row.id.startsWith(ROW_PRESENCE_PREFIX) && row.payload) {
+          const uid = row.payload.userId || row.id.slice(ROW_PRESENCE_PREFIX.length);
+          cloudUserPresence[uid] = {
+            ...row.payload,
+            updatedAt: row.updated_at || row.payload.lastSeenAt
+          };
+        } else if (row.id === ROW_ACTIVITY_ID && row.payload && Array.isArray(row.payload.items)) {
+          cloudActivityLogs = row.payload.items;
         } else if (row.id && row.id.startsWith(BUG_ROW_PREFIX) && row.payload) {
           if (row.payload.deleted) {
             if (row.payload.id) cloudDeletedBugIds.add(row.payload.id);
@@ -602,6 +626,17 @@
       });
 
       btvPresenceRecords = cloudPresence;
+      if (Object.keys(cloudUserPresence).length > 0) {
+        db.presence = { ...(db.presence || {}), ...cloudUserPresence };
+      }
+      if (Array.isArray(cloudActivityLogs)) {
+        const logMap = new Map();
+        (db.activityLogs || []).forEach(item => { if (item && item.id) logMap.set(item.id, item); });
+        cloudActivityLogs.forEach(item => { if (item && item.id) logMap.set(item.id, item); });
+        db.activityLogs = Array.from(logMap.values())
+          .sort((a, b) => (Date.parse(b.timestamp || "") || 0) - (Date.parse(a.timestamp || "") || 0))
+          .slice(0, MAX_ACTIVITY_LOG_ITEMS);
+      }
 
       // Merge bug__* rows cleanly (avoid race deletes / preserve pending local uploads)
       const cloudBugMap = new Map();
@@ -733,6 +768,9 @@
 
       if (isAdminView && isUserTyping()) {
         renderBtvPresenceMonitor();
+        if (activeAdminTab === "activity") {
+          renderAdminActivityPanel();
+        }
       } else if (forceRender || isAdminView || !isUserTyping()) {
         renderAll();
       } else {
@@ -822,6 +860,254 @@
       }
     } catch (e) {}
     return false;
+  }
+
+  function postRowsKeepalive(rowsToUpsert) {
+    const fire = (tok) => {
+      if (!tok || !Array.isArray(rowsToUpsert) || rowsToUpsert.length === 0) return;
+      fetch(`${NEON_DATA_API_URL}/${CLOUD_TABLE}?on_conflict=id`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${tok}`,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(rowsToUpsert),
+        keepalive: true
+      }).catch(() => {});
+    };
+    try {
+      if (neonAnonToken && Date.now() < (neonTokenExpMs - 15000)) {
+        fire(neonAnonToken);
+      } else {
+        getNeonBearerToken(false).then(fire).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function saveActivityLogToCloud(useKeepalive = false) {
+    if (!Array.isArray(db.activityLogs)) return Promise.resolve(false);
+    const itemsToSave = db.activityLogs.slice(0, MAX_ACTIVITY_LOG_ITEMS);
+    const nowIso = new Date().toISOString();
+    if (useKeepalive) {
+      postRowsKeepalive([{
+        id: ROW_ACTIVITY_ID,
+        payload: { items: itemsToSave },
+        updated_at: nowIso
+      }]);
+      return Promise.resolve(true);
+    }
+
+    activitySyncPromise = activitySyncPromise.then(async () => {
+      try {
+        const res = await neonFetch(`${CLOUD_TABLE}?id=eq.${encodeURIComponent(ROW_ACTIVITY_ID)}&select=payload`, {
+          cache: "no-store"
+        });
+        if (res && res.ok) {
+          const remoteRows = await res.json();
+          const remoteItems = (Array.isArray(remoteRows) && remoteRows[0] && remoteRows[0].payload && Array.isArray(remoteRows[0].payload.items))
+            ? remoteRows[0].payload.items
+            : [];
+          if (remoteItems.length > 0) {
+            const merged = new Map();
+            (db.activityLogs || []).forEach(it => { if (it && it.id) merged.set(it.id, it); });
+            remoteItems.forEach(it => { if (it && it.id) merged.set(it.id, it); });
+            db.activityLogs = Array.from(merged.values())
+              .sort((a, b) => (Date.parse(b.timestamp || "") || 0) - (Date.parse(a.timestamp || "") || 0))
+              .slice(0, MAX_ACTIVITY_LOG_ITEMS);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          }
+        }
+      } catch (e) {}
+      return saveRowsToSupabase([{
+        id: ROW_ACTIVITY_ID,
+        payload: { items: (db.activityLogs || []).slice(0, MAX_ACTIVITY_LOG_ITEMS) },
+        updated_at: new Date().toISOString()
+      }]);
+    }).catch(() => false);
+
+    return activitySyncPromise;
+  }
+
+  function computeCurrentPresenceStatus() {
+    if (!currentUser) return "";
+    if (currentUser.role === "admin") {
+      if (isAdminPreviewingBtv) return "Đang xem thử giao diện BTV";
+      if (!isAdminView) {
+        const l = getCurrentLesson();
+        return l ? `Đang xem thử phiếu GV (${l.code})` : "Đang xem thử phiếu Giáo viên";
+      }
+      const tabNames = {
+        matrix: "Tiến độ nộp bài",
+        comparison: "Nhận xét theo Bài",
+        dossier: "Hồ sơ từng Giáo viên",
+        synthesis: "Báo cáo BTV",
+        bugs: "Báo lỗi từ GV",
+        activity: "Hoạt động & Online"
+      };
+      return `Đang xem Quản lý: ${tabNames[activeAdminTab] || "Bảng điều khiển"}`;
+    }
+    const l = getCurrentLesson();
+    const code = l ? l.code : "";
+    if (currentViewMode === "smart") {
+      return `Đang nhận xét Bài ${code} (Dòng chảy · Slide ${activeSlideNumber})`;
+    }
+    return `Đang nhận xét Bài ${code} (4 Sheet Excel)`;
+  }
+
+  function getCompactDeviceLabel() {
+    try {
+      const ua = navigator.userAgent || "";
+      let browser = "Trình duyệt";
+      if (/Edg\//i.test(ua)) browser = "Edge";
+      else if (/CocCoc/i.test(ua) || /coc_coc_browser/i.test(ua)) browser = "Cốc Cốc";
+      else if (/OPR\//i.test(ua)) browser = "Opera";
+      else if (/Chrome\//i.test(ua) && !/Edg/i.test(ua)) browser = "Chrome";
+      else if (/Firefox\//i.test(ua)) browser = "Firefox";
+      else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) browser = "Safari";
+
+      let os = "";
+      if (/iPhone|iPad|iPod/i.test(ua)) os = "iPhone/iPad";
+      else if (/Android/i.test(ua)) os = "Android";
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = "Mac";
+      else if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      return os ? `${browser} · ${os}` : browser;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function formatShortViewerId(viewerId) {
+    const raw = String(viewerId || "").trim();
+    if (!raw) return "";
+    const parts = raw.split("_");
+    const tail = parts.length > 1 ? parts[parts.length - 1] : raw;
+    return `#${tail.slice(-5)}`;
+  }
+
+  function sendUserPresenceHeartbeat(options = {}) {
+    if (!currentUser || currentUser.role === "btv") return;
+    if (!db.presence || typeof db.presence !== "object") db.presence = {};
+    const customStatus = options.customStatus || "";
+    const force = Boolean(options.force);
+    const isOnline = options.isOnline !== undefined ? Boolean(options.isOnline) : true;
+    const useKeepalive = Boolean(options.useKeepalive);
+
+    const l = getCurrentLesson();
+    const nextStatus = customStatus || computeCurrentPresenceStatus();
+    const nowMs = Date.now();
+    const existing = db.presence[currentUser.id];
+    const wasOnline = existing ? existing.isOnline !== false : true;
+
+    if (!force && !customStatus && isOnline === wasOnline) {
+      if (nextStatus === lastPresenceSentText && (nowMs - lastPresenceSentAt) < 25000) {
+        return;
+      }
+      if ((nowMs - lastPresenceSentAt) < 8000) {
+        return;
+      }
+    }
+
+    const record = {
+      userId: currentUser.id,
+      userName: currentUser.name,
+      role: currentUser.role,
+      statusText: nextStatus,
+      lessonId: l ? l.id : "",
+      lessonCode: l ? l.code : "",
+      deviceLabel: getCompactDeviceLabel(),
+      isOnline,
+      lastSeenAt: new Date(nowMs).toISOString()
+    };
+    db.presence[currentUser.id] = record;
+    lastPresenceSentAt = nowMs;
+    lastPresenceSentText = nextStatus;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+    const rowObj = [{
+      id: `${ROW_PRESENCE_PREFIX}${currentUser.id}`,
+      payload: record,
+      updated_at: record.lastSeenAt
+    }];
+
+    if (useKeepalive) {
+      postRowsKeepalive(rowObj);
+    } else {
+      saveRowsToSupabase(rowObj).catch(() => {});
+    }
+  }
+
+  function logUserActivity(actionType, actionLabel, detail = "", lessonCode = "", options = {}) {
+    if (!currentUser) return;
+    let actorId = currentUser.id;
+    let actorName = currentUser.name;
+    const actorRole = currentUser.role;
+
+    if (actorRole === "btv") {
+      const btvProfile = getBtvViewerProfile();
+      if (!btvProfile || !btvProfile.name || !btvProfile.name.trim()) return;
+      actorId = `btv:${btvProfile.viewerId}`;
+      actorName = btvProfile.name.trim();
+    }
+
+    if (!Array.isArray(db.activityLogs)) db.activityLogs = [];
+    const entry = {
+      id: "act-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+      userId: actorId,
+      userName: actorName,
+      role: actorRole,
+      actionType,
+      actionLabel,
+      detail: String(detail || ""),
+      lessonCode: String(lessonCode || ""),
+      timestamp: new Date().toISOString()
+    };
+    db.activityLogs.unshift(entry);
+    if (db.activityLogs.length > MAX_ACTIVITY_LOG_ITEMS) {
+      db.activityLogs = db.activityLogs.slice(0, MAX_ACTIVITY_LOG_ITEMS);
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+    if (actorRole === "btv") {
+      if (!options.skipHeartbeat) {
+        sendBtvHeartbeat(options.isOnline !== false, Boolean(options.keepalive));
+      }
+    } else {
+      sendUserPresenceHeartbeat({
+        customStatus: `${actionLabel}${lessonCode ? " (" + lessonCode + ")" : ""}`,
+        force: true,
+        isOnline: options.isOnline !== false,
+        useKeepalive: Boolean(options.keepalive)
+      });
+    }
+
+    saveActivityLogToCloud(Boolean(options.keepalive));
+  }
+
+  function ensureUserHeartbeatStarted() {
+    if (!currentUser || currentUser.role === "btv") return;
+    try {
+      const sesFlag = `novastars_session_logged_${currentUser.id}`;
+      if (!sessionStorage.getItem(sesFlag)) {
+        sessionStorage.setItem(sesFlag, "1");
+        const roleDetail = currentUser.role === "admin" ? "Vai trò: Ban Quản lý" : "Vai trò: Giáo viên";
+        logUserActivity("login", "Truy cập hệ thống", roleDetail);
+      } else {
+        sendUserPresenceHeartbeat();
+      }
+    } catch (e) {
+      sendUserPresenceHeartbeat();
+    }
+
+    if (!userHeartbeatTimer) {
+      userHeartbeatTimer = setInterval(() => {
+        if (currentUser && currentUser.role !== "btv" && document.visibilityState === "visible") {
+          sendUserPresenceHeartbeat();
+        }
+      }, USER_HEARTBEAT_INTERVAL_MS);
+    }
   }
 
   function buildConfigRow() {
@@ -937,6 +1223,20 @@
             payload: curRev,
             updated_at: new Date().toISOString()
           });
+          const nowMs = Date.now();
+          const prevEditAt = lastEditActivityAtByLesson[currentLessonId] || 0;
+          if ((nowMs - prevEditAt) >= 60000 && hasReviewContent(curRev)) {
+            lastEditActivityAtByLesson[currentLessonId] = nowMs;
+            const curLesson = (db.lessons || []).find(l => l.id === currentLessonId);
+            const lessonCode = curLesson ? curLesson.code : "";
+            let filledCount = 0;
+            CRITERIA_META.forEach(cm => {
+              const cData = curRev.criteria && curRev.criteria[cm.key];
+              if (!cData) return;
+              filledCount += ensureCriterionPoints(cData).filter(p => (p.text && p.text.trim().length > 0) || (p.images && p.images.length > 0)).length;
+            });
+            logUserActivity("edit_review", "Đang cập nhật nhận xét", `${lessonCode || currentLessonId} (${filledCount} ý kiến)`, lessonCode);
+          }
         }
       }
 
@@ -1231,7 +1531,11 @@
         `;
 
         itemBtn.addEventListener("click", () => {
+          const changedLesson = currentLessonId !== lesson.id;
           currentLessonId = lesson.id;
+          if (changedLesson && currentUser && currentUser.role === "teacher") {
+            logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
+          }
           renderLessonSidebar();
           if (isAdminView) {
             renderAdminDashboard();
@@ -1385,7 +1689,11 @@
       btn.textContent = `${lesson.code} (${lesson.grade})`;
       btn.title = lesson.title;
       btn.addEventListener("click", () => {
+        const changedLesson = currentLessonId !== lesson.id;
         currentLessonId = lesson.id;
+        if (changedLesson && currentUser && currentUser.role === "teacher") {
+          logUserActivity("view_lesson", "Mở xem bài giảng", `${lesson.code} — ${lesson.title}`, lesson.code);
+        }
         renderAll();
       });
       nav.appendChild(btn);
@@ -1909,8 +2217,13 @@
   }
 
   function setViewMode(mode) {
+    const prev = currentViewMode;
     currentViewMode = mode;
     localStorage.setItem("novastars_ui_view_mode", mode);
+    if (prev !== mode && currentUser && currentUser.role === "teacher") {
+      const l = getCurrentLesson();
+      logUserActivity("switch_mode", "Đổi chế độ nhận xét", mode === "smart" ? "Dòng chảy Slide" : "4 Sheet Excel", l ? l.code : "");
+    }
     renderCriteriaForm();
   }
 
@@ -2633,6 +2946,10 @@
     }
 
     triggerAutoSave(true, false);
+    if (currentUser && currentUser.role === "teacher") {
+      const l = getCurrentLesson();
+      logUserActivity("manual_save", "Bấm lưu dữ liệu thủ công", l ? `${l.code} — ${l.title}` : "", l ? l.code : "");
+    }
 
     setTimeout(() => {
       const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2669,6 +2986,9 @@
       rev.status = "submitted";
       rev.updatedAt = new Date().toISOString();
       triggerAutoSave(true);
+      if (currentUser && currentUser.role === "teacher" && lesson) {
+        logUserActivity("submit_review", "Nộp hoàn tất nhận xét", `${lesson.code} — ${lesson.title}`, lesson.code);
+      }
       renderCriteriaForm();
     });
   }
@@ -2727,6 +3047,8 @@
     }
     const nowIso = new Date().toISOString();
     profile.lastSeenAt = nowIso;
+    const deviceLabel = getCompactDeviceLabel();
+    if (deviceLabel) profile.deviceLabel = deviceLabel;
     saveBtvViewerProfile(profile);
 
     const rowPayload = [{
@@ -2735,13 +3057,15 @@
         type: "btv_presence",
         viewerId: profile.viewerId,
         name: profile.name.trim(),
+        deviceLabel: profile.deviceLabel || deviceLabel || "",
         currentSheet: currentSheetName,
         viewedSheets: profile.viewedSheets,
         visitCount: profile.visitCount || 1,
         firstSeenAt: profile.firstSeenAt || nowIso,
         lastSeenAt: nowIso,
         isOnline: Boolean(isOnline)
-      }
+      },
+      updated_at: nowIso
     }];
 
     const fireHeartbeat = (tok) => {
@@ -2771,7 +3095,7 @@
     if (!currentUser || currentUser.role !== "btv") return;
     const profile = getBtvViewerProfile();
 
-    const startTracking = () => {
+    const startTracking = (justEnteredName = false) => {
       if (!isBtvVisitCountedThisLoad) {
         profile.visitCount = (profile.visitCount || 0) + 1;
         saveBtvViewerProfile(profile);
@@ -2779,6 +3103,19 @@
       }
       renderTopBar();
       sendBtvHeartbeat(true);
+      if (!isBtvSessionEnterLogged) {
+        isBtvSessionEnterLogged = true;
+        try {
+          const sesKey = `novastars_btv_enter_logged_${profile.viewerId}`;
+          if (justEnteredName || !sessionStorage.getItem(sesKey)) {
+            sessionStorage.setItem(sesKey, "1");
+            const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx];
+            const sheetLabel = curSheet ? (curSheet.sheet_name || curSheet.lessonCode || "") : "";
+            const cCode = curSheet ? cleanDisplayLessonCode(curSheet.lessonCode || curSheet.lesson_code || "") : "";
+            logUserActivity("btv_enter", "Mở xem Báo cáo BTV", sheetLabel ? `Đang mở: ${sheetLabel} (Lần thứ ${profile.visitCount || 1})` : `Lần truy cập thứ ${profile.visitCount || 1}`, cCode, { skipHeartbeat: true });
+          }
+        } catch (e) {}
+      }
       if (!btvHeartbeatTimer) {
         btvHeartbeatTimer = setInterval(() => {
           if (currentUser && currentUser.role === "btv" && document.visibilityState === "visible") {
@@ -2789,7 +3126,7 @@
     };
 
     if (profile.name && profile.name.trim()) {
-      startTracking();
+      startTracking(false);
       return;
     }
 
@@ -2872,10 +3209,15 @@
           const historyTags = (Array.isArray(v.viewedSheets) ? v.viewedSheets : [])
             .map(s => `<span class="btv-sheet-history-tag">${escapeHtml(s)}</span>`)
             .join("") || `<span style="color:#94A3B8;">—</span>`;
+          const shortCode = formatShortViewerId(v.viewerId);
+          const deviceMeta = [shortCode ? `Mã ${shortCode}` : "", v.deviceLabel || ""].filter(Boolean).join(" · ");
           return `
             <tr>
               <td style="text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
-              <td><strong>${escapeHtml(v.name || "Ẩn danh")}</strong></td>
+              <td>
+                <strong>${escapeHtml(v.name || "Ẩn danh")}</strong>
+                ${deviceMeta ? `<div style="font-size:11px;color:#64748B;margin-top:2px;">💻 ${escapeHtml(deviceMeta)}</div>` : ""}
+              </td>
               <td>${statusHtml}</td>
               <td>${v.currentSheet ? `<strong>${escapeHtml(v.currentSheet)}</strong>` : "—"}</td>
               <td>${historyTags}</td>
@@ -3010,9 +3352,13 @@
           const samePeriod = grp.sheets.find(item => extractSheetPeriodLabel(item.sheet) === currentPeriodLabel);
           const nextItem = samePeriod || grp.sheets[0];
           if (nextItem) {
+            const changedSheet = activeBtvSheetIdx !== nextItem.idx;
             activeBtvSheetIdx = nextItem.idx;
             renderBtvSpreadsheet();
             sendBtvHeartbeat(true);
+            if (changedSheet && currentUser && currentUser.role === "btv") {
+              logUserActivity("btv_view_sheet", "Xem báo cáo bài giảng", nextItem.sheet.sheet_name || nextItem.sheet.title || "", grp.cleanCode, { skipHeartbeat: true });
+            }
           }
         });
         tabsBar.appendChild(btn);
@@ -3043,9 +3389,15 @@
 
       timelineBar.querySelectorAll("[data-btv-sheet-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
-          activeBtvSheetIdx = Number(btn.getAttribute("data-btv-sheet-idx"));
+          const nextIdx = Number(btn.getAttribute("data-btv-sheet-idx"));
+          const changed = activeBtvSheetIdx !== nextIdx;
+          activeBtvSheetIdx = nextIdx;
           renderBtvSpreadsheet();
           sendBtvHeartbeat(true);
+          if (changed && currentUser && currentUser.role === "btv") {
+            const targetSheet = reports[nextIdx];
+            logUserActivity("btv_switch_period", "Chuyển mốc nhận xét đối chiếu", targetSheet ? (targetSheet.sheet_name || extractSheetPeriodLabel(targetSheet)) : "", activeGroup.cleanCode, { skipHeartbeat: true });
+          }
         });
       });
     }
@@ -3124,6 +3476,10 @@
 
       tbody.querySelectorAll(".btv-slide-thumb").forEach(img => {
         img.addEventListener("click", () => {
+          if (currentUser && currentUser.role === "btv") {
+            const code = activeGroup ? activeGroup.cleanCode : "";
+            logUserActivity("btv_zoom_slide", "Phóng to ảnh slide dẫn chứng", img.dataset.title || "", code, { skipHeartbeat: true });
+          }
           openImageLightbox(img.dataset.fullSrc, img.dataset.title);
         });
       });
@@ -3211,6 +3567,8 @@
     const totalPoints = Object.values(critPointCounts).reduce((a, b) => a + b, 0);
     const missingCells = Math.max(0, totalCells - submittedCells);
     const btvOnlineList = (btvPresenceRecords || []).filter(isViewerOnline);
+    const teacherOnlineCount = (db.teachers || []).filter(t => isUserRecordOnline(db.presence && db.presence[t.id])).length;
+    const totalOnlinePeople = teacherOnlineCount + btvOnlineList.length;
     const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
 
     kpiBar.innerHTML = `
@@ -3226,8 +3584,10 @@
         ${missingCells > 0
           ? `<button type="button" class="kpi-strip-btn" id="btnKpiCopyMissing" title="Chép danh sách các cô chưa nộp để gửi nhắc nhở">📋 Chép DS thiếu (${missingCells})</button>`
           : `<span style="font-size:12px;color:#059669;font-weight:700;">✅ Đủ 100%</span>`}
-        <button type="button" class="kpi-strip-btn${btvOnlineList.length > 0 ? " live" : ""}" id="btnKpiBtvLive" title="Bấm để xem ai đang mở trang BTV">
-          ${btvOnlineList.length > 0 ? `🟢 BTV đang xem: ${btvOnlineList.length} người` : `👁️ Người xem BTV: ${(btvPresenceRecords || []).length}`}
+        <button type="button" class="kpi-strip-btn${totalOnlinePeople > 0 ? " live" : ""}" id="btnKpiBtvLive" title="Bấm để mở Tab Theo dõi Hoạt động & Online của Giáo viên + BTV">
+          ${totalOnlinePeople > 0
+            ? `🟢 Đang online: ${totalOnlinePeople} (GV: ${teacherOnlineCount} · BTV: ${btvOnlineList.length})`
+            : `👁️ Hoạt động (${(btvPresenceRecords || []).length} BTV)`}
         </button>
       </div>
     `;
@@ -3243,8 +3603,7 @@
     const btnBtvLive = document.getElementById("btnKpiBtvLive");
     if (btnBtvLive) {
       btnBtvLive.addEventListener("click", () => {
-        activeAdminTab = "synthesis";
-        isBtvPresenceExpanded = true;
+        activeAdminTab = "activity";
         renderAdminDashboard();
       });
     }
@@ -3862,6 +4221,7 @@
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         await persistConfigNow("⏳ Đang xuất bản Báo cáo BTV lên Cloud...");
+        logUserActivity("save_synthesis", "Lưu xuất bản Báo cáo BTV", currentSheet.sheet_name || currentSheet.title || "", currentSheet.lessonCode || "");
         renderAdminSynthesisEditor();
 
         const btnRefreshed = document.getElementById("btnSaveSynthesis");
@@ -4102,16 +4462,204 @@
     });
   }
 
+  function isUserRecordOnline(pr) {
+    if (!pr || pr.isOnline === false) return false;
+    const lastMs = pr.lastSeenAt ? (Date.parse(pr.lastSeenAt) || Date.parse(pr.updatedAt || "") || 0) : 0;
+    if (!lastMs) return false;
+    return (Date.now() - lastMs) < USER_ONLINE_TTL_MS;
+  }
+
+  function formatRelativeTimeAgo(isoStr) {
+    if (!isoStr) return "Chưa truy cập";
+    const diffSec = Math.max(0, Math.floor((Date.now() - (Date.parse(isoStr) || 0)) / 1000));
+    if (diffSec < 45) return "Vừa xong (Đang trực tuyến)";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+    return new Date(isoStr).toLocaleString("vi-VN");
+  }
+
+  function renderAdminActivityPanel() {
+    const panel = document.getElementById("adminPanelActivity");
+    if (!panel) return;
+
+    const allTrackedAccounts = [
+      ...(db.teachers || []).map(t => ({ id: t.id, name: t.name, role: "teacher" })),
+      { id: "admin", name: "Ban Quản lý", role: "admin" }
+    ];
+
+    const accountCardsHtml = allTrackedAccounts.map(u => {
+      const pr = (db.presence && db.presence[u.id]) ? db.presence[u.id] : null;
+      const isOnline = isUserRecordOnline(pr);
+      const roleLabel = u.role === "admin" ? "Quản lý" : "Giáo viên";
+      const statusText = pr && pr.statusText
+        ? pr.statusText
+        : "Chưa có hoạt động ghi nhận";
+      const timeMeta = pr && pr.lastSeenAt
+        ? `${isOnline ? "● Đang hoạt động" : "○ Đã thoát / Offline"} · Cập nhật: ${formatRelativeTimeAgo(pr.lastSeenAt)}${pr.deviceLabel ? ` · 💻 ${pr.deviceLabel}` : ""}`
+        : "○ Chưa đăng nhập trên phiên bản này";
+
+      return `
+        <div class="presence-card ${isOnline ? "is-online" : ""}">
+          <div class="presence-card-top">
+            <span class="presence-user-name">
+              <span class="presence-dot ${isOnline ? "online" : ""}"></span>
+              ${escapeHtml(u.name)}
+            </span>
+            <span class="presence-role-tag ${escapeHtml(u.role)}">${roleLabel}</span>
+          </div>
+          <div class="presence-activity-text">${escapeHtml(statusText)}</div>
+          <div class="presence-time-meta">${escapeHtml(timeMeta)}</div>
+        </div>
+      `;
+    }).join("");
+
+    const sortedBtv = [...(btvPresenceRecords || [])].sort((a, b) => {
+      const aOn = isViewerOnline(a) ? 1 : 0;
+      const bOn = isViewerOnline(b) ? 1 : 0;
+      if (bOn !== aOn) return bOn - aOn;
+      return (Date.parse(b.lastSeenAt || b.updatedAt || "") || 0) - (Date.parse(a.lastSeenAt || a.updatedAt || "") || 0);
+    });
+
+    const btvCardsHtml = sortedBtv.length === 0
+      ? `<div style="grid-column:1 / -1;padding:14px 16px;border:1.5px dashed #BAE6FD;border-radius:10px;background:#F0F9FF;color:#0369A1;font-size:12.5px;">
+           ℹ️ Chưa có Biên tập viên (BTV) nào mở link <code>?role=btv</code>. Khi BTV mở link, hệ thống yêu cầu nhập Tên 1 lần duy nhất và ghi nhận tức thì bài đang xem, lịch sử từng bài &amp; từng mốc đã mở.
+         </div>`
+      : sortedBtv.map(v => {
+          const online = isViewerOnline(v);
+          const viewedCount = Array.isArray(v.viewedSheets) ? v.viewedSheets.length : 0;
+          const viewedList = viewedCount > 0 ? v.viewedSheets.join(" · ") : "Chưa chuyển bài";
+          const currentLabel = v.currentSheet ? `Đang mở: ${v.currentSheet}` : "Đã mở trang Báo cáo BTV";
+          const shortCode = formatShortViewerId(v.viewerId);
+          const deviceTag = [shortCode ? `Mã máy ${shortCode}` : "", v.deviceLabel || "Chưa rõ trình duyệt"].filter(Boolean).join(" · ");
+          const firstSeenHint = v.firstSeenAt ? ` · Lần đầu: ${formatPresenceTime(v.firstSeenAt)}` : "";
+          const timeMeta = `${online ? "● Đang xem" : "○ Đã thoát"} · ${v.visitCount || 1} lượt · ${formatRelativeTimeAgo(v.lastSeenAt || v.updatedAt)}${firstSeenHint}`;
+          return `
+            <div class="presence-card ${online ? "is-online" : ""}">
+              <div class="presence-card-top">
+                <span class="presence-user-name">
+                  <span class="presence-dot ${online ? "online" : ""}"></span>
+                  ${escapeHtml(v.name || "Ẩn danh")}
+                </span>
+                <span class="presence-role-tag btv">BTV</span>
+              </div>
+              <div style="font-size:11.5px;color:#0369A1;font-weight:700;background:#F0F9FF;border:1px solid #BAE6FD;border-radius:7px;padding:4px 8px;">
+                💻 ${escapeHtml(deviceTag)}
+              </div>
+              <div class="presence-activity-text" title="${escapeHtml(viewedList)}">
+                ${escapeHtml(currentLabel)}
+                ${viewedCount > 0 ? `<div style="font-weight:500;font-size:11.5px;color:#475569;margin-top:4px;">Đã xem ${viewedCount} mục: ${escapeHtml(viewedList)}</div>` : ""}
+              </div>
+              <div class="presence-time-meta">${escapeHtml(timeMeta)}</div>
+            </div>
+          `;
+        }).join("");
+
+    const logs = Array.isArray(db.activityLogs) ? db.activityLogs : [];
+    const countsByRole = {
+      ALL: logs.length,
+      teacher: logs.filter(i => i && i.role === "teacher").length,
+      btv: logs.filter(i => i && i.role === "btv").length,
+      admin: logs.filter(i => i && i.role === "admin").length
+    };
+    const filteredLogs = logs.filter(item => {
+      if (!item) return false;
+      if (activityRoleFilter === "ALL") return true;
+      return item.role === activityRoleFilter;
+    });
+
+    const logsHtml = filteredLogs.length === 0
+      ? `<div style="padding:20px;text-align:center;color:#64748B;">Chưa có lịch sử hoạt động ở bộ lọc này.</div>`
+      : filteredLogs.map(item => {
+          const roleLabel = item.role === "admin" ? "Quản lý" : (item.role === "btv" ? "BTV" : "Giáo viên");
+          const timeStr = item.timestamp ? new Date(item.timestamp).toLocaleString("vi-VN") : "";
+          const isBugAct = item.actionType === "report_bug" || item.actionType === "reply_bug";
+          return `
+            <div class="activity-log-row">
+              <div class="activity-log-left">
+                <span class="presence-role-tag ${escapeHtml(item.role || "teacher")}">${roleLabel}</span>
+                <strong>${escapeHtml(item.userName || "")}</strong>
+                <span>—</span>
+                <span class="activity-action-label">${escapeHtml(item.actionLabel || "")}</span>
+                ${item.detail ? `<span class="activity-detail-text">(${escapeHtml(item.detail)})</span>` : ""}
+                ${isBugAct ? `<button type="button" class="btn-row-act" data-open-bug-tab-from-act="1" style="padding:3px 9px;font-size:11.5px;">Xem báo lỗi</button>` : ""}
+              </div>
+              <span class="activity-time">${escapeHtml(timeStr)}</span>
+            </div>
+          `;
+        }).join("");
+
+    panel.innerHTML = `
+      <div class="admin-card">
+        <div class="admin-card-head" style="margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 class="admin-title" style="margin:0;">🟢 Trạng thái Đang hoạt động (Thời gian thực)</h2>
+            <p style="margin:3px 0 0 0;font-size:12.5px;color:var(--ink-muted);">Hiển thị Giáo viên, Biên tập viên (BTV) và Ban Quản lý nào đang mở ứng dụng (chấm xanh) và đang xem bài giảng hay thao tác gì.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="btnRefreshPresenceNow">🔄 Làm mới trạng thái</button>
+        </div>
+
+        <div class="activity-section-title-row">
+          <span class="activity-section-label">👩‍🏫 Giáo viên &amp; Quản lý (${allTrackedAccounts.length} tài khoản)</span>
+        </div>
+        <div class="presence-grid">${accountCardsHtml}</div>
+
+        <div class="activity-section-title-row" style="margin-top:16px;">
+          <span class="activity-section-label">📋 Biên tập viên xem Báo cáo qua link <code>?role=btv</code> (${sortedBtv.length} người)</span>
+        </div>
+        <div class="presence-grid">${btvCardsHtml}</div>
+      </div>
+
+      <div class="admin-card" style="margin-top:14px;">
+        <div class="admin-card-head" style="margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 class="admin-title" style="margin:0;">📜 Lịch sử Hoạt động Chi tiết (${filteredLogs.length} bản ghi)</h2>
+            <p style="margin:3px 0 0 0;font-size:12.5px;color:var(--ink-muted);">Ghi lại thời gian đăng nhập, mở bài giảng, đổi chế độ, cập nhật/nộp nhận xét của Giáo viên; thao tác xem bài, đối chiếu mốc, tải Excel của BTV; và xuất bản báo cáo của Quản lý.</p>
+          </div>
+          <div class="bug-filter-pills">
+            <button type="button" class="bug-filter-pill ${activityRoleFilter === "ALL" ? "active" : ""}" data-act-filter="ALL">Tất cả (${countsByRole.ALL})</button>
+            <button type="button" class="bug-filter-pill ${activityRoleFilter === "teacher" ? "active" : ""}" data-act-filter="teacher">Giáo viên (${countsByRole.teacher})</button>
+            <button type="button" class="bug-filter-pill ${activityRoleFilter === "btv" ? "active" : ""}" data-act-filter="btv">BTV (${countsByRole.btv})</button>
+            <button type="button" class="bug-filter-pill ${activityRoleFilter === "admin" ? "active" : ""}" data-act-filter="admin">Quản lý (${countsByRole.admin})</button>
+          </div>
+        </div>
+        <div class="activity-log-list">${logsHtml}</div>
+      </div>
+    `;
+
+    const btnRef = document.getElementById("btnRefreshPresenceNow");
+    if (btnRef) {
+      btnRef.onclick = async () => {
+        btnRef.disabled = true;
+        btnRef.textContent = "⏳ Đang cập nhật...";
+        await fetchCloudDb(true);
+      };
+    }
+
+    panel.querySelectorAll("[data-act-filter]").forEach(btn => {
+      btn.onclick = () => {
+        activityRoleFilter = btn.dataset.actFilter;
+        renderAdminActivityPanel();
+      };
+    });
+
+    panel.querySelectorAll("[data-open-bug-tab-from-act]").forEach(btn => {
+      btn.onclick = () => {
+        activeAdminTab = "bugs";
+        renderAdminDashboard();
+      };
+    });
+  }
+
   function renderAdminDashboard() {
     // 0. Sync Round Switcher & Render Compact KPI Strip & BTV Presence Monitor
     syncRoundSwitcherUI();
     const adminRoundBar = document.querySelector(".admin-round-bar");
     if (adminRoundBar) {
-      adminRoundBar.classList.toggle("hidden", activeAdminTab === "bugs");
+      adminRoundBar.classList.toggle("hidden", activeAdminTab === "bugs" || activeAdminTab === "activity");
     }
     const kpiBar = document.getElementById("adminKpiBar");
     if (kpiBar) {
-      kpiBar.classList.toggle("hidden", activeAdminTab === "synthesis" || activeAdminTab === "bugs");
+      kpiBar.classList.toggle("hidden", activeAdminTab === "synthesis" || activeAdminTab === "bugs" || activeAdminTab === "activity");
     }
     renderAdminKpiBar();
     renderBtvPresenceMonitor();
@@ -4124,6 +4672,8 @@
     }
 
     const onlineCount = (btvPresenceRecords || []).filter(isViewerOnline).length;
+    const teacherOnlineCount = (db.teachers || []).filter(t => isUserRecordOnline(db.presence && db.presence[t.id])).length;
+    const totalOnlinePeople = teacherOnlineCount + onlineCount;
     const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
     const roundLessons = getLessonsForRound(activeRound);
     const roundSynthReports = getSynthesisReportsForRound(activeRound);
@@ -4162,6 +4712,12 @@
           label: "🐞 Báo lỗi từ GV",
           badge: openBugsCount > 0 ? `🔴 ${openBugsCount}` : `${(db.bugReports || []).length}`,
           live: openBugsCount > 0
+        },
+        {
+          id: "activity",
+          label: "🟢 Hoạt động & Online",
+          badge: totalOnlinePeople > 0 ? `🟢 ${totalOnlinePeople}` : `${(db.activityLogs || []).length}`,
+          live: totalOnlinePeople > 0
         }
       ];
 
@@ -4186,12 +4742,14 @@
     const panelDossier = document.getElementById("adminPanelTeacherDossier");
     const panelSynthesis = document.getElementById("adminPanelSynthesis");
     const panelBugs = document.getElementById("adminPanelBugs");
+    const panelActivity = document.getElementById("adminPanelActivity");
 
     if (panelMatrix) panelMatrix.classList.toggle("hidden", activeAdminTab !== "matrix");
     if (panelComparison) panelComparison.classList.toggle("hidden", activeAdminTab !== "comparison");
     if (panelDossier) panelDossier.classList.toggle("hidden", activeAdminTab !== "dossier");
     if (panelSynthesis) panelSynthesis.classList.toggle("hidden", activeAdminTab !== "synthesis");
     if (panelBugs) panelBugs.classList.toggle("hidden", activeAdminTab !== "bugs");
+    if (panelActivity) panelActivity.classList.toggle("hidden", activeAdminTab !== "activity");
 
     if (activeAdminTab === "synthesis") {
       renderAdminSynthesisEditor();
@@ -4200,6 +4758,11 @@
 
     if (activeAdminTab === "bugs") {
       renderBugReportsPanelInto("adminPanelBugs");
+      return;
+    }
+
+    if (activeAdminTab === "activity") {
+      renderAdminActivityPanel();
       return;
     }
 
@@ -4782,6 +5345,7 @@
   const btnExportExcel = document.getElementById("btnExportExcel");
   if (btnExportExcel) {
     btnExportExcel.addEventListener("click", async () => {
+      logUserActivity("export_excel", "Xuất file Excel tổng hợp", "", "");
       try {
         const res = await fetch(`/api/export-excel?lessonId=${encodeURIComponent(currentLessonId)}`);
         if (res.ok && (res.headers.get("content-type") || "").includes("spreadsheetml")) {
@@ -4914,6 +5478,9 @@
         currentUser = { id: found.id, name: found.name, role: "teacher" };
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
         isAdminView = false;
+        try { sessionStorage.setItem(`novastars_session_logged_${found.id}`, "1"); } catch (err) {}
+        logUserActivity("login", "Đăng nhập hệ thống", "Vai trò: Giáo viên");
+        ensureUserHeartbeatStarted();
         renderAll();
       });
 
@@ -4939,6 +5506,9 @@
         currentUser = { id: "admin", name: "Ban Quản lý", role: "admin" };
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
         isAdminView = true;
+        try { sessionStorage.setItem("novastars_session_logged_admin", "1"); } catch (err) {}
+        logUserActivity("login", "Đăng nhập hệ thống", "Vai trò: Ban Quản lý");
+        ensureUserHeartbeatStarted();
         renderAll();
       });
     }
@@ -4947,12 +5517,24 @@
     if (btnSignOut) {
       btnSignOut.addEventListener("click", () => {
         if (confirm("Bạn có muốn đăng xuất khỏi hệ thống?")) {
-          if (currentUser && currentUser.role === "btv") {
-            sendBtvHeartbeat(false, true);
+          if (currentUser) {
+            try { sessionStorage.removeItem(`novastars_session_logged_${currentUser.id}`); } catch (err) {}
+            if (currentUser.role === "btv") {
+              const btvProf = getBtvViewerProfile();
+              try { sessionStorage.removeItem(`novastars_btv_enter_logged_${btvProf.viewerId}`); } catch (err) {}
+              logUserActivity("logout", "Thoát trang Báo cáo BTV", btvProf.name || "", "", { keepalive: true, isOnline: false, skipHeartbeat: true });
+              sendBtvHeartbeat(false, true);
+            } else {
+              logUserActivity("logout", "Đăng xuất khỏi hệ thống", "", "", { keepalive: true, isOnline: false });
+            }
           }
           if (btvHeartbeatTimer) {
             clearInterval(btvHeartbeatTimer);
             btvHeartbeatTimer = null;
+          }
+          if (userHeartbeatTimer) {
+            clearInterval(userHeartbeatTimer);
+            userHeartbeatTimer = null;
           }
           localStorage.removeItem(SESSION_KEY);
           currentUser = null;
@@ -5339,6 +5921,7 @@
     renderAdminDashboard();
     populateAuthTeacherSelect();
     await persistConfigNow(`⏳ Đang lưu Cô ${name} (PIN: ${pin}) lên Cloud...`);
+    logUserActivity("add_teacher", "Thêm tài khoản giáo viên", `${name} (PIN: ${pin})`);
   }
 
   const btnAddTeacher = document.getElementById("btnAddTeacher");
@@ -5674,6 +6257,12 @@
         if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
         if (isAdminView) renderAdminDashboard();
         await saveBugRowToCloud(bug);
+        logUserActivity(
+          "resolve_bug",
+          bug.status === "resolved" ? "Đánh dấu đã xử lý báo lỗi" : "Mở lại báo lỗi",
+          bug.targetContext || "",
+          bug.lessonCode || ""
+        );
       };
     });
 
@@ -5698,6 +6287,7 @@
         renderBugReportsPanelInto(containerId);
         if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
         await saveBugRowToCloud(bug);
+        logUserActivity("reply_bug", "Phản hồi trao đổi báo lỗi", `${bug.targetContext || ""}: ${text.slice(0, 80)}`, bug.lessonCode || "");
       };
       btn.onclick = submitReply;
       const inpEl = container.querySelector(`[data-bug-reply-input="${btn.dataset.bugReplySend}"]`);
@@ -5904,6 +6494,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 
         const savedCloud = await saveBugRowToCloud(newBug);
+        logUserActivity("report_bug", "Gửi báo lỗi / phản hồi", `${targetContext}: ${description.slice(0, 90)}`, newBug.lessonCode || "");
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = origSubmitText;
@@ -5961,12 +6552,16 @@
       renderBtvSpreadsheet();
       if (currentUser.role === "btv") {
         ensureBtvViewerIdentifiedAndStartHeartbeat();
+      } else {
+        ensureUserHeartbeatStarted();
       }
       return;
     } else {
       if (btvWorkspace) btvWorkspace.classList.add("hidden");
       if (lessonSidebar) lessonSidebar.classList.remove("hidden");
     }
+
+    ensureUserHeartbeatStarted();
 
     if (currentUser.role === "admin") {
       if (isAdminView) {
@@ -6004,6 +6599,27 @@
     e.preventDefault();
   }, false);
 
+  const linkOpenHdTab = document.getElementById("linkOpenHdTab");
+  if (linkOpenHdTab) {
+    linkOpenHdTab.addEventListener("click", () => {
+      if (currentUser && currentUser.role === "teacher") {
+        const l = getCurrentLesson();
+        if (l) logUserActivity("open_hd_slide", "Mở xem Slide HD Tương tác", `${l.code} — ${l.title}`, l.code);
+      }
+    });
+  }
+
+  const btnBtvDownloadExcel = document.getElementById("btnBtvDownloadExcel");
+  if (btnBtvDownloadExcel) {
+    btnBtvDownloadExcel.addEventListener("click", () => {
+      if (currentUser && currentUser.role === "btv") {
+        const curSheet = (db.synthesis_reports || [])[activeBtvSheetIdx];
+        const code = curSheet ? cleanDisplayLessonCode(curSheet.lessonCode || curSheet.lesson_code || "") : "";
+        logUserActivity("btv_download_excel", "Tải file Excel báo cáo BTV", curSheet ? (curSheet.sheet_name || "") : "", code, { skipHeartbeat: true });
+      }
+    });
+  }
+
   setupSidebar();
   setupRoundSwitchers();
   setupModeControls();
@@ -6020,19 +6636,27 @@
       fetchCloudDb(false);
       if (currentUser && currentUser.role === "btv") {
         sendBtvHeartbeat(true);
+      } else if (currentUser) {
+        sendUserPresenceHeartbeat({ force: true, isOnline: true });
       }
     } else if (currentUser && currentUser.role === "btv") {
       sendBtvHeartbeat(false, true);
+    } else if (currentUser) {
+      sendUserPresenceHeartbeat({ force: true, isOnline: false, useKeepalive: true });
     }
   });
   window.addEventListener("pagehide", () => {
     if (currentUser && currentUser.role === "btv") {
       sendBtvHeartbeat(false, true);
+    } else if (currentUser) {
+      sendUserPresenceHeartbeat({ force: true, isOnline: false, useKeepalive: true });
     }
   });
   window.addEventListener("beforeunload", () => {
     if (currentUser && currentUser.role === "btv") {
       sendBtvHeartbeat(false, true);
+    } else if (currentUser) {
+      sendUserPresenceHeartbeat({ force: true, isOnline: false, useKeepalive: true });
     }
   });
   setInterval(() => {
