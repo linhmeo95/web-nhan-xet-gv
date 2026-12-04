@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
   <!-- AUTHENTICATION SCREEN (LOGIN PORTAL) -->
@@ -242,11 +242,11 @@
             <div class="admin-round-bar">
               <div class="admin-round-bar-label">
                 <span class="round-bar-title">🗂️ Đợt nhận xét đang xem:</span>
-                <span class="round-bar-hint">Chuyển đổi nhanh giữa bộ bài giảng Phiên bản 2 (mới) và lịch sử Phiên bản 1</span>
+                <span class="round-bar-hint">Áp dụng xuyên suốt cho Tiến độ, Nhận xét, Hồ sơ GV và Báo cáo BTV (chỉ hiện 5 bài/đợt)</span>
               </div>
               <div class="round-switcher admin" id="adminRoundSwitcher" role="tablist" aria-label="Chọn phiên bản dữ liệu Quản lý">
-                <button type="button" class="round-pill active" data-round-btn="2">✨ Phiên bản 2 (Mới)</button>
-                <button type="button" class="round-pill" data-round-btn="1">📁 Phiên bản 1</button>
+                <button type="button" class="round-pill active" data-round-btn="2">✨ Đợt 04/12/2026 (Phiên bản 2)</button>
+                <button type="button" class="round-pill" data-round-btn="1">📁 Đợt Tháng 11/2026 (Phiên bản 1)</button>
               </div>
             </div>
             <!-- COMPACT 1-LINE KPI STRIP -->
@@ -396,6 +396,7 @@
 
           <!-- EXCEL SPREADSHEET TABLE -->
           <div class="btv-excel-card">
+            <div class="btv-period-timeline-bar" id="btvPeriodTimelineBar"></div>
             <div class="table-responsive">
               <table class="btv-excel-table" id="btvExcelTable">
                 <thead>
@@ -699,7 +700,7 @@
     </div>
   </dialog>
 
-  <script src="data/initial_data.js?v=43"></script>
-  <script src="app.js?v=43"></script>
+  <script src="data/initial_data.js?v=44"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>

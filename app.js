@@ -302,6 +302,16 @@
     const matchedDossier = dosOrd !== null ? roundLessons.find(l => extractOrderKey(l) === dosOrd) : null;
     activeDossierLessonId = (matchedDossier || roundLessons[0] || {}).id || activeDossierLessonId;
 
+    const reports = db.synthesis_reports || [];
+    const curSynth = reports[adminSynthesisSheetIdx];
+    const synthOrd = curSynth ? extractOrderKey(curSynth) : null;
+    const roundReports = getSynthesisReportsForRound(activeRound);
+    const matchedSynth = (synthOrd !== null ? roundReports.find(s => extractOrderKey(s) === synthOrd) : null) || roundReports[0];
+    if (matchedSynth) {
+      const nextIdx = reports.indexOf(matchedSynth);
+      if (nextIdx >= 0) adminSynthesisSheetIdx = nextIdx;
+    }
+
     syncRoundSwitcherUI();
     renderAll();
   }
@@ -318,6 +328,24 @@
   function isNov2026ArchiveSheet(sheet) {
     if (!sheet) return false;
     return Number(sheet.round) === 1 || /Tháng\s*11\/2026/i.test(String(sheet.sheet_name || "") || String(sheet.periodLabel || ""));
+  }
+
+  function getSynthesisSheetRound(sheet) {
+    return isNov2026ArchiveSheet(sheet) ? 1 : 2;
+  }
+
+  function getSynthesisReportsForRound(roundNum) {
+    const target = Number(roundNum || activeRound || 2);
+    const list = (db.synthesis_reports || []).filter(s => getSynthesisSheetRound(s) === target);
+    return list.length > 0 ? list : (db.synthesis_reports || []);
+  }
+
+  function extractSheetPeriodLabel(sheet) {
+    if (!sheet) return "";
+    if (sheet.periodLabel) return String(sheet.periodLabel).trim();
+    const m = String(sheet.sheet_name || "").match(/\(([^)]+)\)\s*$/);
+    if (m) return m[1].trim();
+    return isNov2026ArchiveSheet(sheet) ? "Tháng 11/2026" : getTodayDdMmYyyy();
   }
 
   function cleanDisplayLessonCode(code) {
@@ -2942,7 +2970,7 @@
     const reports = db.synthesis_reports || [];
     if (!reports.length) return;
 
-    if (activeBtvSheetIdx >= reports.length) {
+    if (activeBtvSheetIdx < 0 || activeBtvSheetIdx >= reports.length) {
       activeBtvSheetIdx = 0;
     }
 
@@ -2952,21 +2980,74 @@
     if (mainTitleEl) mainTitleEl.textContent = currentSheet.title || "Báo cáo tổng hợp";
     if (subTitleEl) subTitleEl.textContent = currentSheet.subtitle || "";
 
-    // Render Sheet Tabs
+    // Phương án 2 cho BTV: Chỉ hiển thị 5 tab Bài cố định ở trên + Lịch sử các đợt ngày nhận xét bên trong từng bài
+    const lessonGroupMap = new Map();
+    reports.forEach((sheet, idx) => {
+      const cleanCode = cleanDisplayLessonCode(sheet.lessonCode || sheet.lesson_code || "");
+      const m = cleanCode || (String(sheet.sheet_name || "").match(/(\d+\.\d+\.CL)/i) || [])[1] || sheet.sheet_name || `Bài ${idx + 1}`;
+      const groupKey = m;
+      if (!lessonGroupMap.has(groupKey)) {
+        lessonGroupMap.set(groupKey, { cleanCode: m, orderKey: extractOrderKey(sheet), sheets: [] });
+      }
+      lessonGroupMap.get(groupKey).sheets.push({ sheet, idx });
+    });
+
+    const lessonGroups = Array.from(lessonGroupMap.values()).sort((a, b) => a.orderKey - b.orderKey);
+    const activeGroup = lessonGroups.find(g => g.sheets.some(item => item.idx === activeBtvSheetIdx)) || lessonGroups[0];
+    const currentPeriodLabel = extractSheetPeriodLabel(currentSheet);
+
+    // 1. Render 5 Fixed Lesson Tabs
     const tabsBar = document.getElementById("btvSheetTabsBar");
     if (tabsBar) {
       tabsBar.innerHTML = "";
-      reports.forEach((sheet, idx) => {
+      lessonGroups.forEach(grp => {
+        const isAct = activeGroup && grp.cleanCode === activeGroup.cleanCode;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "btv-sheet-tab" + (idx === activeBtvSheetIdx ? " active" : "");
-        btn.innerHTML = `📊 ${escapeHtml(sheet.sheet_name)}`;
+        btn.className = "btv-sheet-tab" + (isAct ? " active" : "");
+        btn.innerHTML = `📊 Bài ${escapeHtml(grp.cleanCode)}`;
         btn.addEventListener("click", () => {
-          activeBtvSheetIdx = idx;
+          const samePeriod = grp.sheets.find(item => extractSheetPeriodLabel(item.sheet) === currentPeriodLabel);
+          const nextItem = samePeriod || grp.sheets[0];
+          if (nextItem) {
+            activeBtvSheetIdx = nextItem.idx;
+            renderBtvSpreadsheet();
+            sendBtvHeartbeat(true);
+          }
+        });
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    // 2. Render Inline Period Timeline inside the selected Lesson Card
+    const timelineBar = document.getElementById("btvPeriodTimelineBar");
+    if (timelineBar && activeGroup) {
+      const pillsHtml = activeGroup.sheets.map((item, sPos) => {
+        const pLabel = extractSheetPeriodLabel(item.sheet);
+        const isCurrent = item.idx === activeBtvSheetIdx;
+        const badgePrefix = sPos === 0 && !isNov2026ArchiveSheet(item.sheet) ? "✨ " : "📁 ";
+        const latestSuffix = sPos === 0 && !isNov2026ArchiveSheet(item.sheet) ? " (Mới nhất)" : "";
+        return `
+          <button type="button" class="btv-period-pill${isCurrent ? " active" : ""}" data-btv-sheet-idx="${item.idx}">
+            ${badgePrefix}${escapeHtml(pLabel)}${latestSuffix}
+          </button>
+        `;
+      }).join("");
+
+      timelineBar.innerHTML = `
+        <div class="btv-period-timeline-left">
+          <span class="btv-period-label">🕒 Lịch sử nhận xét Bài ${escapeHtml(activeGroup.cleanCode)}:</span>
+          <div class="btv-period-pills" role="tablist" aria-label="Các lần nhận xét của bài này">${pillsHtml}</div>
+        </div>
+        <span class="btv-period-hint">Chọn mốc thời gian để đối chiếu nhận xét qua từng lần chỉnh sửa slide</span>
+      `;
+
+      timelineBar.querySelectorAll("[data-btv-sheet-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeBtvSheetIdx = Number(btn.getAttribute("data-btv-sheet-idx"));
           renderBtvSpreadsheet();
           sendBtvHeartbeat(true);
         });
-        tabsBar.appendChild(btn);
       });
     }
 
@@ -3284,26 +3365,28 @@
   }
 
   function renderAdminSynthesisEditor() {
-    const reports = db.synthesis_reports || [];
-    if (!reports.length) return;
+    const allReports = db.synthesis_reports || [];
+    if (!allReports.length) return;
 
-    if (adminSynthesisSheetIdx >= reports.length) {
-      adminSynthesisSheetIdx = 0;
+    const roundReports = getSynthesisReportsForRound(activeRound);
+    let currentSheet = allReports[adminSynthesisSheetIdx];
+    if (!currentSheet || getSynthesisSheetRound(currentSheet) !== activeRound) {
+      currentSheet = roundReports[0] || allReports[0];
+      adminSynthesisSheetIdx = Math.max(0, allReports.indexOf(currentSheet));
     }
 
-    const currentSheet = reports[adminSynthesisSheetIdx];
-
-    // 1. Render pills
+    // 1. Phương án 1 cho Admin: Chỉ hiển thị đúng 5 bài thuộc Đợt / Phiên bản đang chọn ở thanh trên
     const pillsWrap = document.getElementById("adminSynthesisSheetPills");
     if (pillsWrap) {
       pillsWrap.innerHTML = "";
-      reports.forEach((sheet, idx) => {
+      roundReports.forEach(sheet => {
+        const globalIdx = allReports.indexOf(sheet);
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = "synthesis-pill" + (idx === adminSynthesisSheetIdx ? " active" : "");
+        pill.className = "synthesis-pill" + (globalIdx === adminSynthesisSheetIdx ? " active" : "");
         pill.textContent = `📊 ${sheet.sheet_name}`;
         pill.addEventListener("click", () => {
-          adminSynthesisSheetIdx = idx;
+          adminSynthesisSheetIdx = globalIdx;
           renderAdminSynthesisEditor();
         });
         pillsWrap.appendChild(pill);
@@ -3349,12 +3432,12 @@
     if (btnAddSheet) {
       btnAddSheet.onclick = () => {
         const existingIds = new Set(
-          reports.map(s => {
+          roundReports.map(s => {
             const matched = findLessonForSynthesisSheet(s);
             return matched ? matched.id : s.lessonId;
           }).filter(Boolean)
         );
-        const missingLessons = (db.lessons || []).filter(l => !existingIds.has(l.id));
+        const missingLessons = getLessonsForRound(activeRound).filter(l => !existingIds.has(l.id));
         if (missingLessons.length === 0) {
           const orig = btnAddSheet.innerHTML;
           btnAddSheet.innerHTML = "✓ Đã đủ tất cả bài giảng!";
@@ -4025,7 +4108,7 @@
     syncRoundSwitcherUI();
     const adminRoundBar = document.querySelector(".admin-round-bar");
     if (adminRoundBar) {
-      adminRoundBar.classList.toggle("hidden", activeAdminTab === "synthesis" || activeAdminTab === "bugs");
+      adminRoundBar.classList.toggle("hidden", activeAdminTab === "bugs");
     }
     const kpiBar = document.getElementById("adminKpiBar");
     if (kpiBar) {
@@ -4044,6 +4127,7 @@
     const onlineCount = (btvPresenceRecords || []).filter(isViewerOnline).length;
     const openBugsCount = (db.bugReports || []).filter(b => b && b.status !== "resolved").length;
     const roundLessons = getLessonsForRound(activeRound);
+    const roundSynthReports = getSynthesisReportsForRound(activeRound);
 
     // 1. Render Focused Sidebar Menu Items
     const tabBar = document.getElementById("adminDossierTabBar");
@@ -4071,7 +4155,7 @@
         {
           id: "synthesis",
           label: "📋 Báo cáo BTV",
-          badge: onlineCount > 0 ? `🟢 ${onlineCount}` : `${(db.synthesis_reports || []).length} bài`,
+          badge: onlineCount > 0 ? `🟢 ${onlineCount}` : `${roundSynthReports.length} bài`,
           live: onlineCount > 0
         },
         {
