@@ -315,6 +315,23 @@
     syncRoundSwitcherUI();
   }
 
+  function isNov2026ArchiveSheet(sheet) {
+    if (!sheet) return false;
+    return Number(sheet.round) === 1 || /Tháng\s*11\/2026/i.test(String(sheet.sheet_name || "") || String(sheet.periodLabel || ""));
+  }
+
+  function cleanDisplayLessonCode(code) {
+    return String(code || "").replace(/\s*\(v\d+\)\s*$/i, "").trim();
+  }
+
+  function getTodayDdMmYyyy() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
   function sortLessonsAndReports(targetDb) {
     if (targetDb && Array.isArray(targetDb.lessons)) {
       targetDb.lessons.sort((a, b) => {
@@ -325,7 +342,12 @@
       });
     }
     if (targetDb && Array.isArray(targetDb.synthesis_reports)) {
-      targetDb.synthesis_reports.sort((a, b) => extractOrderKey(a) - extractOrderKey(b));
+      targetDb.synthesis_reports.sort((a, b) => {
+        const arcA = isNov2026ArchiveSheet(a) ? 1 : 0;
+        const arcB = isNov2026ArchiveSheet(b) ? 1 : 0;
+        if (arcA !== arcB) return arcA - arcB;
+        return extractOrderKey(a) - extractOrderKey(b);
+      });
     }
     return targetDb;
   }
@@ -1061,8 +1083,20 @@
     const listEl = document.getElementById("sidebarLessonsList");
     if (!listEl) return;
 
+    const isTeacherRole = Boolean(currentUser && currentUser.role === "teacher");
+    if (isTeacherRole) {
+      activeRound = 2;
+    }
+    const sidebarRoundEl = document.getElementById("sidebarRoundSwitcher");
+    if (sidebarRoundEl) {
+      sidebarRoundEl.classList.toggle("hidden", isTeacherRole);
+    }
+
     syncRoundSwitcherUI();
     const roundLessons = getLessonsForRound(activeRound);
+    if (isTeacherRole && roundLessons.length > 0 && !roundLessons.some(l => l.id === currentLessonId)) {
+      currentLessonId = roundLessons[0].id;
+    }
     const countEl = document.getElementById("lblSidebarTotalLessons");
     if (countEl) countEl.textContent = `${roundLessons.length} bài`;
 
@@ -3156,12 +3190,27 @@
 
   function findLessonForSynthesisSheet(sheet) {
     if (!sheet || !db.lessons) return null;
+    if (sheet.lessonId) {
+      const byId = db.lessons.find(l => l.id === sheet.lessonId);
+      if (byId) return byId;
+    }
     if (sheet.lesson_code) {
       const exact = db.lessons.find(l => l.code === sheet.lesson_code);
       if (exact) return exact;
     }
+    const targetRound = isNov2026ArchiveSheet(sheet) ? 1 : 2;
+    const roundPool = db.lessons.filter(l => getLessonRound(l) === targetRound);
+    const searchPool = roundPool.length > 0 ? roundPool : db.lessons;
+    const rawCode = cleanDisplayLessonCode(sheet.lessonCode || "");
+    if (rawCode) {
+      const byCleanCode = searchPool.find(l => cleanDisplayLessonCode(l.code) === rawCode);
+      if (byCleanCode) return byCleanCode;
+    }
     const haystack = `${sheet.sheet_name || ""} ${sheet.title || ""}`.toLowerCase();
-    return db.lessons.find(l => l.code && haystack.includes(l.code.toLowerCase())) || null;
+    return searchPool.find(l => {
+      const c = cleanDisplayLessonCode(l.code).toLowerCase();
+      return c && haystack.includes(c);
+    }) || null;
   }
 
   function renderSynthesisRawDrawer(currentSheet) {
@@ -3299,13 +3348,13 @@
     const btnAddSheet = document.getElementById("btnAddSynthSheet");
     if (btnAddSheet) {
       btnAddSheet.onclick = () => {
-        const existingCodes = new Set(
+        const existingIds = new Set(
           reports.map(s => {
             const matched = findLessonForSynthesisSheet(s);
-            return matched ? matched.code : s.lesson_code;
+            return matched ? matched.id : s.lessonId;
           }).filter(Boolean)
         );
-        const missingLessons = (db.lessons || []).filter(l => !existingCodes.has(l.code));
+        const missingLessons = (db.lessons || []).filter(l => !existingIds.has(l.id));
         if (missingLessons.length === 0) {
           const orig = btnAddSheet.innerHTML;
           btnAddSheet.innerHTML = "✓ Đã đủ tất cả bài giảng!";
@@ -3339,14 +3388,18 @@
               "3. Đề xuất bổ sung,\ncải tiến",
               "4. Khó khăn\nkhi giảng dạy"
             ];
+            const cleanCode = cleanDisplayLessonCode(l.code);
+            const rNum = getLessonRound(l);
+            const periodLabel = rNum === 1 ? "Tháng 11/2026" : getTodayDdMmYyyy();
             const newSheet = {
               lessonId: l.id,
-              lessonCode: l.code,
-              lesson_code: l.code,
+              lessonCode: cleanCode,
               grade: l.grade || "",
-              sheet_name: `Bài ${l.code}${l.grade ? ` (${l.grade})` : ""}`,
-              title: `NHẬN XÉT BÀI ${l.code}: ${(l.title || "").toUpperCase()}${l.grade ? ` (${l.grade.toUpperCase()})` : ""}`,
-              subtitle: `Link: ${l.editorUrl || ""}  |  Quy mô: ${l.totalSlides || 0} slide hiển thị`,
+              round: rNum,
+              periodLabel,
+              sheet_name: `Bài ${cleanCode} (${periodLabel})`,
+              title: `NHẬN XÉT BÀI ${cleanCode}: ${String(l.title || "").toUpperCase()} (${periodLabel})`,
+              subtitle: `Link: ${l.editorUrl || ""}  |  Quy mô: ${l.totalSlides || 0} slide hiển thị  |  Xuất bản: ${periodLabel}`,
               rows: CRITERIA_META.map((cm, idx) => ({
                 stt: String(idx + 1),
                 tieu_chi: btvCritLabels[idx] || cm.title,
@@ -3357,9 +3410,11 @@
               }))
             };
             db.synthesis_reports.push(newSheet);
-            adminSynthesisSheetIdx = db.synthesis_reports.length - 1;
+            sortLessonsAndReports(db);
+            adminSynthesisSheetIdx = db.synthesis_reports.indexOf(newSheet);
+            if (adminSynthesisSheetIdx < 0) adminSynthesisSheetIdx = 0;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-            triggerAutoSave(true, true);
+            persistConfigNow(`⏳ Đang lưu sheet ${newSheet.sheet_name} lên Cloud...`);
             renderAdminSynthesisEditor();
           };
           picker.appendChild(optBtn);
@@ -3383,7 +3438,14 @@
         const lesson = findLessonForSynthesisSheet(currentSheet);
         if (!lesson) return;
 
-        // Helper: Chuẩn hóa & gom nhóm ý kiến ẨN DANH (gộp ý giống nhau giữa các GV, giữ nguyên ý riêng số ít, TUYỆT ĐỐI không ghi tên GV)
+        // Tuyến ưu tiên: lấy 100% nhận xét của Phạm Mỹ Linh & Đinh Thị Hương (ẩn danh tuyệt đối với BTV)
+        const isPriorityReviewer = (t) => {
+          if (!t) return false;
+          if (t.id === "gv-mai" || t.id === "gv-ngan") return true;
+          const nm = String(t.name || "").trim().toLowerCase();
+          return nm.includes("phạm mỹ linh") || nm.includes("đinh thi hương") || nm.includes("đinh thị hương");
+        };
+
         const stripLeadingPrefix = (str) => String(str || "")
           .replace(/^[\s•\-\*]+/, "")
           .replace(/^\[?Slide\s*\d+\]?\s*[:\-–.]?\s*/i, "")
@@ -3410,6 +3472,11 @@
           return union > 0 ? inter / union : 0;
         };
 
+        const extractImageSrc = (im) => {
+          if (!im) return "";
+          return typeof im === "string" ? im.trim() : String(im.dataUrl || im.src || "").trim();
+        };
+
         const slideTitleMap = {};
         (lesson.slides || []).forEach(s => {
           slideTitleMap[Number(s.so)] = s.tieuDe || "";
@@ -3421,41 +3488,61 @@
 
         (currentSheet.rows || []).forEach((row, rIdx) => {
           const cKey = critKeys[(Number(row.stt) || rIdx + 1) - 1] || critKeys[rIdx];
-          const rawItems = [];
+          const priorityItems = [];
+          const otherItems = [];
           const slideEvidenceMap = {};
-          let firstAttachedImg = "";
+          const priorityScreenshots = [];
+          const otherScreenshots = [];
 
           (db.teachers || []).forEach(t => {
             const rev = findTeacherLessonReview(t, lesson.id);
             if (!rev || !rev.criteria || !rev.criteria[cKey]) return;
+            const isPriority = isPriorityReviewer(t);
             const pts = ensureCriterionPoints(rev.criteria[cKey]);
+
             pts.forEach(pt => {
-              if (!firstAttachedImg && Array.isArray(pt.images) && pt.images.length > 0) {
-                const im = pt.images[0];
-                const src = typeof im === "string" ? im : (im.dataUrl || im.src || "");
-                if (src) firstAttachedImg = src;
-              }
+              const ptImgs = (Array.isArray(pt.images) ? pt.images : []).map(extractImageSrc).filter(Boolean);
+              const ptSlideNum = pt.slide ? (Number(pt.slide) || null) : null;
+              ptImgs.forEach(src => {
+                const entry = { src, slide: ptSlideNum };
+                if (isPriority) {
+                  if (!priorityScreenshots.some(x => x.src === src)) priorityScreenshots.push(entry);
+                } else {
+                  if (!otherScreenshots.some(x => x.src === src)) otherScreenshots.push(entry);
+                }
+              });
+
               const rawTxt = String(pt.text || "").trim();
               if (!rawTxt || /^\(Đính kèm ảnh\)$/i.test(rawTxt)) return;
 
-              // Hỗ trợ tách nhiều dòng gạch đầu dòng trong 1 ô classic
               const subLines = rawTxt.split(/\n+/).map(l => l.trim()).filter(l => l.length > 0 && !/^\(Đính kèm ảnh\)$/i.test(l));
               subLines.forEach(line => {
                 const slideMatch = line.match(/^\[?Slide\s*(\d+)\]?/i);
-                const sNum = pt.slide ? (Number(pt.slide) || null) : (slideMatch ? Number(slideMatch[1]) : null);
+                const sNum = ptSlideNum || (slideMatch ? Number(slideMatch[1]) : null);
                 const clean = stripLeadingPrefix(line);
                 if (!clean) return;
                 totalCollected++;
-                rawItems.push({
+
+                const itemObj = {
                   teacherId: t.id,
+                  isPriority,
                   slide: sNum,
                   text: clean,
-                  tokens: tokenizeVi(clean)
-                });
+                  tokens: tokenizeVi(clean),
+                  images: ptImgs
+                };
+                if (isPriority) {
+                  priorityItems.push(itemObj);
+                } else {
+                  otherItems.push(itemObj);
+                }
+
                 if (sNum) {
                   if (!slideEvidenceMap[sNum]) slideEvidenceMap[sNum] = [];
-                  if (slideEvidenceMap[sNum].length < 2) {
-                    const snippet = clean.length > 90 ? clean.slice(0, 87).trim() + "..." : clean;
+                  const snippet = clean.length > 105 ? clean.slice(0, 102).trim() + "..." : clean;
+                  if (isPriority) {
+                    slideEvidenceMap[sNum].unshift(snippet);
+                  } else if (slideEvidenceMap[sNum].length < 2) {
                     slideEvidenceMap[sNum].push(snippet);
                   }
                 }
@@ -3463,11 +3550,56 @@
             });
           });
 
-          // Gom cụm ý trùng lặp / cùng chủ đề (ưu tiên cùng slide + độ tương đồng từ khóa, hoặc tương đồng cao toàn bài)
-          const clusters = [];
-          rawItems.forEach(item => {
+          // Bước 1: Lấy 100% ý của Phạm Mỹ Linh & Đinh Thị Hương; nếu 2 cô trùng ý nhau thì gộp thành 1 dòng
+          const priorityClusters = [];
+          priorityItems.forEach(item => {
             let matched = null;
-            for (const cl of clusters) {
+            for (const cl of priorityClusters) {
+              const sameSlide = (cl.slide && item.slide && cl.slide === item.slide);
+              const sim = tokenSimilarity(cl.tokens, item.tokens);
+              if ((sameSlide && sim >= 0.34) || sim >= 0.50) {
+                matched = cl;
+                break;
+              }
+            }
+            if (matched) {
+              matched.items.push(item);
+              matched.teacherIds.add(item.teacherId);
+              if (item.slide && !matched.slides.includes(item.slide)) matched.slides.push(item.slide);
+              if (item.text.length > matched.repText.length && item.text.length <= 280) {
+                matched.repText = item.text;
+              }
+              (item.images || []).forEach(src => {
+                if (!matched.images.includes(src)) matched.images.push(src);
+              });
+            } else {
+              priorityClusters.push({
+                slide: item.slide,
+                slides: item.slide ? [item.slide] : [],
+                repText: item.text,
+                tokens: item.tokens,
+                items: [item],
+                teacherIds: new Set([item.teacherId]),
+                images: [...(item.images || [])],
+                isPriority: true
+              });
+            }
+          });
+
+          // Bước 2: Với các GV còn lại: nếu trùng với Phạm Mỹ Linh hoặc Đinh Thị Hương -> BỎ QUA; nếu là ý mới -> giữ bổ sung & gom trùng giữa các GV còn lại
+          const otherClusters = [];
+          otherItems.forEach(item => {
+            const dupWithPriority = priorityClusters.some(pcl => {
+              const sameSlide = (pcl.slide && item.slide && pcl.slide === item.slide);
+              const sim = tokenSimilarity(pcl.tokens, item.tokens);
+              return (sameSlide && sim >= 0.26) || sim >= 0.44;
+            });
+            if (dupWithPriority) {
+              return;
+            }
+
+            let matched = null;
+            for (const cl of otherClusters) {
               const sameSlide = (cl.slide && item.slide && cl.slide === item.slide);
               const sim = tokenSimilarity(cl.tokens, item.tokens);
               if ((sameSlide && sim >= 0.28) || sim >= 0.48) {
@@ -3479,31 +3611,37 @@
               matched.items.push(item);
               matched.teacherIds.add(item.teacherId);
               if (item.slide && !matched.slides.includes(item.slide)) matched.slides.push(item.slide);
-              // Chọn câu diễn đạt đầy đủ nhưng cô đọng nhất làm đại diện; bổ sung vế ngắn nếu khác biệt đáng kể
-              if (item.text.length > matched.repText.length && item.text.length <= 240) {
+              if (item.text.length > matched.repText.length && item.text.length <= 260) {
                 matched.repText = item.text;
               }
+              (item.images || []).forEach(src => {
+                if (!matched.images.includes(src)) matched.images.push(src);
+              });
             } else {
-              clusters.push({
+              otherClusters.push({
                 slide: item.slide,
                 slides: item.slide ? [item.slide] : [],
                 repText: item.text,
                 tokens: item.tokens,
                 items: [item],
-                teacherIds: new Set([item.teacherId])
+                teacherIds: new Set([item.teacherId]),
+                images: [...(item.images || [])],
+                isPriority: false
               });
             }
           });
 
-          // Sắp xếp: ý có nhiều GV đồng thuận lên trước, sau đó theo thứ tự slide
-          clusters.sort((a, b) => {
+          priorityClusters.sort((a, b) => (a.slide || 999) - (b.slide || 999));
+          otherClusters.sort((a, b) => {
             if (b.teacherIds.size !== a.teacherIds.size) return b.teacherIds.size - a.teacherIds.size;
             return (a.slide || 999) - (b.slide || 999);
           });
 
-          mergedClustersCount += clusters.length;
+          const allClusters = [...priorityClusters, ...otherClusters];
+          mergedClustersCount += allClusters.length;
 
-          const bullets = clusters.map(cl => {
+          // Tuyệt đối ẩn danh: xuất toàn bộ dưới dạng bullet đồng nhất
+          const bullets = allClusters.map(cl => {
             const slideTag = cl.slides.length
               ? ` (${cl.slides.sort((a, b) => a - b).map(n => `Slide ${n}`).join(", ")})`
               : "";
@@ -3519,8 +3657,39 @@
 
           row.nhan_xet = bullets.length > 0 ? bullets.join("\n") : "• Chưa có ý kiến đóng góp từ giáo viên ở mục này.";
           row.dan_chung = evidenceLines.length > 0 ? evidenceLines.join("\n") : "• Nhận xét tổng thể toàn bài.";
-          if (!row.img && firstAttachedImg) {
-            row.img = firstAttachedImg;
+
+          // Ưu tiên ảnh chụp slide thật do giáo viên chụp đính kèm (ưu tiên Linh/Hương trước)
+          const realScreenshots = [...priorityScreenshots];
+          otherScreenshots.forEach(os => {
+            if (!realScreenshots.some(x => x.src === os.src)) realScreenshots.push(os);
+          });
+
+          if (realScreenshots.length > 0) {
+            row.img = realScreenshots[0].src;
+          }
+          if (realScreenshots.length > 1) {
+            // Tạo nhiều dòng minh họa để BTV xem được đầy đủ các ảnh chụp slide thật
+            row.items = realScreenshots.map((sc, idx) => {
+              const matchBullets = allClusters
+                .filter(cl => (cl.images || []).includes(sc.src) || (sc.slide && cl.slides.includes(sc.slide)))
+                .map(cl => {
+                  const slideTag = cl.slides.length ? ` (${cl.slides.sort((a, b) => a - b).map(n => `Slide ${n}`).join(", ")})` : "";
+                  const txt = cl.repText.endsWith(".") ? cl.repText.slice(0, -1) : cl.repText;
+                  return `• ${txt}${slideTag}.`;
+                });
+              const itemText = idx === 0 && matchBullets.length === 0
+                ? row.nhan_xet
+                : (matchBullets.length > 0 ? matchBullets.join("\n") : (idx === 0 ? row.nhan_xet : "• Hình ảnh minh họa slide thực tế từ nhận xét giáo viên."));
+              const slideLabel = sc.slide ? `Slide ${sc.slide}${slideTitleMap[sc.slide] ? ` (${slideTitleMap[sc.slide]})` : ""}` : `Ảnh minh họa ${idx + 1}`;
+              return {
+                img: sc.src,
+                caption: sc.slide ? `Slide ${sc.slide}` : `Ảnh ${idx + 1}`,
+                nhan_xet: itemText,
+                dan_chung: idx === 0 ? row.dan_chung : `• ${slideLabel}`
+              };
+            });
+          } else {
+            delete row.items;
           }
 
           const nxEl = document.getElementById(`synthNhanXet_${rIdx}`);
@@ -3529,12 +3698,27 @@
           if (dcEl) dcEl.value = row.dan_chung;
         });
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        triggerAutoSave(true, true);
+        // Cập nhật ngày xuất bản nếu không phải đợt lưu trữ Tháng 11/2026
+        if (!isNov2026ArchiveSheet(currentSheet)) {
+          const todayStr = getTodayDdMmYyyy();
+          const cleanCode = cleanDisplayLessonCode(currentSheet.lessonCode || lesson.code);
+          currentSheet.periodLabel = todayStr;
+          currentSheet.lessonCode = cleanCode;
+          currentSheet.sheet_name = `Bài ${cleanCode} (${todayStr})`;
+          currentSheet.title = `NHẬN XÉT BÀI ${cleanCode}: ${String(lesson.title || "").toUpperCase()} (${todayStr})`;
+          currentSheet.subtitle = `Link: ${lesson.editorUrl || ""}  |  Quy mô: ${lesson.totalSlides || 0} slide hiển thị  |  Xuất bản: ${todayStr}`;
+        }
 
-        const orig = btnAutoSynth.innerHTML;
-        btnAutoSynth.innerHTML = `✓ Đã tổng hợp ${totalCollected} ý → ${mergedClustersCount} ý ẩn danh!`;
-        setTimeout(() => { btnAutoSynth.innerHTML = orig; }, 2800);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        persistConfigNow("⏳ Đang lưu bản tổng hợp BTV lên Cloud...");
+        renderAdminSynthesisEditor();
+
+        const btnUpdated = document.getElementById("btnAutoSynthesize");
+        if (btnUpdated) {
+          const orig = btnUpdated.innerHTML;
+          btnUpdated.innerHTML = `✓ Đã tổng hợp ${totalCollected} ý → ${mergedClustersCount} ý ẩn danh!`;
+          setTimeout(() => { btnUpdated.innerHTML = orig; }, 2800);
+        }
       };
     }
 
@@ -3571,22 +3755,41 @@
               const lines = nxEl.value.split("\n").map(l => l.trim()).filter(Boolean);
               if (lines.length === row.items.length) {
                 lines.forEach((ln, idx) => { row.items[idx].nhan_xet = ln; });
+              } else {
+                delete row.items;
               }
             }
           }
           if (dcEl) row.dan_chung = dcEl.value;
         });
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        triggerAutoSave(true, true);
+        if (!isNov2026ArchiveSheet(currentSheet)) {
+          const lesson = findLessonForSynthesisSheet(currentSheet);
+          const todayStr = getTodayDdMmYyyy();
+          const cleanCode = cleanDisplayLessonCode(currentSheet.lessonCode || (lesson && lesson.code) || "");
+          if (cleanCode) {
+            currentSheet.periodLabel = todayStr;
+            currentSheet.lessonCode = cleanCode;
+            currentSheet.sheet_name = `Bài ${cleanCode} (${todayStr})`;
+            if (lesson && lesson.title) {
+              currentSheet.title = `NHẬN XÉT BÀI ${cleanCode}: ${String(lesson.title).toUpperCase()} (${todayStr})`;
+              currentSheet.subtitle = `Link: ${lesson.editorUrl || ""}  |  Quy mô: ${lesson.totalSlides || 0} slide hiển thị  |  Xuất bản: ${todayStr}`;
+            }
+          }
+        }
 
-        setTimeout(() => {
-          btnSave.disabled = false;
-          btnSave.innerHTML = `✓ Đã lưu xuất bản!`;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        await persistConfigNow("⏳ Đang xuất bản Báo cáo BTV lên Cloud...");
+        renderAdminSynthesisEditor();
+
+        const btnRefreshed = document.getElementById("btnSaveSynthesis");
+        if (btnRefreshed) {
+          btnRefreshed.disabled = false;
+          btnRefreshed.innerHTML = `✓ Đã lưu xuất bản!`;
           setTimeout(() => {
-            btnSave.innerHTML = `💾 Lưu xuất bản BTV`;
+            btnRefreshed.innerHTML = `💾 Lưu xuất bản BTV`;
           }, 2500);
-        }, 400);
+        }
       };
     }
 
@@ -5696,8 +5899,13 @@
         renderCriteriaForm();
       }
     } else {
-      // Regular Teacher View
+      // Regular Teacher View: locked exclusively to Version 2 to prevent confusion
       isAdminView = false;
+      activeRound = 2;
+      const v2Lessons = getLessonsForRound(2);
+      if (v2Lessons.length > 0 && !v2Lessons.some(l => l.id === currentLessonId)) {
+        currentLessonId = v2Lessons[0].id;
+      }
       if (teacherWorkspace) teacherWorkspace.classList.remove("hidden");
       if (adminWorkspace) adminWorkspace.classList.add("hidden");
       renderQuickSlideStrip();

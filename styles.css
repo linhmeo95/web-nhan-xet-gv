@@ -4907,19 +4907,45 @@ dialog::backdrop {
 .synthesis-sheet-pills {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0;
+  margin: 12px 0;
 }
 
 .synthesis-pill {
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 8px;
   border: 1.5px solid var(--border-strong);
   background: #FFFFFF;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+#btvSheetTabsBar {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 0 0 10px 0;
+  border-bottom: 2px solid #FBCFE8;
+  overflow-x: visible;
+}
+
+#btvSheetTabsBar .btv-sheet-tab {
+  border-radius: 8px;
+  border: 1.5px solid #FBCFE8;
+  padding: 7px 13px;
+  font-size: 12.5px;
+  bottom: 0;
+}
+
+#btvSheetTabsBar .btv-sheet-tab.active {
+  border-color: #EC4899;
+  border-top: 2px solid #EC4899;
+  border-bottom: 1.5px solid #EC4899;
+  background: #FFF1F2;
+  color: #BE185D;
 }
 
 .synthesis-pill.active {
